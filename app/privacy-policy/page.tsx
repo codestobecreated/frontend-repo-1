@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Relux Electric India",
   description:
-    "Read the Privacy Policy of Relux Electric Private Limited. Understand how we collect, use, disclose, and safeguard your information when you visit our mobile application and EV charging services.",
+    "How Relux Electric Private Limited collects, uses and protects your data across our website, mobile app and EV charging services.",
   keywords: [
     "Relux privacy policy",
     "Relux Electric Private Limited",
@@ -19,8 +20,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Privacy Policy | Relux Electric India",
     description:
-      "Read the Privacy Policy of Relux Electric Private Limited. Understand how we collect, use, disclose, and safeguard your information when you visit our mobile application and EV charging services.",
+      "How Relux Electric Private Limited collects, uses and protects your data across our website, mobile app and EV charging services.",
     url: `${SITE_URL}/privacy-policy`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 

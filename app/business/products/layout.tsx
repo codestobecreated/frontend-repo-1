@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/app/ui/baceurl";
 
 export const metadata: Metadata = {
-  title: "DC Fast Charger Products | LAX 60, SIMHA 120 & SIMHA 240 | Relux Electric",
+  // Products are hidden from the site for now: keep the pages reachable but out of search results.
+  robots: { index: false, follow: true },
+  title: "DC Fast Chargers: LAX 60, SIMHA 120 & 240 | Relux",
   description:
-    "Explore Relux Electric's Dual Gun DC Fast Charger lineup — LAX 60 (60kW), SIMHA 120 (120kW), and SIMHA 240 (240kW). Made in India. OCPP 1.6 ready, IP54 certified, IEC compliant.",
+    "Relux dual-gun DC fast chargers – LAX 60 (60 kW), SIMHA 120 (120 kW) and SIMHA 240 (240 kW). Made in India, OCPP 1.6 ready, IP54, IEC compliant.",
   keywords: [
     "DC Fast Charger India",
     "60kW DC Charger",
@@ -26,10 +28,11 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/business/products`,
   },
   openGraph: {
-    title: "DC Fast Charger Products | LAX 60, SIMHA 120 & SIMHA 240 | Relux Electric",
+    title: "DC Fast Chargers: LAX 60, SIMHA 120 & 240 | Relux",
     description:
-      "Explore Relux Electric's Dual Gun DC Fast Charger lineup — LAX 60 (60kW), SIMHA 120 (120kW), and SIMHA 240 (240kW). Made in India. OCPP 1.6 ready, IP54 certified, IEC compliant.",
+      "Relux dual-gun DC fast chargers – LAX 60 (60 kW), SIMHA 120 (120 kW) and SIMHA 240 (240 kW). Made in India, OCPP 1.6 ready, IP54, IEC compliant.",
     url: `${SITE_URL}/business/products`,
+    siteName: "Relux Electric",
   },
 };
 

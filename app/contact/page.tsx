@@ -1,14 +1,16 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import ContactHero from "./include/hero";
 import ContactForm from "./include/form";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
 
 export const metadata: Metadata = {
   title: "Contact Relux Electric | Partner & Franchise Support",
   description:
     "Get in touch with Relux Electric. Contact us for franchise opportunities, customer support, or charging station installation inquiries across India.",
   keywords: [
+    ...topicsFor("/contact"),
     "contact Relux Electric",
     "EV charging support",
     "install EV charger India",
@@ -22,6 +24,8 @@ export const metadata: Metadata = {
     description:
       "Get in touch with Relux Electric. Contact us for franchise opportunities, customer support, or charging station installation inquiries across India.",
     url: `${SITE_URL}/contact`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -32,6 +36,7 @@ export default function ContactPage() {
       {
         "@type": "ContactPage",
         "@id": `${SITE_URL}/contact#webpage`,
+        "keywords": topicsFor("/contact").join(", "),
         "url": `${SITE_URL}/contact`,
         "name": "Contact Relux Electric | Partner & Franchise Support",
         "description": "Get in touch with Relux Electric. Contact us for franchise opportunities, customer support, or charging station installation inquiries across India.",
@@ -49,9 +54,8 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
       />
       <ContactHero />
-      <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-white font-medium">Loading form...</div>}>
-        <ContactForm />
-      </Suspense>
+      {/* No Suspense: the form reads ?subject= on mount, so it renders fully in the static HTML */}
+      <ContactForm />
     </main>
   );
 }

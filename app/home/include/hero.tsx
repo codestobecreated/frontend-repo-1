@@ -9,7 +9,7 @@ export default function HomeHero() {
       <div className="absolute inset-0 w-full h-full">
         <Image
           src="/images/relux-electric-tamilnadu-banner.webp"
-          alt="Relux Electric EV Charging Station Network"
+          alt="Electric SUV charging at a Relux Electric DC fast charging station in Tamil Nadu"
           fill
           priority
           fetchPriority="high"

@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 :root {
@@ -69,11 +69,14 @@ textarea {
 
 /* ── Hero Partner Marquee ── */
 @keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 .animate-marquee {
   animation: marquee 40s linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  contain: paint layout;
 }
 .animate-marquee:hover,
 .group:hover .animate-marquee {
@@ -82,11 +85,14 @@ textarea {
 
 /* ── Vertical Marquee Loop ── */
 @keyframes vertical-marquee {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(-50%); }
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
 }
 .animate-vertical-marquee {
   animation: vertical-marquee 20s linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  contain: paint layout;
 }
 .animate-vertical-marquee:hover,
 .group:hover .animate-vertical-marquee {

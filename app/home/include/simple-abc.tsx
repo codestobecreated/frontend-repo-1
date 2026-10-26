@@ -53,12 +53,17 @@ const Counter = ({ value }: { value: number }) => {
   return <span ref={ref}>{count}</span>;
 };
 
-const SimpleABC = () => {
-  const [stats, setStats] = useState({
-    locations: 150,
-    charge_points: 500,
-    now_building: 85
-  });
+type NetworkStatsRow = { locations?: number; charge_points?: number; now_building?: number };
+
+const toStats = (row?: NetworkStatsRow) => ({
+  locations: row?.locations || 150,
+  charge_points: row?.charge_points || 500,
+  now_building: row?.now_building || 85,
+});
+
+// `initialStats` comes from the build (app/home/page.tsx) so the counters animate to the real numbers.
+const SimpleABC = ({ initialStats }: { initialStats?: NetworkStatsRow }) => {
+  const [stats, setStats] = useState(() => toStats(initialStats));
 
   useEffect(() => {
     let isMounted = true;
@@ -68,11 +73,7 @@ const SimpleABC = () => {
         if (response.ok) {
           const data = await response.json();
           if (data && data.length > 0 && isMounted) {
-            setStats({
-              locations: data[0].locations || 150,
-              charge_points: data[0].charge_points || 500,
-              now_building: data[0].now_building || 85
-            });
+            setStats(toStats(data[0]));
           }
         }
       } catch {

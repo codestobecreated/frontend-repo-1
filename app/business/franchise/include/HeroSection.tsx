@@ -15,7 +15,7 @@ export default function HeroSection({ onOpenEnquiry }: HeroSectionProps = {}) {
       {/* Background Image */}
       <img
         src="https://electricvehicles.in/wp-content/uploads/2019/11/Relux-Groups-entered-into-EV.jpeg?v=1676326065"
-        alt="EV Charging Station Franchise India"
+        alt="Relux Electric EV charging station franchise in India"
         className="absolute inset-0 w-full h-full object-cover object-center"
       />
 

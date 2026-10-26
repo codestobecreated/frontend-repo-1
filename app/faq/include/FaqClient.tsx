@@ -123,7 +123,15 @@ export default function FaqClient() {
       {/* FAQs Accordion Grid */}
       <div className="max-w-4xl mx-auto space-y-3.5">
         {filteredFaqs.length > 0 ? (
-          filteredFaqs.map((faq) => {
+          // Grouped under a heading per category so the page has a real H2 structure.
+          categories
+            .filter((cat) => cat.id !== "all")
+            .map((cat) => ({ cat, items: filteredFaqs.filter((f) => f.category === cat.id) }))
+            .filter((g) => g.items.length > 0)
+            .map(({ cat, items }) => (
+          <section key={cat.id} className="space-y-3.5 pt-4 first:pt-0">
+            <h2 className="text-lg md:text-xl font-black text-white tracking-tight">{cat.label}</h2>
+          {items.map((faq) => {
             const isOpen = openFaqId === faq.id;
             return (
               <div
@@ -152,14 +160,18 @@ export default function FaqClient() {
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="px-6 pb-5 pt-1 text-slate-300 text-sm leading-relaxed font-medium border-t border-white/10">
-                    <p className="pt-3 whitespace-pre-line">{faq.answer}</p>
-                  </div>
-                )}
+                {/* Always in the HTML (so the FAQPage schema matches the page); collapsed with the hidden attribute. */}
+                <div
+                  hidden={!isOpen}
+                  className="px-6 pb-5 pt-1 text-slate-300 text-sm leading-relaxed font-medium border-t border-white/10"
+                >
+                  <p className="pt-3 whitespace-pre-line">{faq.answer}</p>
+                </div>
               </div>
             );
-          })
+          })}
+          </section>
+            ))
         ) : (
           <div className="text-center py-16 bg-[#0b140e] border border-white/10 rounded-3xl space-y-3">
             <HelpCircle className="w-12 h-12 text-slate-500 mx-auto" />

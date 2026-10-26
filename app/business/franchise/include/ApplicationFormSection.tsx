@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { FiPhone, FiMail, FiMapPin, FiSend, FiCheckCircle } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
+import { trackLead } from "@/app/ui/analytics";
 
 export default function ApplicationFormSection() {
   const [formData, setFormData] = useState({
@@ -58,6 +59,7 @@ export default function ApplicationFormSection() {
       });
 
       if (response.ok) {
+        trackLead("franchise_application");
         setStatusMessage({ type: "success", text: "YOUR FRANCHISE APPLICATION HAS BEEN SUBMITTED SUCCESSFULLY!" });
         setFormData({
           name: "",

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import LocationMap from "../include/locationmap";
 import { BASE_URL, SITE_URL } from "@/app/ui/baceurl";
+import { ORG_ID, absoluteMediaUrl, breadcrumbJsonLd, faqJsonLd, fetchApiList, jsonLdHtml, locationSlug, fitTitle, fitDescription } from "@/app/ui/seo";
+import LocationDetailClient, { type Station } from "../include/LocationDetailClient";
+import { faqsList } from "../include/stationData";
+import { highwayOf, topicsFor } from "@/app/ui/pageIndex";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -18,7 +22,7 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
   const paths = [{ slug: [] as string[] }];
 
   try {
-    const res = await fetch(`${BASE_URL}/api/locations/`);
+    const res = await fetch(`${BASE_URL}/api/locations/`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) {
@@ -32,6 +36,12 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
     }
   } catch (e) {
     console.error("Failed to generate static params for locations:", e);
+  }
+
+  // A build without station pages would deploy a site that 404s every /locations/<slug> URL Google has indexed.
+  // Fail loudly instead; set ALLOW_EMPTY_LOCATIONS=1 only for local builds without a backend.
+  if (paths.length === 1 && process.env.ALLOW_EMPTY_LOCATIONS !== "1") {
+    throw new Error(`No locations fetched from ${BASE_URL}/api/locations/ — is the backend reachable? (ALLOW_EMPTY_LOCATIONS=1 to skip)`);
   }
 
   return paths;
@@ -51,10 +61,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${baseUrl}/locations/${slugPath}`
     : `${baseUrl}/locations`;
 
-  let title = "EV Charging Station Locations in India | Relux Electric";
+  let title = "EV Charging Stations Near You & on Highways | Relux Electric";
   let description =
-    "Find Relux Electric EV charging stations near you. Locate AC and fast DC charging points across our rapidly expanding national network.";
+    "Find Relux DC fast EV charging stations near you in Chennai, Tamil Nadu and on highway toll plazas. 24x7 CCS2 chargers with map and directions.";
   let keywords = [
+    ...topicsFor("/locations"),
     "EV charging station near me",
     "Relux charging stations map",
     "locate EV charger India",
@@ -79,6 +90,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
            return s === slugPath;
         });
         if (matchedLoc) {
+           const city = matchedLoc.city.charAt(0).toUpperCase() + matchedLoc.city.slice(1);
+           const where = [city, matchedLoc.state].filter(Boolean).join(", ");
+           const highway = highwayOf(matchedLoc.name, matchedLoc.address || "");
+           // Google truncates titles around 60–65 characters; fall back to shorter forms for long station names.
+           const tag = highway && !/toll|highway|hwy/i.test(matchedLoc.name) ? " (Highway)" : "";
+           title = [
+             `${matchedLoc.name} EV Charging Station, ${city}${tag} | Relux Electric`,
+             `${matchedLoc.name} EV Charging, ${city}${tag} | Relux`,
+             `${matchedLoc.name} EV Charging | Relux`,
+           ].find((t) => t.length <= 60) ?? `${matchedLoc.name} | Relux EV Charging`;
+           description = [
+             `Relux Electric DC fast EV charging at ${matchedLoc.name}, ${where}${highway ? ` on ${highway}` : ""}.`,
+             matchedLoc.charger_connector ? `${matchedLoc.charger_count || ""} ${matchedLoc.charger_connector} charger${matchedLoc.charger_count === 1 ? "" : "s"}${matchedLoc.charger_power ? ` (${matchedLoc.charger_power})` : ""}.`.trim() : "",
+             matchedLoc.operating_hours ? `${matchedLoc.operating_hours}.` : "",
+             "Directions and live status in the Relux app.",
+           ].filter(Boolean).join(" ");
+           keywords = [`EV charging station ${city}`, `EV charging near ${matchedLoc.name}`, `${matchedLoc.charger_connector || "CCS2"} fast charger ${city}`, "Relux Electric charging station", ...(highway ? [`highway EV charging ${highway}`] : [])];
            if (matchedLoc.seo_title) title = matchedLoc.seo_title;
            if (matchedLoc.meta_description) description = matchedLoc.meta_description;
            if (matchedLoc.seo_keywords) {
@@ -91,6 +119,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
   }
 
+  // Backend seo_title / meta_description can be any length: keep the search snippet within limits
+  title = fitTitle(title);
+  description = fitDescription(description);
+
   return {
     title,
     description,
@@ -102,11 +134,109 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonicalUrl,
+      siteName: "Relux Electric",
     },
   };
 }
 
-import LocationDetailClient from "../include/LocationDetailClient";
+// The API's avg_rating/total_reviews/google_rating fields default to 4.8 / 127 placeholders; keep them out of the page HTML.
+function withoutPlaceholderRatings(station: Station): Station {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { avg_rating, total_reviews, google_rating, google_reviews_count, ...rest } = station;
+  return rest;
+}
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+// Ratings are emitted only from real on-site reviews; the API's default avg_rating/total_reviews are placeholders.
+function stationJsonLd(station: Station, slug: string) {
+  const url = `${SITE_URL}/locations/${slug}`;
+  const reviews = station.reviews ?? [];
+  const lat = parseFloat(station.latitude);
+  const lng = parseFloat(station.longitude);
+  const is24x7 = !station.operating_hours || /24\s*x\s*7/i.test(station.operating_hours);
+  const connectors = [station.charger_connector, station.charger_power].filter(Boolean).join(" · ");
+
+  let backendFaq: unknown = null;
+  if (station.faq_schema) {
+    try {
+      backendFaq = JSON.parse(station.faq_schema);
+    } catch {
+      backendFaq = null;
+    }
+  }
+
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "AutomotiveBusiness",
+      "@id": `${url}#station`,
+      name: `${station.name} - Relux Electric EV Charging Station`,
+      description:
+        station.about_text ||
+        `Relux Electric EV charging station at ${station.name}, ${station.city}${station.state ? `, ${station.state}` : ""}${highwayOf(station.name, station.address) ? ` on ${highwayOf(station.name, station.address)}` : ""}. ${station.charger_count || ""} ${connectors} DC fast charging.`.replace(/\s+/g, " ").trim(),
+      url,
+      image: station.photos?.length
+        ? station.photos.map((photo) => ({
+            "@type": "ImageObject",
+            contentUrl: photo.url,
+            caption: photo.caption || `Relux EV charging station at ${station.name}, ${station.city}`,
+          }))
+        : absoluteMediaUrl(station.image),
+      telephone: "+91-9884866993",
+      priceRange: station.pricing_text || undefined,
+      brand: { "@id": ORG_ID },
+      parentOrganization: { "@id": ORG_ID },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: station.address || station.name,
+        addressLocality: station.city,
+        addressRegion: station.state || undefined,
+        postalCode: station.zip_code || undefined,
+        addressCountry: "IN",
+      },
+      geo: Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+        ? { "@type": "GeoCoordinates", latitude: lat, longitude: lng }
+        : undefined,
+      hasMap: station.google_map_url || undefined,
+      openingHoursSpecification: is24x7
+        ? { "@type": "OpeningHoursSpecification", dayOfWeek: DAYS, opens: "00:00", closes: "23:59" }
+        : undefined,
+      amenityFeature: [
+        ...(station.charger_connector
+          ? [{ "@type": "LocationFeatureSpecification", name: `${station.charger_connector} connector`, value: true }]
+          : []),
+        ...(station.charger_power
+          ? [{ "@type": "LocationFeatureSpecification", name: "Charger power", value: station.charger_power }]
+          : []),
+        ...(station.facilities ?? []).map((f) => ({ "@type": "LocationFeatureSpecification", name: f, value: true })),
+      ],
+      aggregateRating: reviews.length
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1),
+            reviewCount: reviews.length,
+            bestRating: 5,
+          }
+        : undefined,
+      review: reviews.length
+        ? reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+            reviewBody: r.comment,
+          }))
+        : undefined,
+    },
+    breadcrumbJsonLd([
+      { name: "Home", url: SITE_URL },
+      { name: "Locations", url: `${SITE_URL}/locations` },
+      { name: station.name, url },
+    ]),
+  ];
+  if (!backendFaq) graph.push(faqJsonLd(`${url}#faq`, faqsList));
+
+  return [{ "@context": "https://schema.org", "@graph": graph }, backendFaq].filter(Boolean);
+}
 
 export default async function LocationsPage({ params }: Props) {
   const resolvedParams = await params;
@@ -114,7 +244,18 @@ export default async function LocationsPage({ params }: Props) {
   const hasSlug = slugArray.length > 0;
 
   if (hasSlug) {
-    return <LocationDetailClient />;
+    const slug = slugArray[0];
+    const stations = await fetchApiList<Station>("/api/locations/");
+    const station = stations.find((s) => s.name && s.city && locationSlug(s.name, s.city) === slug) ?? null;
+    return (
+      <>
+        {station &&
+          stationJsonLd(station, slug).map((schema, i) => (
+            <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />
+          ))}
+        <LocationDetailClient initialStation={station && withoutPlaceholderRatings(station)} />
+      </>
+    );
   }
 
   return (
@@ -122,7 +263,7 @@ export default async function LocationsPage({ params }: Props) {
       className="fixed inset-0 top-0 bg-[#0a0a0a] overflow-hidden z-10 font-poppins"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      <LocationMap />
+      <LocationMap stationCount={(await fetchApiList<Station>("/api/locations/")).length || undefined} />
     </main>
   );
 }

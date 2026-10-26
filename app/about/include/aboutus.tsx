@@ -129,7 +129,7 @@ export default function AboutUs() {
                         >
                             <Image
                                 src="/about/relux_website_img.webp"
-                                alt="Relux Evolution"
+                                alt="Relux Electric leadership on an EV charging industry panel at a Tamil Nadu EV conference"
                                 fill
                                 className="object-cover"
                             />

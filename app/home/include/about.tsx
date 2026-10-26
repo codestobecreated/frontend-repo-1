@@ -6,15 +6,40 @@ import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 
 const BACKEND_ABOUT_IMAGES = [
-  { src: "/media/home_about/2_eJX1bZN.jpg", alt: "Relux Electric Charging Station" },
-  { src: "/media/home_about/4_Pe6MSPN.jpg", alt: "Relux Super Hub Infrastructure" },
-  { src: "/media/home_about/ChatGPT_Image_May_18_2026_10_47_55_AM.png", alt: "Relux High-Speed EV Charger" },
+  { src: "/media/home_about/2_eJX1bZN.jpg", alt: "Relux Electric presenting its vision for EV charging infrastructure at India Business Conclave 2025" },
+  { src: "/media/home_about/4_Pe6MSPN.jpg", alt: "Relux Electric on an EV charging industry panel at India Business Conclave 2025" },
+  { src: "/media/home_about/ChatGPT_Image_May_18_2026_10_47_55_AM.webp", alt: "Relux High-Speed EV Charger" },
   { src: "/media/home_about/Jass.webp", alt: "Relux Highway Hub" },
 ];
 
-export default function HomeAbout() {
+type AboutImageRow = { image?: string; alt_text?: string };
+
+// The backend keeps the original uploads (6-11 MB each), which leave the slider black while they download.
+// When a compressed copy with the same file name is shipped in public/media/home_about, use that instead.
+function localCopy(url: string) {
+  const file = url.split("?")[0].split("/").pop() || "";
+  return BACKEND_ABOUT_IMAGES.find((img) => img.src.endsWith(`/${file}`))?.src;
+}
+
+function toSlides(rows: AboutImageRow[]) {
+  return rows.map((item) => {
+    const rawImg = item.image || "";
+    const imageUrl = rawImg.startsWith('http')
+      ? rawImg
+      : (rawImg.startsWith('/') ? rawImg : `/${rawImg}`);
+    return {
+      src: localCopy(imageUrl) ?? imageUrl,
+      alt: item.alt_text || "Relux Electric",
+    };
+  });
+}
+
+// `initialImages` comes from the build (app/home/page.tsx); the defaults below are only a fallback.
+export default function HomeAbout({ initialImages }: { initialImages?: AboutImageRow[] }) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [images, setImages] = useState<{ src: string, alt: string }[]>(BACKEND_ABOUT_IMAGES);
+  const [images, setImages] = useState<{ src: string, alt: string }[]>(() =>
+    initialImages && initialImages.length > 0 ? toSlides(initialImages) : BACKEND_ABOUT_IMAGES
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -24,16 +49,7 @@ export default function HomeAbout() {
         if (response.ok) {
           const data = await response.json();
           if (Array.isArray(data) && data.length > 0 && isMounted) {
-            setImages(data.map((item: any) => {
-              const rawImg = item.image || "";
-              const imageUrl = rawImg.startsWith('http')
-                ? rawImg
-                : (rawImg.startsWith('/') ? rawImg : `/${rawImg}`);
-              return {
-                src: imageUrl,
-                alt: item.alt_text || "Relux Electric",
-              };
-            }));
+            setImages(toSlides(data));
           }
         }
       } catch {
@@ -90,7 +106,7 @@ export default function HomeAbout() {
           {/* Right Side: Glowing Image Slider */}
           <div className="relative order-2 lg:order-2 flex items-center">
             {images.length > 0 ? (
-              <div className="relative w-full aspect-video rounded-4xl overflow-hidden group border-2 border-[#00b14f] shadow-[0_0_50px_rgba(0,177,79,0.15)]">
+              <div className="relative w-full aspect-video rounded-4xl overflow-hidden group border-2 border-[#00b14f] shadow-[0_0_50px_rgba(0,177,79,0.15)] bg-linear-to-br from-[#0b2a18] via-[#0d1a12] to-[#050505]">
 
                 {/* Image Map */}
                 {images.map((image, index) => (

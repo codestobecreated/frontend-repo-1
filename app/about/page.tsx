@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import AboutUs from "./include/aboutus";
 import WhyChooseUs from "./include/whychoose";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
 
-const AboutDeep = dynamic(() => import("./include/about-deep"), {
-  loading: () => <div className="min-h-[400px] w-full bg-black" />,
-});
-
-const WhyTxt = dynamic(() => import("./include/whytxt"), {
-  loading: () => <div className="min-h-[250px] w-full bg-black" />,
-});
+// Imported directly (not next/dynamic) so their text is in the static HTML instead of a hidden block.
+import AboutDeep from "./include/about-deep";
+import WhyTxt from "./include/whytxt";
 
 export const metadata: Metadata = {
   title: "About Relux Electric | India's Leading EV Charging Network",
   description:
     "Learn about Relux Electric, our mission to build India's top EV charging network, and our commitment to reliable electric vehicle mobility solutions.",
   keywords: [
+    ...topicsFor("/about"),
     "about Relux Electric",
     "EV charging network provider",
     "sustainable energy solutions India",
@@ -30,6 +28,8 @@ export const metadata: Metadata = {
     description:
       "Learn about Relux Electric, our mission to build India's largest EV charging network, and our commitment to sustainable electric vehicle mobility solutions.",
     url: `${SITE_URL}/about`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -40,9 +40,10 @@ export default function About() {
       {
         "@type": "AboutPage",
         "@id": `${SITE_URL}/about#webpage`,
+        "keywords": topicsFor("/about").join(", "),
         "url": `${SITE_URL}/about`,
         "name": "About Relux Electric | India's Leading EV Charging Network",
-        "description": "Founded in 2020, Relux Electric is India's leading EV Charging Station Network Provider & Franchise Operator.",
+        "description": "Relux Electric began operations in 2009 and entered EV charging in 2012. It is a Chennai-based EV charging station network provider and franchise operator.",
         "publisher": { "@id": `${SITE_URL}/#organization` },
         "mainEntity": { "@id": `${SITE_URL}/#organization` },
       },
@@ -50,11 +51,11 @@ export default function About() {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         "name": "Relux Electric",
-        "legalName": "Relux Electric India Private Limited",
+        "legalName": "RELUX ELECTRIC PRIVATE LIMITED",
         "url": SITE_URL,
-        "foundingDate": "2020",
-        "logo": `${SITE_URL}/assets/hero_franchise.png`,
-        "description": "Founded in 2020, Relux Electric is India's leading EV Charging Station Network Provider & Franchise Operator, delivering fast AC/DC chargers to eliminate range anxiety across India.",
+        "foundingDate": "2009",
+        "logo": `${SITE_URL}/assets/relux-electric-logo.png`,
+        "description": "Relux Electric began operations in 2009 and entered the EV charging space in 2012. It runs an EV charging station network and franchise programme, delivering fast AC/DC chargers across India.",
         "telephone": "+91-9884866993",
         "email": "enquiry@reluxelectric.com",
         "address": {
@@ -68,7 +69,7 @@ export default function About() {
         "sameAs": [
           "https://www.facebook.com/reluxelectric",
           "https://www.instagram.com/reluxelectric/",
-          "https://www.linkedin.com/company/relux-electric/",
+          "https://www.linkedin.com/company/reluxelectric/",
           "https://www.youtube.com/@reluxelectric7550",
           "https://x.com/reluxelectric",
         ],

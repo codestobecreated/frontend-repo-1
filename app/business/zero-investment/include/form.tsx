@@ -5,6 +5,7 @@ import { FiPhone, FiMail, FiMapPin, FiUpload, FiSend } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
+import { trackLead } from "@/app/ui/analytics";
 
 
 export default function ZeroForm() {
@@ -80,6 +81,7 @@ export default function ZeroForm() {
       });
 
       if (response.ok) {
+        trackLead("zero_investment_application");
         setSuccess(true);
         setFormData({
           fullName: "",

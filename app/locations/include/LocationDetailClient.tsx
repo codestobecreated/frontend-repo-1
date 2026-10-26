@@ -12,7 +12,14 @@ import {
   FaArrowLeft, FaCar, FaInfoCircle
 } from "react-icons/fa";
 import { IoMdBatteryCharging } from "react-icons/io";
-import { BASE_URL, SITE_URL } from "@/app/ui/baceurl";
+import { BASE_URL } from "@/app/ui/baceurl";
+import { RELUX_GOOGLE_RATING, faqsList, googleReviewsUrlFor } from "./stationData";
+
+interface GoogleRating {
+  rating: number;
+  review_count: number;
+  google_maps_url?: string;
+}
 
 interface Review {
   id: number;
@@ -23,10 +30,11 @@ interface Review {
   is_featured?: boolean;
 }
 
-interface Station {
+export interface Station {
   id: string | number;
   name: string;
   address?: string;
+  zip_code?: string;
   city: string;
   state?: string;
   country: string;
@@ -39,13 +47,15 @@ interface Station {
   charger_count: number;
   google_map_url: string;
   google_business_url?: string;
+  google_place_id?: string | null;
   google_rating?: number;
   google_reviews_count?: number;
   about_text?: string;
   operating_hours?: string;
   pricing_text?: string;
   station_id_code?: string;
-  image?: string;
+  image?: string | null;
+  photos?: { id: number; url: string; caption: string; is_primary: boolean }[];
   avg_rating?: number;
   total_reviews?: number;
   reviews?: Review[];
@@ -75,38 +85,18 @@ const defaultFacilities = [
   "Restroom", "Cafe", "Seating Area", "Parking", "Wi-Fi", "CCTV", "24x7 Security"
 ];
 
-const faqsList = [
-  {
-    q: "What type of charger is available at this station?",
-    a: "This station is equipped with high-speed DC Fast Chargers (CCS2 Dual Gun connectors) supporting rapid charging, compatible with all 4-wheeler EVs in India."
-  },
-  {
-    q: "What is the charging cost at this station?",
-    a: "The standard tariff is approximately ₹18 / kWh (indicative). Real-time billing and wallet debits are calculated seamlessly through the Relux Mobile App."
-  },
-  {
-    q: "Is the charging station open 24x7?",
-    a: "Yes, all Relux Electric charging stations operate 24 hours a day, 7 days a week with automated access, lighting, and security monitoring."
-  },
-  {
-    q: "How many chargers are currently available?",
-    a: "The station features high-power charging bays. You can view real-time live availability directly in the Relux App or on this page."
-  },
-  {
-    q: "What amenities & facilities are available nearby?",
-    a: "Drivers can relax at nearby restrooms, air-conditioned seating areas, coffee shops, and secure parking while their vehicle charges."
-  }
-];
-
-export default function LocationDetailClient() {
+export default function LocationDetailClient({ initialStation = null }: { initialStation?: Station | null }) {
   const params = useParams();
   const router = useRouter();
   const rawSlug = params?.slug;
   const slug = Array.isArray(rawSlug) ? rawSlug[0] : (rawSlug as string | undefined);
 
-  const [station, setStation] = useState<Station | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Stations resolved at build time render straight into the static HTML, so crawlers see the content.
+  const [station, setStation] = useState<Station | null>(initialStation);
+  const [loading, setLoading] = useState(!initialStation);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
+  // Fetched live on every visit: Google's terms don't allow storing the rating in our DB or static HTML.
+  const [googleRating, setGoogleRating] = useState<GoogleRating | null>(null);
 
   useEffect(() => {
     const fetchLocationData = async () => {
@@ -134,6 +124,20 @@ export default function LocationDetailClient() {
 
     fetchLocationData();
   }, [slug]);
+
+  useEffect(() => {
+    if (!station?.id || !station.google_place_id) return;
+    let active = true;
+    fetch(`${BASE_URL}/api/locations/${station.id}/google-rating/`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.available) setGoogleRating(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [station?.id, station?.google_place_id]);
 
   if (loading) {
     return (
@@ -168,10 +172,6 @@ export default function LocationDetailClient() {
     ? station.google_map_url
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${station.name}, ${station.city}, ${station.country}`)}`;
 
-  const googleBusinessUrl = station.google_business_url && station.google_business_url.trim() !== ""
-    ? station.google_business_url
-    : googleMapsUrl;
-
   const facilitiesList = station.facilities && station.facilities.length > 0 
     ? station.facilities 
     : defaultFacilities;
@@ -179,70 +179,23 @@ export default function LocationDetailClient() {
   const latNum = parseFloat(station.latitude) || 18.7563;
   const lngNum = parseFloat(station.longitude) || 73.3172;
 
-  const displayRating = (station.avg_rating || station.google_rating || 4.8).toFixed(1);
-  const displayReviewCount = station.total_reviews || station.google_reviews_count || 127;
+  const googleReviewsUrl = googleReviewsUrlFor(station);
+  // Uploaded station photos (admin → Location → Photos); the API lists the primary photo first.
+  const photos = station.photos ?? [];
+  const mainPhoto = photos[0];
+  const otherPhotos = photos.slice(1);
+  const photoAlt = (photo?: { caption: string }) =>
+    photo?.caption ? `${photo.caption} — ${station.name}, ${station.city}` : `Relux EV charging station at ${station.name}, ${station.city}`;
+  const hasOnsiteReviews = !!station.reviews && station.reviews.length > 0;
   const stationIdCode = station.station_id_code || `RELX-${String(station.id).padStart(3, "0")}`;
   const operatingHours = station.operating_hours || "24 x 7 Open";
   const pricingText = station.pricing_text || "₹18 / kWh";
-
-  const stationSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": ["LocalBusiness", "EVChargingStation"],
-        "@id": `${SITE_URL}/locations/${slug}#station`,
-        "name": `${station.name} - Relux Electric EV Charging Station`,
-        "description": station.about_text || `Fast EV charging station at ${station.name}, ${station.city}. Equipped with ${station.charger_power} ${station.charger_connector} chargers.`,
-        "url": typeof window !== "undefined" ? window.location.href : `${SITE_URL}/locations/${slug}`,
-        "telephone": "+91-9884866993",
-        "parentOrganization": { "@id": `${SITE_URL}/#organization` },
-        "brand": { "@id": `${SITE_URL}/#organization` },
-        "operator": { "@id": `${SITE_URL}/#organization` },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": station.address || station.name,
-          "addressLocality": station.city,
-          "addressRegion": station.state || "Tamil Nadu",
-          "addressCountry": "IN",
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": latNum,
-          "longitude": lngNum,
-        },
-        "openingHoursSpecification": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
-          ],
-          "opens": "00:00",
-          "closes": "23:59",
-        },
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": displayRating,
-          "reviewCount": displayReviewCount,
-        },
-      },
-    ],
-  };
 
   return (
     <div
       className="min-h-screen bg-black text-white pt-16 md:pt-20 pb-20 font-poppins"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      {/* Schema for Local SEO / Near Me Searches */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(stationSchema) }}
-      />
-      {station.faq_schema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: station.faq_schema }}
-        />
-      )}
       <div className="max-w-7xl mx-auto px-4 md:px-6">
 
         {/* 🟢 1. HEADER ROW: BACK BUTTON & BREADCRUMBS */}
@@ -303,19 +256,36 @@ export default function LocationDetailClient() {
                 </p>
               </div>
 
-              {/* Rating */}
+              {/* Rating — live from Google when available; the stars always link to the Google reviews page */}
               <div className="flex items-center gap-3 pt-2">
-                <div className="flex text-amber-400 gap-1 text-sm">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <FaStar key={s} />
-                  ))}
-                </div>
-                <span className="text-sm font-bold text-white">★ {displayRating}</span>
-                <span className="text-xs text-white/40">({displayReviewCount} Google Reviews)</span>
-                <a 
-                  href={googleBusinessUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href={googleReviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Read Relux Electric reviews on Google"
+                  className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                >
+                  <span className="flex text-amber-400 gap-1 text-sm">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <FaStar key={s} className={s > Math.round(googleRating?.rating ?? RELUX_GOOGLE_RATING) ? "text-white/20" : ""} />
+                    ))}
+                  </span>
+                  {googleRating ? (
+                    <>
+                      <span className="text-sm font-bold text-white">★ {googleRating.rating.toFixed(1)}</span>
+                      <span className="text-xs text-white/40">({googleRating.review_count} Google Reviews)</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-sm font-bold text-white">★ {RELUX_GOOGLE_RATING.toFixed(1)}</span>
+                      <span className="text-xs text-white/40">(Relux Electric on Google)</span>
+                    </>
+                  )}
+                </a>
+                <a
+                  href={googleReviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-xs font-bold text-blue-400 border-l border-white/10 pl-3 hover:underline flex items-center gap-1"
                 >
                   Google Business Profile <FaExternalLinkAlt className="text-[10px]" />
@@ -327,8 +297,8 @@ export default function LocationDetailClient() {
             <div className="lg:col-span-5">
               <div className="relative w-full aspect-16/10 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
                 <Image
-                  src="/location/location_img.png"
-                  alt={station.name}
+                  src={mainPhoto?.url || "/location/location_img.webp"}
+                  alt={photoAlt(mainPhoto)}
                   fill
                   className="object-cover hover:scale-105 transition-transform duration-700"
                 />
@@ -439,8 +409,8 @@ export default function LocationDetailClient() {
             <div className="lg:col-span-5">
               <div className="relative w-full aspect-16/10 rounded-2xl overflow-hidden border border-white/10">
                 <Image
-                  src="/location/location_img.png"
-                  alt="About Station"
+                  src={(otherPhotos[0] ?? mainPhoto)?.url || "/location/location_img.webp"}
+                  alt={photoAlt(otherPhotos[0] ?? mainPhoto)}
                   fill
                   className="object-cover"
                 />
@@ -448,6 +418,26 @@ export default function LocationDetailClient() {
             </div>
           </div>
         </div>
+
+        {/* Station photo gallery — only when the station has more than one uploaded photo */}
+        {otherPhotos.length > 1 && (
+          <div className="bg-zinc-950/80 border border-white/10 rounded-3xl p-6 md:p-8 mb-8">
+            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+              <span className="w-2 h-6 bg-[#00b14f] rounded-full" />
+              Station Photos
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {otherPhotos.slice(1).map((photo) => (
+                <figure key={photo.id} className="relative aspect-4/3 rounded-2xl overflow-hidden border border-white/10">
+                  <Image src={photo.url} alt={photoAlt(photo)} fill className="object-cover" loading="lazy" />
+                  {photo.caption && (
+                    <figcaption className="absolute bottom-0 inset-x-0 bg-black/60 text-white/80 text-xs px-3 py-2">{photo.caption}</figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 🟢 6. LOCATION & DIRECTIONS MAP */}
         <div className="bg-zinc-950/80 border border-white/10 rounded-3xl p-6 md:p-8 mb-8">
@@ -603,58 +593,46 @@ export default function LocationDetailClient() {
         </div>
 
         {/* 🟢 10. REVIEWS & RATINGS */}
+        {(googleRating || hasOnsiteReviews) && (
         <div className="bg-zinc-950/80 border border-white/10 rounded-3xl p-6 md:p-8 mb-8">
           <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
             <span className="w-2 h-6 bg-[#00b14f] rounded-full" />
             Google Business Reviews & Ratings
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Score card */}
-            <div className="md:col-span-4 p-6 bg-white/5 rounded-2xl border border-white/10 text-center">
-              <span className="text-5xl font-black text-white">★ {displayRating}</span>
-              <div className="flex justify-center text-amber-400 gap-1 my-2">
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <FaStar key={s} size={18} />
-                ))}
-              </div>
-              <p className="text-[16px] text-white/60 font-semibold">{displayReviewCount} Google Reviews</p>
+          {googleRating && (
+            <div className="p-6 bg-white/5 rounded-2xl border border-white/10 text-center md:max-w-sm">
+              <span className="text-5xl font-black text-white">★ {googleRating.rating.toFixed(1)}</span>
               <a
-                href={googleBusinessUrl}
+                href={googleReviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Read reviews on Google"
+                className="flex justify-center text-amber-400 gap-1 my-2 hover:opacity-80 transition-opacity"
+              >
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <FaStar key={s} size={18} className={s <= Math.round(googleRating.rating) ? "" : "text-white/20"} />
+                ))}
+              </a>
+              <p className="text-[16px] text-white/60 font-semibold">{googleRating.review_count} Google Reviews</p>
+              <a
+                href={googleReviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:underline mt-2"
               >
                 Relux Google Reviews <FaExternalLinkAlt className="text-[10px]" />
               </a>
+              <p className="text-[11px] text-white/40 mt-2">Rating from Google</p>
             </div>
-
-            {/* Breakdown progress bars */}
-            <div className="md:col-span-8 space-y-2">
-              {[
-                { stars: 5, count: Math.round(displayReviewCount * 0.8), pct: "80%" },
-                { stars: 4, count: Math.round(displayReviewCount * 0.14), pct: "14%" },
-                { stars: 3, count: Math.round(displayReviewCount * 0.04), pct: "4%" },
-                { stars: 2, count: Math.round(displayReviewCount * 0.01), pct: "1%" },
-                { stars: 1, count: Math.round(displayReviewCount * 0.01), pct: "1%" },
-              ].map((item) => (
-                <div key={item.stars} className="flex items-center gap-3 text-xs text-white/70">
-                  <span className="w-8 font-bold">{item.stars} ★</span>
-                  <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#00b14f]" style={{ width: item.pct }} />
-                  </div>
-                  <span className="w-8 text-right text-white/40">{item.count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          )}
 
           {/* Featured Google Reviews List */}
-          {station.reviews && station.reviews.length > 0 && (
-            <div className="mt-6 pt-6 border-t border-white/10 space-y-3">
+          {hasOnsiteReviews && (
+            <div className={`${googleRating ? "mt-6 pt-6 border-t border-white/10 " : ""}space-y-3`}>
               <h3 className="text-sm font-bold text-white/80 uppercase tracking-wider mb-2">Featured Customer Reviews</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {station.reviews.map((rev) => (
+                {station.reviews!.map((rev) => (
                   <div key={rev.id} className="p-4 bg-white/5 rounded-2xl border border-white/5 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-white text-sm">{rev.name}</span>
@@ -672,6 +650,7 @@ export default function LocationDetailClient() {
             </div>
           )}
         </div>
+        )}
 
         {/* 🟢 11. CTA BANNER */}
         <div className="bg-linear-to-r from-[#00b14f]/20 via-zinc-950 to-zinc-950 border border-[#00b14f]/30 rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center gap-6">

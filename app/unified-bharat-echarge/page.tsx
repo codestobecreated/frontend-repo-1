@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { topicsFor } from "@/app/ui/pageIndex";
 import { CheckCircle2, Zap, ShieldCheck, QrCode, Cpu, Globe, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Unified Bharat e-Charge (UBC) & Relux Electric | Interoperable EV Network",
+  title: "Unified Bharat e-Charge (UBC) & Relux Electric",
   description:
-    "Discover how Relux Electric adopts the Unified Bharat e-Charge (UBC) protocol by MHI, BHEL & NPCI. Discover, book, and charge your EV seamlessly using BHIM and any UBC app across India.",
+    "Relux Electric supports Unified Bharat e-Charge (UBC) by MHI, BHEL and NPCI: find, book and charge your EV with BHIM or any UBC app.",
   keywords: [
+    ...topicsFor("/unified-bharat-echarge"),
     "Unified Bharat e-Charge",
     "UBC protocol EV",
     "UBC EV charging India",
@@ -22,14 +24,14 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/unified-bharat-echarge`,
   },
   openGraph: {
-    title: "Unified Bharat e-Charge (UBC) & Relux Electric | Interoperable EV Network",
+    title: "Unified Bharat e-Charge (UBC) & Relux Electric",
     description:
       "Relux Electric is aligned with India's Unified Bharat e-Charge (UBC) open protocol. Charge your EV at Relux stations via BHIM or any UBC-compatible application.",
     url: `${SITE_URL}/unified-bharat-echarge`,
     siteName: "Relux Electric",
     images: [
       {
-        url: "https://reluxelectric.com/assets/hero_franchise.png",
+        url: "https://reluxelectric.com/assets/relux-electric-og.jpg",
         width: 1200,
         height: 630,
         alt: "Unified Bharat e-Charge Relux Electric",

@@ -1,49 +1,22 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import HomeHero from "./include/hero";
+import HomeNewsMarquee, { type HomeNewsInitial } from "./include/news-marquee";
+import HomeCaaS from "./include/caas";
+import HomeAbout from "./include/about";
+import HomeCTABanner from "./include/cta-banner";
+import HomePartners from "./include/partners";
+import HomeBusiness from "./include/business";
+import HomeUpdates, { type BlogPost } from "./include/updates";
+import SimpleABC from "./include/simple-abc";
+import HomeAppFeature from "./include/app-feature";
+import HomeContactCTA from "./include/contact-cta";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { ORG_ID, fetchApiList } from "@/app/ui/seo";
+import { JsonLd } from "@/app/ui/landing";
+import { videoListJsonLd } from "@/app/ui/videoSchema";
 
-// Keep top sections fast and immediately available
-const HomeNewsMarquee = dynamic(() => import("./include/news-marquee"), {
-  loading: () => <div className="min-h-[400px] w-full bg-white" />,
-});
-
-const HomeCaaS = dynamic(() => import("./include/caas"), {
-  loading: () => <div className="min-h-[140px] w-full bg-[#f8f9fa]" />,
-});
-
-// Lazy-load below-the-fold sections to drastically reduce initial bundle size and load time
-const HomeAbout = dynamic(() => import("./include/about"), {
-  loading: () => <div className="min-h-[450px] w-full bg-[#050505]" />,
-});
-
-const HomeCTABanner = dynamic(() => import("./include/cta-banner"), {
-  loading: () => <div className="min-h-[350px] w-full bg-black" />,
-});
-
-const HomePartners = dynamic(() => import("./include/partners"), {
-  loading: () => <div className="min-h-[150px] w-full bg-black" />,
-});
-
-const HomeBusiness = dynamic(() => import("./include/business"), {
-  loading: () => <div className="min-h-[450px] w-full bg-white" />,
-});
-
-const HomeUpdates = dynamic(() => import("./include/updates"), {
-  loading: () => <div className="min-h-[400px] w-full bg-black" />,
-});
-
-const SimpleABC = dynamic(() => import("./include/simple-abc"), {
-  loading: () => <div className="min-h-[300px] w-full bg-white" />,
-});
-
-const HomeAppFeature = dynamic(() => import("./include/app-feature"), {
-  loading: () => <div className="min-h-[350px] w-full bg-[#222222]" />,
-});
-
-const HomeContactCTA = dynamic(() => import("./include/contact-cta"), {
-  loading: () => <div className="min-h-[250px] w-full bg-black" />,
-});
+// Static export: lets the build-time no-store fetches run instead of marking the page dynamic.
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   alternates: {
@@ -51,21 +24,88 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+// What Relux offers, as structured data, so search engines and AI assistants can answer "what does Relux offer?"
+// Figures are the ones published on the franchise / zero investment / CaaS pages. Not shown on the page.
+const SERVICES = [
+  {
+    name: "EV Charging Station Franchise",
+    url: `${SITE_URL}/business/franchise`,
+    description: "Own a Relux DC fast EV charging station: 60 kW from ₹10 lakh, 120 kW ₹20 lakh, 240 kW Super Hub ₹1 crore. Expected payback 3–5 years.",
+  },
+  {
+    name: "Zero Investment EV Charger Hosting",
+    url: `${SITE_URL}/business/zero-investment`,
+    description: "Host a Relux EV charging station on your land with zero investment; Relux funds, installs and maintains it and you earn a revenue share.",
+  },
+  {
+    name: "Charger as a Service (CaaS)",
+    url: `${SITE_URL}/business/caas`,
+    description: "Lease EV chargers from Relux instead of buying them; Relux provides the infrastructure, technology, operations and support.",
+  },
+  {
+    name: "Fleet EV Charging",
+    url: `${SITE_URL}/business/fleet-charging`,
+    description: "Depot and highway DC fast charging for cab, bus and truck fleets with scheduling and fleet software.",
+  },
+  {
+    name: "Public DC Fast EV Charging",
+    url: `${SITE_URL}/locations`,
+    description: "24x7 CCS2 DC fast EV charging stations across Tamil Nadu and India, including highway toll plazas.",
+  },
+];
+
+const servicesJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "@id": `${SITE_URL}/#services`,
+  name: "Relux Electric EV charging services",
+  itemListElement: SERVICES.map((s, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Service",
+      name: s.name,
+      description: s.description,
+      url: s.url,
+      serviceType: "EV charging",
+      areaServed: { "@type": "Country", name: "India" },
+      provider: { "@id": ORG_ID },
+    },
+  })),
+};
+
+// Section data is fetched at build time so it is in the static HTML: the sections show straight away instead of
+// rendering empty while the browser fetches. Each section still refreshes from the backend after it loads.
+export default async function Home() {
+  const [shorts, articles, updates, blogs, aboutImages, networkStats] = await Promise.all([
+    fetchApiList<NonNullable<HomeNewsInitial["shorts"]>[number]>("/api/home-shorts/"),
+    fetchApiList<NonNullable<HomeNewsInitial["articles"]>[number]>("/api/articles/"),
+    fetchApiList<NonNullable<HomeNewsInitial["updates"]>[number]>("/api/latest-updates/"),
+    fetchApiList<BlogPost>("/api/blogs/"),
+    fetchApiList<{ image?: string; alt_text?: string }>("/api/home-about-images/"),
+    fetchApiList<{ locations?: number; charge_points?: number; now_building?: number }>("/api/network-stats/"),
+  ]);
+
   return (
     <div
       className="flex min-h-screen flex-col bg-black font-poppins"
       style={{ fontFamily: '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
+      <JsonLd data={servicesJsonLd} />
+      {/* Shorts from the backend, rebuilt on every build */}
+      {(() => {
+        const videos = videoListJsonLd(shorts, "Relux Electric YouTube Shorts", `${SITE_URL}/#shorts`);
+        return videos ? <JsonLd data={videos} /> : null;
+      })()}
       <HomeHero />
-      <HomeNewsMarquee />
+      <HomeNewsMarquee initial={{ shorts, articles, updates }} />
       <HomeCaaS />
-      <HomeAbout />
+      <HomeAbout initialImages={aboutImages} />
       <HomeCTABanner />
       <HomePartners />
       <HomeBusiness />
-      <HomeUpdates />
-      <SimpleABC />
+      <HomeUpdates initialPosts={blogs.length > 0 ? blogs : undefined} />
+      <SimpleABC initialStats={networkStats[0]} />
       <HomeAppFeature />
       <HomeContactCTA />
     </div>

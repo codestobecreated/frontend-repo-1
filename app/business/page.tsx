@@ -2,13 +2,16 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
 import { FiArrowRight, FiShield, FiTrendingUp, FiZap, FiLayers, FiCheckCircle } from "react-icons/fi";
 
 export const metadata: Metadata = {
   title: "EV Business Solutions & Partnership Models | Relux Electric",
   description:
-    "Explore Relux Electric EV business solutions including EV Charging Station Franchises, Zero Investment Host Partnerships, Charging as a Service (CaaS), and Turnkey Fleet Infrastructure.",
+    "Relux Electric EV business models: charging station franchise, zero investment hosting, Charger as a Service (CaaS) and fleet charging.",
   keywords: [
+    ...topicsFor("/business"),
     "EV charging business models",
     "EV charging station franchise",
     "zero investment EV charger host",
@@ -21,8 +24,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "EV Business Solutions & Partnership Models | Relux Electric",
     description:
-      "Explore Relux Electric EV business solutions including EV Charging Station Franchises, Zero Investment Host Partnerships, Charging as a Service (CaaS), and Turnkey Fleet Infrastructure.",
+      "Relux Electric EV business models: charging station franchise, zero investment hosting, Charger as a Service (CaaS) and fleet charging.",
     url: `${SITE_URL}/business`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -46,7 +51,7 @@ const businessSolutions = [
     accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
   },
   {
-    title: "Charging as a Service (CaaS)",
+    title: "Charger as a Service (CaaS)",
     href: "/business/caas",
     category: "Subscription & Lease",
     description:
@@ -63,15 +68,16 @@ const businessSolutions = [
     features: ["High-Voltage Grid Substation Setup", "Depot Power Balancing CMS", "Dedicated SLA Maintenance", "Custom Fleet Integration"],
     accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
   },
-  {
-    title: "EV Charger Hardware & Products",
-    href: "/business/products",
-    category: "Charger Hardware",
-    description:
-      "High-reliability Make-in-India AC and DC fast chargers ranging from 30kW single/dual-gun units up to 240kW ultra-fast hyper chargers complying with global standards.",
-    features: ["OCPP 1.6J Open Protocol", "CCS2 & CHAdeMO Dual Guns", "IP54 Weatherproof Build", "Smart Load Management"],
-    accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
-  },
+  // Products hidden from the site for now (27 Oct 2026); uncomment to show the card again.
+  // {
+  //   title: "EV Charger Hardware & Products",
+  //   href: "/business/products",
+  //   category: "Charger Hardware",
+  //   description:
+  //     "High-reliability Make-in-India AC and DC fast chargers ranging from 30kW single/dual-gun units up to 240kW ultra-fast hyper chargers complying with global standards.",
+  //   features: ["OCPP 1.6J Open Protocol", "CCS2 & CHAdeMO Dual Guns", "IP54 Weatherproof Build", "Smart Load Management"],
+  //   accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
+  // },
 ];
 
 export default function BusinessIndexPage() {
@@ -82,15 +88,16 @@ export default function BusinessIndexPage() {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         "name": "Relux Electric",
-        "legalName": "Relux Electric India Private Limited",
+        "legalName": "RELUX ELECTRIC PRIVATE LIMITED",
         "url": SITE_URL,
-        "logo": `${SITE_URL}/assets/hero_franchise.png`,
+        "logo": `${SITE_URL}/assets/relux-electric-logo.png`,
         "telephone": "+91-9884866993",
         "email": "enquiry@reluxelectric.com",
       },
       {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}/business#webpage`,
+        "keywords": topicsFor("/business").join(", "),
         "url": `${SITE_URL}/business`,
         "name": "EV Business Solutions & Partnership Models",
         "description": "Comprehensive business partnership models, franchise programs, CaaS leasing, and turnkey EV charging solutions by Relux Electric.",

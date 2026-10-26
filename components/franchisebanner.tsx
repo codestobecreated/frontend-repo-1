@@ -34,7 +34,7 @@ export default function FranchiseBanner() {
         <div className="absolute -top-32 md:-top-52 left-4 md:left-12 lg:left-20 w-40 md:w-64 lg:w-80 h-[300px] md:h-[450px] lg:h-[550px] z-20 pointer-events-none drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
            <Image
             src="https://images.unsplash.com/photo-1695653422718-97d74496ec75?q=80&w=2070&auto=format&fit=crop" 
-            alt="EV Charger"
+            alt="Electric vehicle fast charger – start a Relux Electric EV charging franchise"
             fill
             className="object-contain"
             priority

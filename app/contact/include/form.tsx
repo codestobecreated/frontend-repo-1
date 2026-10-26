@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
 import { FiPhone, FiMail, FiMapPin, FiSend } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
+import { trackLead } from "@/app/ui/analytics";
 
 
 export default function ContactForm() {
-  const searchParams = useSearchParams();
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
 
@@ -21,8 +20,10 @@ export default function ContactForm() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
+  // Read ?subject= on mount from window.location rather than useSearchParams, which would stop the whole
+  // contact section (phone, email, address) from being rendered into the static HTML.
   useEffect(() => {
-    const paramSubject = searchParams.get("subject");
+    const paramSubject = new URLSearchParams(window.location.search).get("subject");
     if (paramSubject) {
       if (paramSubject.toLowerCase().includes("caas") || paramSubject.toLowerCase().includes("charger as a service")) {
         setSubject("Charger as a Service (CaaS)");
@@ -30,7 +31,7 @@ export default function ContactForm() {
         setSubject(paramSubject);
       }
     }
-  }, [searchParams]);
+  }, []);
 
   const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedState(e.target.value);
@@ -71,6 +72,7 @@ export default function ContactForm() {
       });
 
       if (response.ok) {
+        trackLead("contact");
         setSuccess(true);
         // Clear form
         setName("");
@@ -158,6 +160,20 @@ export default function ContactForm() {
                   <h4 className="text-[#8e939a] text-[10px] font-bold uppercase tracking-wider mb-1">Email Support</h4>
                   <p className="text-white text-[15px] font-bold mb-0.5">enquiry@reluxelectric.com</p>
                   <p className="text-[#646870] text-[11px] font-medium">Avg response: 4 hours</p>
+                </div>
+              </div>
+
+              {/* Office Address Card */}
+              <div className="flex items-start gap-4 p-5 rounded-xl bg-[#1a1c23] border border-white/2">
+                <div className="shrink-0 w-10 h-10 rounded-[10px] bg-[#22242c] border border-white/5 flex items-center justify-center">
+                  <FiMapPin className="w-4.5 h-4.5 text-[#4caf50]" />
+                </div>
+                <div>
+                  <h4 className="text-[#8e939a] text-[10px] font-bold uppercase tracking-wider mb-1">Head Office</h4>
+                  <address className="not-italic text-white text-[13px] font-bold leading-snug mb-0.5">
+                    No:16/8, PRV Towers, Ground floor, Grand Southern Trunk Rd, Ramapuram, Guindy, Chennai, Tamil Nadu 600032
+                  </address>
+                  <p className="text-[#646870] text-[11px] font-medium">Office: Mon-Sat, 9:00 AM - 6:00 PM · Charging stations: 24x7</p>
                 </div>
               </div>
 
@@ -419,7 +435,7 @@ export default function ContactForm() {
                   <FiMapPin className="text-[#4caf50]" />
                   <span>Guindy, Chennai</span>
                 </div>
-                <a href="https://maps.app.goo.gl/..." target="_blank" rel="noopener noreferrer" className="text-[#4caf50] hover:underline">Open in Maps</a>
+                <a href="https://www.google.com/maps/search/?api=1&query=Relux%20Electric%2C%20PRV%20Towers%2C%20Guindy%2C%20Chennai%20600032" target="_blank" rel="noopener noreferrer" className="text-[#4caf50] hover:underline">Open in Maps</a>
               </div>
             </div>
           </div>

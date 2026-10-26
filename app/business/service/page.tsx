@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Band, LinkList } from "@/app/ui/landing";
 import {
   Home, Zap, Truck, Sun, Check, ArrowRight, X, Info,
   Plug, Scale, Building2, Smartphone, SunMedium, BatteryCharging,
@@ -386,8 +387,8 @@ export default function ServicePage() {
             <span className="w-8 h-px bg-[#00b14f]" />
           </div>
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-white tracking-tight uppercase leading-[1.1] mb-5">
-            End-to-End EV Charging <span className="text-[#00b14f]">Services</span>
-            <br className="hidden md:block" /> &amp; Infrastructure Solutions
+            End-to-End EV Charging <span className="text-[#00b14f]">Services</span>{" "}
+            <br className="hidden md:block" />&amp; Infrastructure Solutions
           </h1>
           <p className="text-white/55 text-sm md:text-base max-w-2xl leading-relaxed">
             Complete EV charging services and infrastructure for residential, public, fleet, and
@@ -644,6 +645,15 @@ export default function ServicePage() {
         </div>
       )}
 
+      <Band title="Explore related solutions">
+        <LinkList
+          links={[
+            { href: "/business/fleet-charging", label: "Fleet charging", text: "Depots for cabs, buses and trucks" },
+            { href: "/solar-ev-charging-station", label: "Solar EV charging", text: "Rooftop solar for charging stations" },
+            { href: "/business/caas", label: "Charger as a Service", text: "Lease a charger, keep the revenue" },
+          ]}
+        />
+      </Band>
     </main>
   );
 }

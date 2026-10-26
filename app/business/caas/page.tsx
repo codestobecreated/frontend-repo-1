@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_URL } from "@/app/ui/baceurl";
+
+import { topicsFor } from "@/app/ui/pageIndex";
 import {
   FiCheckCircle,
   FiUser,
@@ -19,12 +21,43 @@ import {
   FiHelpCircle,
 } from "react-icons/fi";
 import CaasHeroFormModal from "./include/CaasHeroFormModal";
+import { Band, Faq, LinkList } from "@/app/ui/landing";
+import { faqJsonLd, jsonLdHtml } from "@/app/ui/seo";
+
+// Answers restate what this page already says about the lease model; lease tenure and rental are set per site.
+const CAAS_FAQS = [
+  {
+    q: "What is Charger as a Service (CaaS)?",
+    a: "CaaS lets you lease an EV charger for your location from Relux instead of buying it upfront. You provide the land, power and civil infrastructure; Relux provides the charger, canopy, maintenance and technology support.",
+  },
+  {
+    q: "Who keeps the charging revenue under CaaS?",
+    a: "You do. During the lease period you retain the revenue generated from charging and pay Relux only the agreed charger rental.",
+  },
+  {
+    q: "Do I own the charger at the end of the lease?",
+    a: "Yes. Once the lease tenure is complete, ownership of the charger is transferred to you and it becomes a long-term asset for your location.",
+  },
+  {
+    q: "What is my scope and what is Relux's scope?",
+    a: "Your scope is the power connection and electricity, and the civil infrastructure needed for installation. Relux handles charger installation, maintenance, software and backend systems, customer support, social media optimisation and ongoing technology and operational support.",
+  },
+  {
+    q: "Is every location eligible for CaaS?",
+    a: "No. Every site is evaluated and subject to final approval by Relux, based on location, infrastructure, accessibility and expected demand.",
+  },
+  {
+    q: "How is CaaS different from a franchise or zero investment?",
+    a: "With a franchise you buy and own the station from day one; with Zero Investment Relux funds and owns it and shares revenue with you; with CaaS you lease the charger, keep the charging revenue and take ownership at the end of the lease.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Charger as a Service (CaaS) | Relux Electric",
   description:
     "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
   keywords: [
+    ...topicsFor("/business/caas"),
     "Charger as a Service",
     "CaaS EV charger",
     "lease EV charger India",
@@ -40,6 +73,7 @@ export const metadata: Metadata = {
     description:
       "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
     url: `${SITE_URL}/business/caas`,
+    siteName: "Relux Electric",
   },
 };
 
@@ -50,6 +84,7 @@ export default function CaasPage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/business/caas#webpage`,
+        "keywords": topicsFor("/business/caas").join(", "),
         "url": `${SITE_URL}/business/caas`,
         "name": "Charger as a Service (CaaS) | Relux Electric",
         "description": "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
@@ -63,6 +98,7 @@ export default function CaasPage() {
         "areaServed": "IN",
         "description": "Subscription & operational leasing model for high-uptime EV chargers with turnkey CMS software and maintenance.",
       },
+      faqJsonLd(`${SITE_URL}/business/caas#faq`, CAAS_FAQS),
     ],
   };
 
@@ -71,7 +107,7 @@ export default function CaasPage() {
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(caasSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(caasSchema) }}
       />
       {/* Contact Page Style Banner Hero Section */}
       <section className="relative w-full h-[300px] md:h-[400px] flex items-center justify-center overflow-hidden border-b border-white/10">
@@ -79,7 +115,7 @@ export default function CaasPage() {
         <div className="absolute inset-0 z-0">
           <Image
             src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=2072&auto=format&fit=crop"
-            alt="Charger as a Service (CaaS) Relux Electric"
+            alt="Electric car plugged into a charging station – Charger as a Service by Relux Electric"
             fill
             className="object-cover"
             priority
@@ -318,6 +354,19 @@ export default function CaasPage() {
 
         </div>
       </section>
+
+      <Band title="Charger as a Service — FAQ">
+        <Faq faqs={CAAS_FAQS} />
+        <div className="mt-12">
+          <LinkList
+            links={[
+              { href: "/business/compare", label: "Compare CaaS, franchise and zero investment" },
+              { href: "/ev-charging-station-cost", label: "EV charging station cost guide" },
+              { href: "/business/fleet-charging", label: "CaaS for fleet depots" },
+            ]}
+          />
+        </div>
+      </Band>
     </main>
   );
 }

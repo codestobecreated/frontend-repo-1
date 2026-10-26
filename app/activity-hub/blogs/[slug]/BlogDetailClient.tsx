@@ -25,7 +25,8 @@ interface Subtopic {
   pro_tip?: string | null;
 }
 
-interface BlogDetail {
+export interface BlogDetail {
+  alt_text?: string;
   id: number;
   title: string;
   slug: string;
@@ -37,15 +38,23 @@ interface BlogDetail {
   author?: string | null;
   tag?: string | null;
   created_at: string;
+  updated_at?: string;
   subtopics?: Subtopic[];
 }
 
-export default function BlogDetailClient({ params }: { params: Promise<{ slug: string }> }) {
+export default function BlogDetailClient({
+  params,
+  initialPost = null,
+}: {
+  params: Promise<{ slug: string }>;
+  initialPost?: BlogDetail | null;
+}) {
   const unwrappedParams = use(params);
   const slug = unwrappedParams.slug;
 
-  const [post, setPost] = useState<BlogDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Posts resolved at build time render straight into the static HTML, so crawlers see the article.
+  const [post, setPost] = useState<BlogDetail | null>(initialPost);
+  const [loading, setLoading] = useState(!initialPost);
   const [copied, setCopied] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
 
@@ -53,7 +62,7 @@ export default function BlogDetailClient({ params }: { params: Promise<{ slug: s
     let isMounted = true;
     const fetchPost = async () => {
       try {
-        setLoading(true);
+        if (!initialPost) setLoading(true);
         const cleanSlug = decodeURIComponent(slug).trim();
 
         // 1. Try direct fetch by slug or ID
@@ -127,7 +136,7 @@ export default function BlogDetailClient({ params }: { params: Promise<{ slug: s
     return () => {
       isMounted = false;
     };
-  }, [slug]);
+  }, [slug, initialPost]);
 
   const formatDate = (dateString: string) => {
     try {
@@ -221,7 +230,7 @@ export default function BlogDetailClient({ params }: { params: Promise<{ slug: s
             <div className="w-full md:w-56 h-36 md:h-36 rounded-xl overflow-hidden shadow-lg border border-white/10 flex-shrink-0">
               <img
                 src={imageUrl}
-                alt={post.title}
+                alt={post.alt_text || post.title}
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   e.currentTarget.src = "/blog/blog_img.webp";
@@ -357,7 +366,7 @@ export default function BlogDetailClient({ params }: { params: Promise<{ slug: s
             At Relux Electric, we build reliable, high-uptime charging hubs with turnkey execution, smart CMS software, and full operational support across India.
           </p>
           <Link
-            href="/contact-us"
+            href="/business/franchise"
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#00b14f] hover:bg-[#009643] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all hover:scale-105"
           >
             Start Your Franchise Today <FiChevronRight />

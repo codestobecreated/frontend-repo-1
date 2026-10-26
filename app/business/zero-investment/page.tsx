@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import ZeroHero from "./include/hero";
 import ZeroFeatures from "./include/features";
-import { Suspense } from "react";
 import { SITE_URL } from "@/app/ui/baceurl";
 
+import { topicsFor } from "@/app/ui/pageIndex";
+
 export const metadata: Metadata = {
-  title: "Zero Investment EV Charging Station Business | Relux Electric",
+  title: "Zero Investment EV Charging Station Business | Relux",
   description:
-    "Start your EV charging station business with zero investment. Partner with Relux Electric to setup charging stations on your land and earn recurring income.",
+    "Host a Relux DC fast charger on your land, hotel or mall with zero investment. Relux funds, installs and maintains it; you earn a revenue share.",
   keywords: [
+    ...topicsFor("/business/zero-investment"),
     "zero investment EV charging",
     "EV franchise zero cost",
     "partner with Relux Electric",
@@ -19,10 +21,11 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/business/zero-investment`,
   },
   openGraph: {
-    title: "Zero Investment EV Charging Station Business | Relux Electric",
+    title: "Zero Investment EV Charging Station Business | Relux",
     description:
-      "Start your EV charging station business with zero investment. Partner with Relux Electric to setup charging stations on your land and earn recurring income.",
+      "Host a Relux DC fast charger on your land, hotel or mall with zero investment. Relux funds, installs and maintains it; you earn a revenue share.",
     url: `${SITE_URL}/business/zero-investment`,
+    siteName: "Relux Electric",
   },
 };
 
@@ -33,9 +36,10 @@ export default function ZeroInvestmentPage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/business/zero-investment#webpage`,
+        "keywords": topicsFor("/business/zero-investment").join(", "),
         "url": `${SITE_URL}/business/zero-investment`,
-        "name": "Zero Investment EV Charging Station Business | Relux Electric",
-        "description": "Start your EV charging station business with zero investment. Partner with Relux Electric to setup charging stations on your land and earn recurring income.",
+        "name": "Zero Investment EV Charging Station Business | Relux",
+        "description": "Host a Relux DC fast charger on your land, hotel or mall with zero investment. Relux funds, installs and maintains it; you earn a revenue share.",
         "publisher": { "@id": `${SITE_URL}/#organization` },
       },
       {
@@ -59,10 +63,9 @@ export default function ZeroInvestmentPage() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(zeroSchema) }}
       />
-      <Suspense fallback={<div className="text-white">Loading...</div>}>
-        <ZeroHero />
-        <ZeroFeatures />
-      </Suspense>
+      {/* The hero keeps its own small Suspense around the query-string modal, so the page itself renders statically */}
+      <ZeroHero />
+      <ZeroFeatures />
     </main>
   );
 }

@@ -5,48 +5,69 @@ import Link from "next/link";
 
 export default function HomeCTABanner() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
   useEffect(() => {
+    let playTimer: ReturnType<typeof setTimeout> | null = null;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setShouldLoadVideo(true);
+          // Delay play slightly so scroll momentum isn't interrupted by decoder startup
+          playTimer = setTimeout(() => {
+            if (videoRef.current) {
+              videoRef.current.play().then(() => {
+                setIsVideoPlaying(true);
+              }).catch(() => {
+                // Autoplay blocked or interrupted
+              });
+            }
+          }, 300);
           observer.disconnect();
         }
       },
-      { rootMargin: "200px" }
+      { rootMargin: "100px" }
     );
 
     if (sectionRef.current) {
       observer.observe(sectionRef.current);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      if (playTimer) clearTimeout(playTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <section ref={sectionRef} className="relative w-full py-20 md:py-28 overflow-hidden bg-black">
-      {/* Background Video with Overlay */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden">
-        {shouldLoadVideo ? (
-          <video 
-            autoPlay 
-            loop 
-            muted 
-            playsInline 
-            preload="metadata"
-            poster="/images/city.jpg"
-            className="w-full h-full object-cover opacity-60 transition-opacity duration-1000"
-          >
-            <source src="/home_video/relux_drone.mp4" type="video/mp4" />
-          </video>
-        ) : (
-          <div 
-            className="w-full h-full bg-cover bg-center opacity-60"
-            style={{ backgroundImage: "url('/images/city.jpg')" }}
-          />
-        )}
+      {/* Background Poster & Video with Overlay */}
+      <div 
+        className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
+        style={{ contain: "strict", transform: "translate3d(0,0,0)" }}
+      >
+        {/* Base Static Image - Always present, zero layout shift */}
+        <div 
+          className="absolute inset-0 w-full h-full bg-cover bg-center opacity-60"
+          style={{ backgroundImage: "url('/images/city.jpg')" }}
+        />
+
+        {/* Video layer - starts paused with preload="none", fades in when playing */}
+        <video 
+          ref={videoRef}
+          loop 
+          muted 
+          playsInline 
+          preload="none"
+          poster="/images/city.jpg"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+            isVideoPlaying ? "opacity-60" : "opacity-0"
+          }`}
+          style={{ willChange: "opacity" }}
+        >
+          <source src="/home_video/relux_drone.mp4" type="video/mp4" />
+        </video>
+
         {/* Solid Dark Overlay */}
         <div className="absolute inset-0 bg-black/60 pointer-events-none" />
       </div>

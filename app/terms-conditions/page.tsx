@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | Relux Electric India",
   description:
-    "Read the Terms and Conditions of Relux Electric Pvt. Ltd. Understand the legal agreement, user representations, intellectual property, and EV charging service terms.",
+    "Terms and Conditions of Relux Electric Pvt. Ltd. for the website, app and EV charging services, including user obligations and IP.",
   keywords: [
     "Relux terms and conditions",
     "Relux Electric legal agreement",
@@ -18,8 +19,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Terms & Conditions | Relux Electric India",
     description:
-      "Read the Terms and Conditions of Relux Electric Pvt. Ltd. Understand the legal agreement, user representations, intellectual property, and EV charging service terms.",
+      "Terms and Conditions of Relux Electric Pvt. Ltd. for the website, app and EV charging services, including user obligations and IP.",
     url: `${SITE_URL}/terms-conditions`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 

@@ -21,11 +21,11 @@ export default function HomeAppFeature() {
 
             <div className="relative w-full max-w-[800px] h-[350px] lg:h-[500px] transition-all duration-700 group-hover:drop-shadow-[0_0_60px_rgba(0,177,79,0.3)]">
               <Image
-                src="/images/relux-electric-charge-smarter-app.png"
-                alt="Relux Electric App"
+                src="/images/relux-electric-charge-smarter-app.webp"
+                alt="Relux Electric app showing nearby charging stations on a map and a live charging session"
                 fill
+                sizes="(max-width: 1024px) 100vw, 800px"
                 className="object-contain scale-[1.1] group-hover:scale-110 transition-transform duration-1000"
-                priority
               />
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function HomeAppFeature() {
               >
                 <Image
                   src="/images/relux-electric-app-download-app-store.webp"
-                  alt="Download on App Store"
+                  alt="Download the Relux Electric app on the App Store"
                   fill
                   className="object-contain"
                 />
@@ -71,7 +71,7 @@ export default function HomeAppFeature() {
               >
                 <Image
                   src="/images/relux-electric-app-download-google-play.webp"
-                  alt="Get it on Google Play"
+                  alt="Get the Relux Electric app on Google Play"
                   fill
                   className="object-contain"
                 />

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
 
 export const metadata: Metadata = {
-  title: "Reliable EV Charging Solutions Across India | Relux Electric",
+  title: "EV Charger Installation & Maintenance in India | Relux",
   description:
     "Explore reliable EV charging solutions for homes, businesses, highways & fleets with fast, scalable EV charging infrastructure tailored to every need.",
   keywords: [
+    ...topicsFor("/business/service"),
     "Residential EV Charging",
     "Home EV Charging Station",
     "Home EV Charger Installation",
@@ -32,10 +35,12 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/business/service`,
   },
   openGraph: {
-    title: "Reliable EV Charging Solutions Across India | Relux Electric",
+    title: "EV Charger Installation & Maintenance in India | Relux",
     description:
       "Explore reliable EV charging solutions for homes, businesses, highways & fleets with fast, scalable EV charging infrastructure tailored to every need.",
     url: `${SITE_URL}/business/service`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 

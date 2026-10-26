@@ -44,7 +44,7 @@ export default function OurWorksHub() {
               {/* Image Background */}
               <Image 
                 src={cat.image} 
-                alt={cat.name} 
+                alt={`Relux Electric ${cat.name.toLowerCase()} – EV charging news and stories`} 
                 fill 
                 className="object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000 group-hover:opacity-40"
               />

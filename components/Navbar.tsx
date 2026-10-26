@@ -70,7 +70,7 @@ export default function Navbar() {
           <Link href="/" className="flex flex-col cursor-pointer select-none">
             <Image
               src="/relux-electric-india-logo.svg"
-              alt="Relux Electric Logo"
+              alt="Relux Electric logo"
               width={220}
               height={55}
               priority

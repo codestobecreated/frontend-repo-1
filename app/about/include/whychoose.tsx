@@ -51,7 +51,7 @@ export default function WhyChooseUs() {
                         <div className="relative w-full aspect-[4/5] overflow-hidden border border-white/10 shadow-2xl mb-6 rounded-2xl">
                             <Image
                                 src="/about/relux-electric-fast-installation.webp"
-                                alt="Installation"
+                                alt="Electric SUV charging at a Relux Electric DC fast charging station in Tamil Nadu"
                                 fill
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />
@@ -76,7 +76,7 @@ export default function WhyChooseUs() {
                     >
                         <Image
                             src="/about/relux-electric-expert-team.webp"
-                            alt="Expert Engineering"
+                            alt="EV driver charging an electric car at a Relux Electric DC fast charging station in Chennai"
                             fill
                             className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
@@ -99,7 +99,7 @@ export default function WhyChooseUs() {
                         <div className="relative w-full aspect-[4/3] overflow-hidden border border-white/15 shadow-2xl mb-6 rounded-2xl">
                             <Image
                                 src="/about/relux-electric-reliable-service.webp"
-                                alt="Reliable Service"
+                                alt="EV driver plugging a CCS2 fast-charging connector into an electric car – Relux Electric"
                                 fill
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />

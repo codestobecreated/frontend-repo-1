@@ -25,6 +25,7 @@ import {
 import { IoMdBatteryCharging } from "react-icons/io";
 import { motion, AnimatePresence } from "framer-motion";
 import { BASE_URL } from "@/app/ui/baceurl";
+import { RELUX_GOOGLE_RATING, googleReviewsUrlFor } from "./stationData";
 
 const MAPBOX_TOKEN =
   process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
@@ -53,9 +54,9 @@ interface Station {
   charger_power: string;
   charger_count: number;
   google_map_url: string;
-  image?: string;
-  avg_rating?: number;
-  total_reviews?: number;
+  image?: string | null;
+  google_place_id?: string | null;
+  google_business_url?: string | null;
   reviews?: Review[];
 }
 
@@ -100,7 +101,7 @@ const getGoogleMapsUrl = (station: Station) => {
   return "https://www.google.com/maps";
 };
 
-const LocationMapPro = () => {
+const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
   const params = useParams();
   const slug = params?.slug
     ? Array.isArray(params.slug)
@@ -362,7 +363,7 @@ const LocationMapPro = () => {
 
       el.innerHTML = `
                 <div style="position:absolute; bottom:0; left:50%; transform:translateX(-50%) ${isSelected ? "scale(1.15)" : "scale(1)"}; transition:transform 0.2s ease; display:flex; flex-direction:column; align-items:center;">
-                    <img src="/Icon.svg" alt="marker" style="width:36px; height:auto; position:relative; z-index:2; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));" 
+                    <img src="/Icon.svg" alt="Relux EV charging station map marker" style="width:36px; height:auto; position:relative; z-index:2; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));" 
                          onerror="this.style.display='none'; this.parentElement.style.background='#00b14f'; this.parentElement.style.width='14px'; this.parentElement.style.height='14px'; this.parentElement.style.borderRadius='50%'; this.parentElement.style.border='2px solid white'; this.parentElement.style.boxShadow='0 2px 4px rgba(0,0,0,0.3)';" />
                 </div>
             `;
@@ -530,7 +531,7 @@ const LocationMapPro = () => {
                 </p>
               </div>
               <h1 className="text-xl font-black text-white lg:text-black dark:lg:text-white tracking-tight">
-                Charging <span className="text-[#00b14f]">Locations</span>
+                EV Charging <span className="text-[#00b14f]">Locations</span>
               </h1>
             </div>
             <button
@@ -541,6 +542,14 @@ const LocationMapPro = () => {
               <FaTimes size={12} />
             </button>
           </div>
+
+          {/* Intro + hub links: rendered into the static HTML so crawlers can reach the city and highway pages */}
+          <p className="text-[11px] leading-relaxed text-white/50 lg:text-black/50 dark:lg:text-white/50 mb-3">
+            {stationCount ? `${stationCount} Relux ` : "Relux "}DC fast and AC charging stations across India, 24x7. Browse{" "}
+            <a href="/ev-charging-stations" className="font-bold text-[#00b14f] hover:underline">by city</a>
+            {" "}or{" "}
+            <a href="/highway-ev-charging" className="font-bold text-[#00b14f] hover:underline">highway charging stops</a>.
+          </p>
 
           {/* Search */}
           <div className="relative group mb-3">
@@ -842,8 +851,13 @@ const LocationMapPro = () => {
                   selectedStation.reviews && selectedStation.reviews.length > 0
                     ? selectedStation.reviews
                     : [];
-                const avgRating = selectedStation.avg_rating || 0;
-                const totalReviews = selectedStation.total_reviews || 0;
+                // Only real on-site reviews count; the API's avg_rating/total_reviews are 4.8 / 127 placeholders.
+                const totalReviews = stationReviews.length;
+                // Without station reviews, show Relux Electric's overall Google rating.
+                const avgRating = totalReviews
+                  ? stationReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews
+                  : RELUX_GOOGLE_RATING;
+                const reviewsUrl = googleReviewsUrlFor(selectedStation);
 
                 return (
                   <motion.div
@@ -863,8 +877,8 @@ const LocationMapPro = () => {
                     {/* 1. STATION IMAGE */}
                     <div className="relative w-full h-28 rounded-[14px] overflow-hidden mb-3 border border-black/5">
                       <img
-                        src="/location/location_img.png"
-                        alt={selectedStation.name}
+                        src={selectedStation.image || "/location/location_img.webp"}
+                        alt={`Relux EV charging station at ${selectedStation.name}, ${selectedStation.city}`}
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
@@ -899,31 +913,43 @@ const LocationMapPro = () => {
                         {selectedStation.city}, {selectedStation.country}
                       </p>
 
-                      {/* 3. RATING STAR */}
+                      {/* 3. RATING STAR -> Google reviews */}
                       <div className="flex items-center gap-1.5 mt-1.5">
-                        <div className="flex text-amber-500 gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <FaStar
-                              key={s}
-                              className={`w-2.5 h-2.5 ${s <= Math.round(avgRating) ? "fill-current" : "text-gray-300 dark:text-gray-700"}`}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-[10px] font-black text-black/60 dark:text-white/60">
-                          {avgRating.toFixed(1)}
-                        </span>
-                        <span className="text-white/20 dark:text-white/10">
-                          |
-                        </span>
-                        {/* 4. BTN CLICK -> CUSTOMER REVIEW SHOW */}
-                        <button
-                          onClick={() => setShowReviews(!showReviews)}
-                          className="text-[10px] font-bold text-[#00b14f] hover:underline focus:outline-none"
+                        <a
+                          href={reviewsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Read reviews on Google"
+                          className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
                         >
-                          {showReviews
-                            ? "Hide Reviews"
-                            : `Show Reviews (${totalReviews})`}
-                        </button>
+                          <span className="flex text-amber-500 gap-0.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <FaStar
+                                key={s}
+                                className={`w-2.5 h-2.5 ${s <= Math.round(avgRating) ? "fill-current" : "text-gray-300 dark:text-gray-700"}`}
+                              />
+                            ))}
+                          </span>
+                          <span className="text-[10px] font-black text-black/60 dark:text-white/60">
+                            {avgRating.toFixed(1)}{!totalReviews && " · Relux on Google"}
+                          </span>
+                        </a>
+                        {totalReviews > 0 && (
+                          <>
+                            <span className="text-white/20 dark:text-white/10">
+                              |
+                            </span>
+                            {/* 4. BTN CLICK -> CUSTOMER REVIEW SHOW */}
+                            <button
+                              onClick={() => setShowReviews(!showReviews)}
+                              className="text-[10px] font-bold text-[#00b14f] hover:underline focus:outline-none"
+                            >
+                              {showReviews
+                                ? "Hide Reviews"
+                                : `Show Reviews (${totalReviews})`}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -1136,8 +1162,13 @@ const LocationMapPro = () => {
                 selectedStation.reviews && selectedStation.reviews.length > 0
                   ? selectedStation.reviews
                   : [];
-              const avgRating = selectedStation.avg_rating || 0;
-              const totalReviews = selectedStation.total_reviews || 0;
+              // Only real on-site reviews count; the API's avg_rating/total_reviews are 4.8 / 127 placeholders.
+              const totalReviews = stationReviews.length;
+              // Without station reviews, show Relux Electric's overall Google rating.
+              const avgRating = totalReviews
+                ? stationReviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews
+                : RELUX_GOOGLE_RATING;
+              const reviewsUrl = googleReviewsUrlFor(selectedStation);
 
               return (
                 <div className="flex flex-col w-full bg-white max-h-[55vh] overflow-y-auto custom-scrollbar relative">
@@ -1151,7 +1182,7 @@ const LocationMapPro = () => {
                   {/* 1. STATION IMAGE */}
                   <div className="relative w-full h-48 sm:h-56 shrink-0 mb-5">
                     <img
-                      src={selectedStation.image || "/location/location_img.png"}
+                      src={selectedStation.image || "/location/location_img.webp"}
                       alt={selectedStation.name}
                       className="w-full h-full object-cover"
                     />
@@ -1184,29 +1215,41 @@ const LocationMapPro = () => {
                         {selectedStation.city}, {selectedStation.country}
                       </p>
 
-                      {/* 3. RATING STAR */}
+                      {/* 3. RATING STAR -> Google reviews */}
                       <div className="flex items-center gap-2 mt-2.5">
-                        <div className="flex text-amber-500 gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <FaStar
-                              key={s}
-                              className={`w-3.5 h-3.5 ${s <= Math.round(avgRating) ? "fill-current" : "text-gray-300"}`}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-xs font-black text-gray-600">
-                          {avgRating.toFixed(1)}
-                        </span>
-                        <span className="text-gray-300">|</span>
-                        {/* 4. BTN CLICK -> CUSTOMER REVIEW SHOW */}
-                        <button
-                          onClick={() => setShowReviews(!showReviews)}
-                          className="text-xs font-bold text-[#00b14f] focus:outline-none"
+                        <a
+                          href={reviewsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Read reviews on Google"
+                          className="flex items-center gap-2 active:opacity-70"
                         >
-                          {showReviews
-                            ? "Hide Reviews"
-                            : `Show Reviews (${totalReviews})`}
-                        </button>
+                          <span className="flex text-amber-500 gap-0.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <FaStar
+                                key={s}
+                                className={`w-3.5 h-3.5 ${s <= Math.round(avgRating) ? "fill-current" : "text-gray-300"}`}
+                              />
+                            ))}
+                          </span>
+                          <span className="text-xs font-black text-gray-600">
+                            {avgRating.toFixed(1)}{!totalReviews && " · Relux on Google"}
+                          </span>
+                        </a>
+                        {totalReviews > 0 && (
+                          <>
+                            <span className="text-gray-300">|</span>
+                            {/* 4. BTN CLICK -> CUSTOMER REVIEW SHOW */}
+                            <button
+                              onClick={() => setShowReviews(!showReviews)}
+                              className="text-xs font-bold text-[#00b14f] focus:outline-none"
+                            >
+                              {showReviews
+                                ? "Hide Reviews"
+                                : `Show Reviews (${totalReviews})`}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
 

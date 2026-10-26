@@ -14,13 +14,22 @@ import FranchiseFaqSection from "./include/FranchiseFaqSection";
 import WhyPartnerSection from "./include/WhyPartnerSection";
 import TechnologySection from "./include/TechnologySection";
 import SuitablePartnerSection from "./include/SuitablePartnerSection";
-import { FAQS_DATA } from "./include/faqData";
+import { DEFAULT_MODELS } from "./include/franchiseModelsData";
+import { breadcrumbJsonLd, jsonLdHtml } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
+
+// "₹ 10 Lakhs" / "₹ 1 Crore" -> rupees
+const priceInRupees = (price: string) => {
+  const n = parseFloat(price.replace(/[^\d.]/g, ""));
+  return /crore/i.test(price) ? n * 1e7 : /lakh/i.test(price) ? n * 1e5 : n;
+};
 
 export const metadata: Metadata = {
-  title: "EV Charging Station Franchise Opportunities in India | Relux Electric",
+  title: "EV Charging Station Franchise from ₹10 Lakh | Relux",
   description:
-    "Start your EV charging station franchise with Relux Electric. Low-investment, high-profit franchise models for EV charging hubs across India with turnkey support.",
+    "Own a Relux EV charging franchise: 60 kW for ₹10 lakh, 120 kW ₹20 lakh, 240 kW Super Hub ₹1 crore. ARAI-certified chargers and 3–5 year payback.",
   keywords: [
+    ...topicsFor("/business/franchise"),
     "EV franchise cost India",
     "best EV charging franchise",
     "EV charging station franchise cost in India",
@@ -32,10 +41,11 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/business/franchise`,
   },
   openGraph: {
-    title: "EV Charging Station Franchise Opportunities in India | Relux Electric",
+    title: "EV Charging Station Franchise from ₹10 Lakh | Relux",
     description:
-      "Start your EV charging station franchise with Relux Electric. Low-investment, high-profit franchise models for EV charging hubs across India with turnkey support.",
+      "Own a Relux EV charging franchise: 60 kW for ₹10 lakh, 120 kW ₹20 lakh, 240 kW Super Hub ₹1 crore. ARAI-certified chargers and 3–5 year payback.",
     url: `${SITE_URL}/business/franchise`,
+    siteName: "Relux Electric",
   },
 };
 
@@ -46,6 +56,7 @@ export default function FranchisePage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/business/franchise#webpage`,
+        "keywords": topicsFor("/business/franchise").join(", "),
         "url": `${SITE_URL}/business/franchise`,
         "name": "EV Charging Station Franchise Opportunities in India | Relux Electric",
         "description": "Start your EV charging station franchise with Relux Electric. Low-investment, high-profit franchise models for EV charging hubs across India.",
@@ -57,20 +68,32 @@ export default function FranchisePage() {
         "name": "EV Charging Station Franchise Program",
         "provider": { "@id": `${SITE_URL}/#organization` },
         "areaServed": "IN",
+        "serviceType": "EV charging station franchise",
         "description": "Turnkey franchise models for establishing EV fast charging stations with make-in-India hardware, central CMS software, and full operational support.",
+        "hasOfferCatalog": { "@id": `${SITE_URL}/business/franchise#models` },
       },
       {
-        "@type": "FAQPage",
-        "@id": `${SITE_URL}/business/franchise#faq`,
-        "mainEntity": FAQS_DATA.map((faq) => ({
-          "@type": "Question",
-          "name": faq.question,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": faq.answer,
-          },
+        "@type": "OfferCatalog",
+        "@id": `${SITE_URL}/business/franchise#models`,
+        "name": "Relux Electric EV Charging Franchise Models",
+        "itemListElement": DEFAULT_MODELS.map((model) => ({
+          "@type": "Offer",
+          "name": `${model.title} EV Charging Station Franchise (${model.capacity})`,
+          "description": `${model.desc} Space requirement: ${model.space}.`,
+          "price": priceInRupees(model.price),
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": `${SITE_URL}/business/franchise`,
+          "image": `${SITE_URL}${encodeURI(model.image)}`,
+          "itemOffered": { "@id": `${SITE_URL}/business/franchise#service` },
+          "seller": { "@id": `${SITE_URL}/#organization` },
         })),
       },
+      breadcrumbJsonLd([
+        { name: "Home", url: SITE_URL },
+        { name: "Business", url: `${SITE_URL}/business` },
+        { name: "EV Charging Station Franchise", url: `${SITE_URL}/business/franchise` },
+      ]),
     ],
   };
 
@@ -80,11 +103,11 @@ export default function FranchisePage() {
       className="bg-black min-h-screen font-poppins selection:bg-[#00b14f] selection:text-black"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      {/* FAQ Schema for SEO */}
+      {/* Structured data: only the models, prices and terms shown on this page (the FAQ section is not rendered, so no FAQPage) */}
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(pageSchema) }}
       />
 
       {/* 1. Hero Section */}

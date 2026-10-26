@@ -1,25 +1,29 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Image from "next/image";
 import { FiCheck, FiArrowRight } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import ZeroModal from "./ZeroModal";
 
-export default function ZeroHero() {
+// Reading the query string makes a static export skip server rendering up to the nearest Suspense boundary.
+// Keeping it inside its own boundary lets the hero itself render into the HTML that crawlers see.
+function ZeroModalGate() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
-
   const isModalOpen = searchParams.get("inquiry") === "form" || searchParams.get("status") === "success";
+
+  return <ZeroModal isOpen={isModalOpen} onClose={() => router.push(pathname, { scroll: false })} />;
+}
+
+export default function ZeroHero() {
+  const router = useRouter();
+  const pathname = usePathname();
 
   const handleOpenModal = () => {
     router.push(`${pathname}?inquiry=form`, { scroll: false });
-  };
-
-  const handleCloseModal = () => {
-    router.push(pathname, { scroll: false });
   };
 
   return (
@@ -96,7 +100,7 @@ export default function ZeroHero() {
             <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
               <Image
                 src="/images/zero.jpg"
-                alt="Elite Station"
+                alt="Relux Electric DC fast EV charging station – zero investment EV charger hosting site"
                 fill
                 className="object-cover"
               />
@@ -105,7 +109,7 @@ export default function ZeroHero() {
               <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
                 <Image
                   src="/about/relux_website_img.webp"
-                  alt="Relux Tech"
+                  alt="Relux Electric leadership on an EV charging industry panel at a Tamil Nadu EV conference"
                   fill
                   className="object-cover"
                 />
@@ -129,10 +133,9 @@ export default function ZeroHero() {
         </div>
       </div>
 
-      <ZeroModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-      />
+      <Suspense fallback={null}>
+        <ZeroModalGate />
+      </Suspense>
     </section>
   );
 }

@@ -10,7 +10,7 @@ export default function ContactHero() {
       <div className="absolute inset-0 z-0">
         <Image
           src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=2072&auto=format&fit=crop"
-          alt="Contact Relux Electric"
+          alt="Electric car plugged into a charging station – contact Relux Electric"
           fill
           className="object-cover"
           priority

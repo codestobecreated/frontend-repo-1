@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ProductDetailClient from "@/app/business/products/[id]/ProductDetailClient";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { generateMetadata as canonicalMetadata } from "@/app/business/products/[id]/page";
 
 export async function generateStaticParams() {
   return [
@@ -21,7 +22,10 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  // Same title/description as the canonical /business/products page, not the site-wide default
+  const meta = await canonicalMetadata({ params: Promise.resolve({ id }) });
   return {
+    ...meta,
     alternates: {
       canonical: `${SITE_URL}/business/products/${id}`,
     },

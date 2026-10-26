@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
+import { topicsFor } from "@/app/ui/pageIndex";
 import FaqClient from "@/app/faq/include/FaqClient";
 import { ALL_FAQS } from "@/app/faq/include/faqData";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions (FAQ) | Relux Electric EV Charging",
+  title: "EV Charging & Franchise FAQ | Relux Electric",
   description:
-    "Find answers to common questions about Relux Electric EV charging station franchise opportunities, investment, installation, pricing, driver app, and technical support.",
+    "Answers on Relux EV charging franchise investment, installation, charging price, the driver app and support.",
   keywords: [
+    ...topicsFor("/faq"),
     "EV charging FAQ",
     "Relux Electric FAQ",
     "EV franchise questions",
@@ -19,10 +22,12 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/faq`,
   },
   openGraph: {
-    title: "Frequently Asked Questions (FAQ) | Relux Electric EV Charging",
+    title: "EV Charging & Franchise FAQ | Relux Electric",
     description:
       "Find answers to common questions about Relux Electric EV charging station franchise opportunities, investment, installation, and technical support.",
     url: `${SITE_URL}/faq`,
+    siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -33,9 +38,10 @@ export default function FaqPage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/faq#webpage`,
+        "keywords": topicsFor("/faq").join(", "),
         "url": `${SITE_URL}/faq`,
-        "name": "Frequently Asked Questions (FAQ) | Relux Electric EV Charging",
-        "description": "Find answers to common questions about Relux Electric EV charging station franchise opportunities, investment, installation, pricing, driver app, and technical support.",
+        "name": "EV Charging & Franchise FAQ | Relux Electric",
+        "description": "Answers on Relux EV charging franchise investment, installation, charging price, the driver app and support.",
         "publisher": { "@id": `${SITE_URL}/#organization` },
       },
       {

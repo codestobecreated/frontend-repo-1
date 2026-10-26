@@ -13,12 +13,22 @@ export default function robots(): MetadataRoute.Robots {
         disallow: disallowed,
       },
       {
+        // AI search & answer-engine crawlers, named explicitly so blanket "block AI" defaults elsewhere don't apply.
         userAgent: [
           "GPTBot",
+          "OAI-SearchBot",
           "ChatGPT-User",
           "ClaudeBot",
+          "Claude-SearchBot",
+          "Claude-User",
           "Claude-Web",
           "PerplexityBot",
+          "Perplexity-User",
+          "Google-CloudVertexBot",
+          "Bingbot",
+          "DuckAssistBot",
+          "MistralAI-User",
+          "YouBot",
           "CCBot",
           "Google-Extended",
           "Applebot-Extended",

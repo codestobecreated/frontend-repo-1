@@ -32,9 +32,25 @@ export interface ProductItem {
   category: "dc-fast" | "ac" | "accessories";
   specsHighlight: string[];
   image: string;
+  alt?: string;
 }
 
-const productsList: ProductItem[] = [];
+// Static fallback from the spec sheets, so the catalogue renders (and is crawlable) when the API has no products.
+const productsList: ProductItem[] = Object.values(detailedProducts).map((d) => {
+  const ac = /\bAC\b/.test(d.subtitle);
+  return {
+    id: d.id,
+    badge: `${d.power} ${ac ? "AC" : "DC"}`,
+    isBestSeller: d.isBestSeller,
+    model: d.name,
+    power: d.power,
+    tagline: d.subtitle,
+    description: d.description,
+    category: ac ? "ac" : "dc-fast",
+    specsHighlight: d.specsHighlightsBar.map((h) => `${h.label} ${h.sub}`),
+    image: d.images[0] ?? "",
+  };
+});
 
 const TABS = [
   { key: "all", label: "All Products" },
@@ -44,6 +60,7 @@ const TABS = [
 ];
 
 import { BASE_URL } from "@/app/ui/baceurl";
+import { detailedProducts } from "./productData";
 
 const getFullImageUrl = (path: string) => {
   if (!path) return "";
@@ -56,7 +73,7 @@ const getFullImageUrl = (path: string) => {
 export default function ProductListingPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
-  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>(productsList);
 
   React.useEffect(() => {
     async function fetchProductsFromBackend() {
@@ -79,6 +96,7 @@ export default function ProductListingPage() {
                 category: item.category,
                 specsHighlight: item.specs_highlight || [],
                 image: fullImg,
+                alt: item.alt_text || undefined,
               };
             });
             setProducts(mapped);
@@ -115,6 +133,13 @@ export default function ProductListingPage() {
         "@id": "https://reluxelectric.com/business/products#catalog",
         "name": "Relux EV Chargers Catalog",
         "provider": { "@id": "https://reluxelectric.com/#organization" },
+        // Products are quote-only ("Contact for price"), so list them as Products rather than priceless Offers.
+        "itemListElement": products.map((p) => ({
+          "@type": "Product",
+          "@id": `https://reluxelectric.com/business/products/${p.id}#product`,
+          "name": `${p.model} ${p.power}`,
+          "url": `https://reluxelectric.com/business/products/${p.id}`,
+        })),
       },
     ],
   };
@@ -204,7 +229,7 @@ export default function ProductListingPage() {
                   {p.image ? (
                     <img
                       src={getFullImageUrl(p.image)}
-                      alt={p.model}
+                      alt={p.alt || p.model}
                       className="w-full h-full object-contain p-1"
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = "none";

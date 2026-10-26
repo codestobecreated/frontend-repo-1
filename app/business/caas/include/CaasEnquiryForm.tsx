@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { FiSend, FiCheckCircle } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
+import { trackLead } from "@/app/ui/analytics";
 
 export default function CaasEnquiryForm() {
   const [selectedState, setSelectedState] = useState("");
@@ -57,6 +58,7 @@ export default function CaasEnquiryForm() {
       });
 
       if (response.ok) {
+        trackLead("caas_enquiry");
         setSuccess(true);
         setName("");
         setEmail("");

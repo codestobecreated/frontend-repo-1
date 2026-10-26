@@ -13,11 +13,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BASE_URL } from "@/app/ui/baceurl";
 
 interface EventImage {
+  alt_text?: string;
   id: number;
   image: string;
 }
 
-interface EventDetail {
+export interface EventDetail {
+  alt_text?: string;
   id: number;
   title: string;
   description: string;
@@ -39,13 +41,20 @@ const defaultHighlightImages = [
   "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?q=80&w=1000&auto=format&fit=crop"
 ];
 
-export default function EventGalleryClient({ params }: { params: Promise<{ id: string }> }) {
+// `initialEvent` comes from the build (page.tsx), so the gallery and its H1 are in the static HTML.
+export default function EventGalleryClient({
+  params,
+  initialEvent = null,
+}: {
+  params: Promise<{ id: string }>;
+  initialEvent?: EventDetail | null;
+}) {
   const unwrappedParams = use(params);
   const id = unwrappedParams.id;
 
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [event, setEvent] = useState<EventDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<EventDetail | null>(initialEvent);
+  const [loading, setLoading] = useState(!initialEvent);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -103,6 +112,7 @@ export default function EventGalleryClient({ params }: { params: Promise<{ id: s
   const galleryImages = event.images && event.images.length > 0
     ? [featuredImg, ...event.images.map(imgObj => imgObj.image.startsWith('http') ? imgObj.image : `${BASE_URL}${imgObj.image.startsWith('/') ? '' : '/'}${imgObj.image}`)]
     : [featuredImg, ...defaultHighlightImages];
+  const galleryAlts = [event.alt_text, ...(event.images ?? []).map((imgObj) => imgObj.alt_text)];
 
   return (
     <main className="min-h-screen bg-[#080808] text-white">
@@ -154,7 +164,7 @@ export default function EventGalleryClient({ params }: { params: Promise<{ id: s
               <div className="relative w-full h-full">
                 <img
                   src={img}
-                  alt={`${event.title} Image ${i + 1}`}
+                  alt={galleryAlts[i] || `${event.title} Image ${i + 1}`}
                   className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110 opacity-70 group-hover:opacity-100"
                 />
               </div>
@@ -198,7 +208,7 @@ export default function EventGalleryClient({ params }: { params: Promise<{ id: s
             <div className="relative w-full h-full">
               <img
                 src={selectedImage}
-                alt="Fullscreen view"
+                alt={`${event.title} – full-size photo`}
                 className="w-full h-full object-contain"
               />
             </div>

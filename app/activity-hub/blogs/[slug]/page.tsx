@@ -1,12 +1,15 @@
-import BlogDetailClient from "./BlogDetailClient";
+import BlogDetailClient, { type BlogDetail } from "./BlogDetailClient";
 import { BASE_URL, SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL, ORG_ID, absoluteMediaUrl, breadcrumbJsonLd, jsonLdHtml, slugify, fitDescription, fitTitle } from "@/app/ui/seo";
 import type { Metadata } from "next";
 
-type BlogDetail = {
-  title?: string | null;
-  excerpt?: string | null;
-  image?: string | null;
-};
+// The same post is exported under its slug, title-slug and numeric id; all of them canonicalise to the real slug.
+function canonicalFor(post: BlogDetail | null, slug: string) {
+  const primary = post?.slug?.trim() || (post?.title ? slugify(post.title) : slug);
+  return `${SITE_URL}/activity-hub/blogs/${primary}`;
+}
+
+const stripHtml = (html?: string | null) => (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -14,7 +17,7 @@ export const dynamicParams = false;
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const paths: { slug: string }[] = [];
   try {
-    const res = await fetch(`${BASE_URL}/api/blogs/`);
+    const res = await fetch(`${BASE_URL}/api/blogs/`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       const blogs = Array.isArray(data)
@@ -113,14 +116,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = await fetchBlogDetail(slug);
-  const title = post?.title || (isNaN(Number(slug)) ? slug.replace(/-/g, " ") : `EV Charging Insights | Blog #${slug}`);
-  const description = post?.excerpt || `${title} | Relux Electric`;
-  const canonical = `${SITE_URL}/activity-hub/blogs/${slug}`;
-  const image = post?.image
-    ? post.image.startsWith("http")
-      ? post.image
-      : `${BASE_URL}${post.image.startsWith("/") ? "" : "/"}${post.image}`
-    : undefined;
+  const title = fitTitle(post?.title || (isNaN(Number(slug)) ? slug.replace(/-/g, " ") : `EV Charging Insights | Blog #${slug}`));
+  const description = fitDescription(post?.excerpt || post?.content || `${title} | Relux Electric`);
+  const canonical = canonicalFor(post, slug);
+  const image = absoluteMediaUrl(post?.image) || OG_IMAGE_URL;
 
   return {
     title,
@@ -133,12 +132,63 @@ export async function generateMetadata({
       description,
       url: canonical,
       type: "article",
-      images: image ? [{ url: image }] : undefined,
+      siteName: "Relux Electric",
+      publishedTime: post?.created_at,
+      modifiedTime: post?.updated_at || post?.created_at,
+      authors: post?.author ? [post.author] : undefined,
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }
 
-export default function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  return <BlogDetailClient params={params} />;
+export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await fetchBlogDetail(slug);
+  const canonical = canonicalFor(post, slug);
+
+  const schema = post?.title
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BlogPosting",
+            "@id": `${canonical}#article`,
+            mainEntityOfPage: canonical,
+            headline: post.title.slice(0, 110),
+            description: post.excerpt || undefined,
+            image: absoluteMediaUrl(post.image) || OG_IMAGE_URL,
+            datePublished: post.created_at,
+            dateModified: post.updated_at || post.created_at,
+            author:
+              post.author && !/relux/i.test(post.author)
+                ? { "@type": "Person", name: post.author }
+                : { "@id": ORG_ID },
+            publisher: { "@id": ORG_ID },
+            articleSection: post.category_name || post.category || undefined,
+            keywords: post.tag || undefined,
+            wordCount: stripHtml([post.content, ...(post.subtopics ?? []).map((s) => s.content)].join(" ")).split(" ").length,
+            inLanguage: "en-IN",
+          },
+          breadcrumbJsonLd([
+            { name: "Home", url: SITE_URL },
+            { name: "Blogs", url: `${SITE_URL}/activity-hub/blogs` },
+            { name: post.title, url: canonical },
+          ]),
+        ],
+      }
+    : null;
+
+  return (
+    <>
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />}
+      <BlogDetailClient params={params} initialPost={post?.title ? post : null} />
+    </>
+  );
 }
 

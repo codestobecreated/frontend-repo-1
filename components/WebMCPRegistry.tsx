@@ -70,21 +70,6 @@ export default function WebMCPRegistry() {
             details: params
           };
         }
-      },
-      {
-        name: "get_ev_chargers_catalog",
-        description: "Retrieve specifications of Relux Electric DC Fast Chargers (LAX 30, LAX 60, SIMHA 120, SIMHA 240)",
-        parameters: { type: "object", properties: {} },
-        execute: async () => {
-          return {
-            chargers: [
-              { model: "LAX 30", power: "30kW DC", idealFor: "Malls, Hotels, Commercial Hubs" },
-              { model: "LAX 60", power: "60kW DC Dual Gun", idealFor: "Highways & City Hubs" },
-              { model: "SIMHA 120", power: "120kW DC Ultra-Fast", idealFor: "Highway Corridors & Fleet Depots" },
-              { model: "SIMHA 240", power: "240kW DC Hyper Charger", idealFor: "Electric Bus & Heavy Fleet Charging" }
-            ]
-          };
-        }
       }
     ];
 

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 
-interface BlogPost {
+export interface BlogPost {
+  alt_text?: string;
   id: number;
   title: string;
   excerpt: string;
@@ -48,9 +49,10 @@ async function fetchRecentBlogItems(): Promise<BlogPost[]> {
   }
 }
 
-export default function HomeUpdates() {
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+// `initialPosts` comes from the build (app/home/page.tsx) so the carousel is in the static HTML.
+export default function HomeUpdates({ initialPosts }: { initialPosts?: BlogPost[] }) {
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => (initialPosts ?? []).slice(0, 10));
+  const [loading, setLoading] = useState(!initialPosts);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -172,7 +174,7 @@ export default function HomeUpdates() {
                     <div className="relative aspect-16/10 overflow-hidden shrink-0">
                       <img
                         src={post.image ? (post.image.startsWith('http') ? post.image : (post.image.startsWith('/') ? post.image : `/${post.image}`)) : "/blog/blog_img.webp"}
-                        alt={post.title}
+                        alt={post.alt_text || post.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         onError={(e) => {
                           e.currentTarget.src = "/blog/blog_img.webp";

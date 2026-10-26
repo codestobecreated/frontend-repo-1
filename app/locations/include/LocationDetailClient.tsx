@@ -97,6 +97,10 @@ export default function LocationDetailClient({ initialStation = null }: { initia
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   // Fetched live on every visit: Google's terms don't allow storing the rating in our DB or static HTML.
   const [googleRating, setGoogleRating] = useState<GoogleRating | null>(null);
+  // Distance is only shown after the visitor shares their location (no made-up value)
+  const [distanceKm, setDistanceKm] = useState<number | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState(false);
 
   useEffect(() => {
     const fetchLocationData = async () => {
@@ -176,6 +180,24 @@ export default function LocationDetailClient({ initialStation = null }: { initia
     ? station.facilities 
     : defaultFacilities;
 
+  const hasCoords = !isNaN(parseFloat(station.latitude)) && !isNaN(parseFloat(station.longitude));
+  const showDistance = () => {
+    if (!hasCoords || !navigator.geolocation) { setLocateError(true); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        // Haversine great-circle distance
+        const toRad = (d: number) => (d * Math.PI) / 180;
+        const lat1 = pos.coords.latitude, lon1 = pos.coords.longitude;
+        const lat2 = parseFloat(station.latitude), lon2 = parseFloat(station.longitude);
+        const a = Math.sin(toRad(lat2 - lat1) / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lon2 - lon1) / 2) ** 2;
+        setDistanceKm(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        setLocating(false);
+      },
+      () => { setLocateError(true); setLocating(false); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  };
   const latNum = parseFloat(station.latitude) || 18.7563;
   const lngNum = parseFloat(station.longitude) || 73.3172;
 
@@ -350,7 +372,18 @@ export default function LocationDetailClient({ initialStation = null }: { initia
             <span className="text-white/40 text-[10px] font-black uppercase tracking-wider mb-1 flex items-center gap-1">
               <FaMapMarkerAlt className="text-[#00b14f]" /> Distance
             </span>
-            <span className="text-lg md:text-xl font-extrabold text-[#00b14f]">1.2 km <span className="text-xs text-white/50 font-normal">from you</span></span>
+            {distanceKm !== null ? (
+              <span className="text-lg md:text-xl font-extrabold text-[#00b14f]">{distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km <span className="text-xs text-white/50 font-normal">from you</span></span>
+            ) : (
+              <button
+                type="button"
+                onClick={showDistance}
+                disabled={locating || !hasCoords}
+                className="text-left text-sm md:text-base font-bold text-[#00b14f] hover:underline disabled:opacity-60 disabled:no-underline"
+              >
+                {locating ? "Locating…" : locateError ? "Location unavailable" : "Show my distance"}
+              </button>
+            )}
           </div>
         </div>
 

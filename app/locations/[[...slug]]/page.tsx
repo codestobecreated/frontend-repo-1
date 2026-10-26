@@ -71,6 +71,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     "locate EV charger India",
     "DC fast charger locations",
   ];
+  // Station photo when the admin has one, else the /locations card (file-based OG is not inherited once openGraph is set here)
+  let image = `${SITE_URL}/locations/opengraph-image.png`;
 
   if (slugPath) {
     const formattedName = slugPath
@@ -107,6 +109,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
              "Directions and live status in the Relux app.",
            ].filter(Boolean).join(" ");
            keywords = [`EV charging station ${city}`, `EV charging near ${matchedLoc.name}`, `${matchedLoc.charger_connector || "CCS2"} fast charger ${city}`, "Relux Electric charging station", ...(highway ? [`highway EV charging ${highway}`] : [])];
+           image = absoluteMediaUrl(matchedLoc.image) || image;
            if (matchedLoc.seo_title) title = matchedLoc.seo_title;
            if (matchedLoc.meta_description) description = matchedLoc.meta_description;
            if (matchedLoc.seo_keywords) {
@@ -135,6 +138,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonicalUrl,
       siteName: "Relux Electric",
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }

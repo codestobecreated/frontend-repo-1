@@ -85,6 +85,12 @@ export default async function Home() {
     fetchApiList<{ image?: string; alt_text?: string }>("/api/home-about-images/"),
     fetchApiList<{ locations?: number; charge_points?: number; now_building?: number }>("/api/network-stats/"),
   ]);
+  // The carousel shows 10 cards with a short snippet; sending full blog bodies made the home HTML ~400 KB
+  const homeBlogCards = blogs.slice(0, 10).map((p) => ({
+    ...p,
+    excerpt: (p.excerpt || "").slice(0, 400),
+    content: p.excerpt ? "" : (p.content || "").replace(/<[^>]+>/g, " ").slice(0, 400),
+  }));
 
   return (
     <div
@@ -104,7 +110,7 @@ export default async function Home() {
       <HomeCTABanner />
       <HomePartners />
       <HomeBusiness />
-      <HomeUpdates initialPosts={blogs.length > 0 ? blogs : undefined} />
+      <HomeUpdates initialPosts={blogs.length > 0 ? homeBlogCards : undefined} />
       <SimpleABC initialStats={networkStats[0]} />
       <HomeAppFeature />
       <HomeContactCTA />

@@ -26,7 +26,7 @@ const EV_KM_PER_KWH = 6.5; // conservative real-world average for Indian EVs (Au
 const PETROL_KM_PER_LITRE = 15; // typical petrol car
 
 const SOURCES = [
-  { label: "CEA CO₂ Baseline Database for the Indian Power Sector, Version 21.0 (Central Electricity Authority, Government of India)", href: "https://cea.nic.in/wp-content/uploads/baseline/2025/12/User_Guide_V_21.0.pdf" },
+  { label: "CEA CO₂ Baseline Database for the Indian Power Sector, Version 21.0 (Central Electricity Authority, Government of India)", href: "https://cea.nic.in/?lang=en" },
   { label: "IPCC 2006 Guidelines for National Greenhouse Gas Inventories, Vol. 2 (Energy), mobile combustion defaults", href: "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html" },
   { label: "Real-world EV range tests (Autocar India)", href: "https://www.autocarindia.com/auto-features/real-world-ev-range-tested-of-top-ev-cars-in-india-434105" },
 ];

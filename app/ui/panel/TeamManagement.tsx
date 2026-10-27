@@ -380,10 +380,19 @@ export function AccountFormModal(
   const [zonesLoading, setZonesLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  // Founder creating/editing a manager: agents to put under this manager
+  const [teamAgentIds, setTeamAgentIds] = useState<number[]>([]);
+  const [agentSearch, setAgentSearch] = useState("");
 
   useEffect(() => {
     if (!open) return;
     setFormError("");
+    setAgentSearch("");
+    setTeamAgentIds(
+      account && account.role === "manager"
+        ? managers.filter((m) => m.role === "agent" && !m.is_deleted && m.created_by === account.id).map((m) => m.id)
+        : []
+    );
     setPassword("");
     setShowPassword(false);
     if (account) {
@@ -480,11 +489,25 @@ export function AccountFormModal(
 
     setSaving(true);
     try {
-      await panelFetch(isEdit ? `/api/admin/agents/${account!.id}/` : "/api/admin/agents/", token, {
+      const saved = await panelFetch<TeamAccount>(isEdit ? `/api/admin/agents/${account!.id}/` : "/api/admin/agents/", token, {
         method: isEdit ? "PATCH" : "POST",
         body: payload,
       });
-      props.notify(isEdit ? "Account updated." : `${role === "manager" ? "Manager" : "Agent"} @${payload.username} created.`, "success");
+      let teamNote = "";
+      if (role === "manager" && viewerRole === "founder" && saved?.id) {
+        // Move ticked agents under this manager; unticked ones that were under it go back to the Founder
+        const before = isEdit ? allAgents.filter((a) => a.created_by === saved.id).map((a) => a.id) : [];
+        const moves = [
+          ...teamAgentIds.filter((id) => !before.includes(id)).map((id) => ({ id, created_by: saved.id as number | null })),
+          ...before.filter((id) => !teamAgentIds.includes(id)).map((id) => ({ id, created_by: null })),
+        ];
+        const results = await Promise.allSettled(
+          moves.map((m) => panelFetch(`/api/admin/agents/${m.id}/`, token, { method: "PATCH", body: { created_by: m.created_by } }))
+        );
+        const failed = results.filter((r) => r.status === "rejected").length;
+        if (moves.length) teamNote = failed ? ` ${moves.length - failed} of ${moves.length} agent moves saved.` : ` ${teamAgentIds.length} agent(s) under this manager.`;
+      }
+      props.notify((isEdit ? "Account updated." : `${role === "manager" ? "Manager" : "Agent"} @${payload.username} created.`) + teamNote, "success");
       props.onSaved();
       props.onClose();
     } catch (err: any) {
@@ -496,6 +519,13 @@ export function AccountFormModal(
   };
 
   const activeManagers = managers.filter((m) => m.role === "manager" && !m.is_deleted);
+  const allAgents = managers.filter((m) => m.role === "agent" && !m.is_deleted);
+  const agentQuery = agentSearch.trim().toLowerCase();
+  const shownAgents = agentQuery
+    ? allAgents.filter((a) => `${a.username} ${a.full_name}`.toLowerCase().includes(agentQuery))
+    : allAgents;
+  const toggleAgent = (id: number) =>
+    setTeamAgentIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
   return (
     // No close-on-backdrop here: a stray click must not throw away a half-filled form
@@ -573,6 +603,49 @@ export function AccountFormModal(
 
           {role === "manager" && viewerRole === "founder" && (
             <TerritoryPicker zones={zones} zoneIds={zoneIds} setZoneIds={setZoneIds} scopeMap={scopeMap} setScopeMap={setScopeMap} loading={zonesLoading} />
+          )}
+
+          {role === "manager" && viewerRole === "founder" && (
+            <div className="space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-blue-600" /> Agents under this manager
+                  <span className="px-1.5 rounded-md bg-blue-100 text-blue-700 text-[10px]">{teamAgentIds.length} selected</span>
+                </label>
+                {allAgents.length > 6 && (
+                  <input value={agentSearch} onChange={(e) => setAgentSearch(e.target.value)} placeholder="Search agents" className={`${inputCls} max-w-[180px] py-1.5`} />
+                )}
+              </div>
+              {allAgents.length === 0 ? (
+                <p className="text-[11px] text-slate-500">No agents yet. Create agents first, then tick them here.</p>
+              ) : (
+                <div className="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {shownAgents.map((a) => {
+                    const checked = teamAgentIds.includes(a.id);
+                    const underOther = a.created_by_role === "manager" && a.created_by !== account?.id;
+                    return (
+                      <label
+                        key={a.id}
+                        className={`flex items-start gap-2 p-2 rounded-xl border cursor-pointer text-xs ${checked ? "bg-blue-50 border-blue-300" : "bg-white border-slate-200 hover:border-slate-300"}`}
+                      >
+                        <input type="checkbox" checked={checked} onChange={() => toggleAgent(a.id)} className="mt-0.5 accent-blue-600" />
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-slate-900 truncate">{a.full_name || a.username}</span>
+                          <span className="block text-[10px] text-slate-500 truncate">
+                            @{a.username}
+                            {underOther ? ` · now under @${a.created_by_username}${checked ? " (will move)" : ""}` : ""}
+                            {!a.is_active ? " · inactive" : ""}
+                          </span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-[10px] text-slate-500">
+                Ticked agents report to this manager. Their leads and history stay as they are; unticking one moves it back under the Founder.
+              </p>
+            </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

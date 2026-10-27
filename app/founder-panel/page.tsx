@@ -704,7 +704,8 @@ export default function FounderPanel() {
                 }}
                 className="bg-white border border-slate-200 rounded-2xl p-5 col-span-1 cursor-pointer hover:border-emerald-500/50 hover:bg-slate-50 transition-all group"
               >
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1">Closed</p>
+                {/* closed_count = responded + called & closed (Reports shows the two separately) */}
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1">Responded / Closed</p>
                 <p className="text-3xl font-extrabold text-emerald-600">{ov.closed_count ?? "—"}</p>
                 <p className="text-[11px] text-slate-500 mt-1 group-hover:text-emerald-700 transition-colors flex items-center gap-1">
                   <span>Inspect Breakdown</span>
@@ -717,9 +718,12 @@ export default function FounderPanel() {
                 <p className="text-[11px] text-slate-500 mt-1">hrs avg response time</p>
               </div>
               <div className="bg-white border border-slate-200 rounded-2xl p-5 col-span-1">
+                {/* Active agent accounts from the team list; the second line is how many of them have leads */}
                 <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Agents Active</p>
-                <p className="text-3xl font-extrabold text-indigo-600">{(monitoringData.agent_performance || []).filter((a: any) => a.agent_name !== "Unassigned").length}</p>
-                <p className="text-[11px] text-slate-500 mt-1">Working agent accounts</p>
+                <p className="text-3xl font-extrabold text-indigo-600">{dbManagersList.filter((a) => a.role === "agent" && a.is_active).length}</p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  {(monitoringData.agent_performance || []).filter((a: any) => a.agent_name !== "Unassigned").length} with assigned leads
+                </p>
               </div>
             </div>
 

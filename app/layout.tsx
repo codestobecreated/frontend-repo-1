@@ -117,14 +117,15 @@ export default function RootLayout({
         <Script
           async
           src="https://news.google.com/swg/js/v1/publisher.js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        {/* Google tag (gtag.js) */}
+        {/* Google tag (gtag.js): lazyOnload, after the page has loaded, so it doesn't delay the first paint on mobile.
+            Events sent before it loads wait in dataLayer and are delivered once it arrives. */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-CDC35ZMGSP"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

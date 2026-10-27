@@ -3,7 +3,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 
 const BANNER = "/images/relux-electric-tamilnadu-banner.webp";
-const MOBILE_BANNER = "/images/relux-electric-tamilnadu-banner-mobile.webp";
+const MOBILE_BANNER = "/images/relux-electric-tamilnadu-banner-mobile.webp?v=2"; // bump ?v= when the file changes (Cloudflare caches it 30 days)
 const MOBILE_MEDIA = "(max-width: 639px) and (orientation: portrait)";
 const DESKTOP_MEDIA = "(min-width: 640px), (orientation: landscape)";
 

@@ -12,6 +12,7 @@ import {
 import { FaYoutube } from "react-icons/fa6";
 import { BASE_URL } from "@/app/ui/baceurl";
 import ShortsFeed from "./shorts-feed";
+import { mediaThumb } from "@/app/ui/mediaThumb";
 
 // Interfaces
 interface FeedItem {
@@ -368,7 +369,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                           {/* Thumbnail */}
                           <div className="relative w-20 h-14 sm:w-22 sm:h-15 rounded-xl overflow-hidden bg-zinc-100 shrink-0">
                             <Image
-                              src={item.image}
+                              src={mediaThumb(item.image, 320) || "/blog/blog_img.webp"}
                               alt={item.alt || item.title}
                               fill
                               sizes="90px"
@@ -409,7 +410,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                           {/* Thumbnail */}
                           <div className="relative w-20 h-14 sm:w-22 sm:h-15 rounded-xl overflow-hidden bg-zinc-100 shrink-0">
                             <Image
-                              src={item.image}
+                              src={mediaThumb(item.image, 320) || "/blog/blog_img.webp"}
                               alt={item.alt || item.title}
                               fill
                               sizes="90px"
@@ -494,7 +495,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                         >
                           <div className="relative w-20 h-14 sm:w-22 sm:h-15 rounded-xl overflow-hidden bg-zinc-100 shrink-0">
                             <Image
-                              src={item.image || "/blog/blog_img.webp"}
+                              src={mediaThumb(item.image, 320) || "/blog/blog_img.webp"}
                               alt={item.alt || item.title}
                               fill
                               sizes="90px"
@@ -536,7 +537,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                         >
                           <div className="relative w-20 h-14 sm:w-22 sm:h-15 rounded-xl overflow-hidden bg-zinc-100 shrink-0">
                             <Image
-                              src={item.image || "/blog/blog_img.webp"}
+                              src={mediaThumb(item.image, 320) || "/blog/blog_img.webp"}
                               alt={item.alt || item.title}
                               fill
                               sizes="90px"

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
+import { mediaThumb } from "@/app/ui/mediaThumb";
 
 const BACKEND_ABOUT_IMAGES = [
   { src: "/media/home_about/2_eJX1bZN.jpg", alt: "Relux Electric presenting its vision for EV charging infrastructure at India Business Conclave 2025" },
@@ -28,7 +29,7 @@ function toSlides(rows: AboutImageRow[]) {
       ? rawImg
       : (rawImg.startsWith('/') ? rawImg : `/${rawImg}`);
     return {
-      src: localCopy(imageUrl) ?? imageUrl,
+      src: localCopy(imageUrl) ?? mediaThumb(imageUrl, 960) ?? imageUrl,
       alt: item.alt_text || "Relux Electric",
     };
   });

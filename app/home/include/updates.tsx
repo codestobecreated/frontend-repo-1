@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
+import { mediaThumb } from "@/app/ui/mediaThumb";
 
 export interface BlogPost {
   alt_text?: string;
@@ -173,8 +174,10 @@ export default function HomeUpdates({ initialPosts }: { initialPosts?: BlogPost[
                     {/* Image Container */}
                     <div className="relative aspect-16/10 overflow-hidden shrink-0">
                       <img
-                        src={post.image ? (post.image.startsWith('http') ? post.image : (post.image.startsWith('/') ? post.image : `/${post.image}`)) : "/blog/blog_img.webp"}
+                        src={post.image ? (post.image.startsWith('http') ? mediaThumb(post.image, 640) : (post.image.startsWith('/') ? post.image : `/${post.image}`)) : "/blog/blog_img.webp"}
                         alt={post.alt_text || post.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         onError={(e) => {
                           e.currentTarget.src = "/blog/blog_img.webp";

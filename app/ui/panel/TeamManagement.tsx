@@ -567,10 +567,12 @@ export function AccountFormModal(
         </div>
 
         <form onSubmit={submit} className="p-5 overflow-y-auto space-y-5 flex-1 text-slate-700">
-          {viewerRole === "founder" && isEdit && (
-            <p className="text-xs font-bold text-slate-700 -mb-2">Role <span className="font-normal text-slate-500">(switch to convert this account)</span></p>
-          )}
           {viewerRole === "founder" && (
+            // Label and role cards share one block: space-y-5 sets margin-bottom, so a negative margin here made them overlap
+            <div className="space-y-2">
+            {isEdit && (
+              <p className="text-xs font-bold text-slate-700">Role <span className="font-normal text-slate-500">(switch to convert this account)</span></p>
+            )}
             <div className="grid grid-cols-2 gap-3">
               {(["manager", "agent"] as const).map((r) => (
                 <button
@@ -594,6 +596,7 @@ export function AccountFormModal(
                   </div>
                 </button>
               ))}
+            </div>
             </div>
           )}
 

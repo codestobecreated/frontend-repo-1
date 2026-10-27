@@ -403,8 +403,9 @@ export function AccountFormModal(
       setEmail(account.email || "");
       setManagerId(account.created_by && account.created_by_role === "manager" ? String(account.created_by) : "");
       const saved = parseZoneIds(account.assigned_zone);
-      setZoneIds(saved.length ? saved : ["all"]);
-      setScopeMap(scopeToMap(account.scope || []));
+      // An agent has no territory yet; if the Founder promotes them, the picker starts on the busiest zone
+      setZoneIds(account.role === "manager" ? (saved.length ? saved : ["all"]) : []);
+      setScopeMap(account.role === "manager" ? scopeToMap(account.scope || []) : {});
     } else {
       setRole(viewerRole === "manager" ? "agent" : props.defaultRole || "manager");
       setUsername("");
@@ -477,7 +478,8 @@ export function AccountFormModal(
       phone: phone.trim(),
       email: email.trim(),
     };
-    if (!isEdit) payload.role = role;
+    const roleChanged = isEdit && role !== account!.role;
+    if (!isEdit || roleChanged) payload.role = role;
     if (password.trim()) payload.password = password.trim();
     if (role === "manager" && viewerRole === "founder") {
       payload.zone = zoneIds.includes("all") || zoneIds.length === 0 ? "all" : zoneIds.join(",");
@@ -507,7 +509,10 @@ export function AccountFormModal(
         const failed = results.filter((r) => r.status === "rejected").length;
         if (moves.length) teamNote = failed ? ` ${moves.length - failed} of ${moves.length} agent moves saved.` : ` ${teamAgentIds.length} agent(s) under this manager.`;
       }
-      props.notify((isEdit ? "Account updated." : `${role === "manager" ? "Manager" : "Agent"} @${payload.username} created.`) + teamNote, "success");
+      const done = roleChanged
+        ? `@${payload.username} is now ${role === "manager" ? "a Manager" : "an Agent"}.`
+        : isEdit ? "Account updated." : `${role === "manager" ? "Manager" : "Agent"} @${payload.username} created.`;
+      props.notify(done + teamNote, "success");
       props.onSaved();
       props.onClose();
     } catch (err: any) {
@@ -519,7 +524,9 @@ export function AccountFormModal(
   };
 
   const activeManagers = managers.filter((m) => m.role === "manager" && !m.is_deleted);
-  const allAgents = managers.filter((m) => m.role === "agent" && !m.is_deleted);
+  const allAgents = managers.filter((m) => m.role === "agent" && !m.is_deleted && m.id !== account?.id);
+  const roleChanging = isEdit && role !== account!.role;
+  const teamUnderAccount = isEdit ? managers.filter((m) => m.role === "agent" && !m.is_deleted && m.created_by === account!.id).length : 0;
   const agentQuery = agentSearch.trim().toLowerCase();
   const shownAgents = agentQuery
     ? allAgents.filter((a) => `${a.username} ${a.full_name}`.toLowerCase().includes(agentQuery))
@@ -557,7 +564,10 @@ export function AccountFormModal(
         </div>
 
         <form onSubmit={submit} className="p-5 overflow-y-auto space-y-5 flex-1 text-slate-700">
-          {viewerRole === "founder" && !isEdit && (
+          {viewerRole === "founder" && isEdit && (
+            <p className="text-xs font-bold text-slate-700 -mb-2">Role <span className="font-normal text-slate-500">(switch to convert this account)</span></p>
+          )}
+          {viewerRole === "founder" && (
             <div className="grid grid-cols-2 gap-3">
               {(["manager", "agent"] as const).map((r) => (
                 <button
@@ -581,6 +591,22 @@ export function AccountFormModal(
                   </div>
                 </button>
               ))}
+            </div>
+          )}
+
+          {roleChanging && (
+            <div className="text-xs bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3 space-y-1">
+              <p className="font-bold">
+                @{account!.username} will become {role === "manager" ? "a Manager" : "an Agent"} when you save.
+              </p>
+              <p>
+                Same username and password; they will log in at {role === "manager" ? "/admin-panel" : "/agent-panel"} from now on.
+                Leads already assigned to them stay with them.
+              </p>
+              {role === "manager" && <p>Choose their territory below.</p>}
+              {role === "agent" && teamUnderAccount > 0 && (
+                <p className="font-semibold">Their {teamUnderAccount} agent(s) will move back under the Founder.</p>
+              )}
             </div>
           )}
 

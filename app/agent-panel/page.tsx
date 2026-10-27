@@ -1,541 +1,365 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { 
-  Building2, 
-  MapPin, 
-  Mail, 
-  Phone, 
-  Search, 
-  User, 
-  CheckCircle2, 
-  Clock, 
-  ChevronDown, 
-  ChevronUp, 
-  Loader2, 
-  LogOut, 
-  RefreshCw,
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  BarChart3,
+  Building2,
+  ChevronRight,
+  Clock,
+  Headphones,
+  Inbox,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
   MessageSquare,
-  Zap,
-  CheckCircle,
-  FileText,
-  AlertCircle,
+  Phone,
+  Search,
   ShieldCheck,
-  Sparkles,
-  Lock
+  Zap,
+  CheckCircle2,
 } from "lucide-react";
-import { BASE_URL } from "@/app/ui/baceurl";
+import { panelFetch, panelLogin, PanelAuthError, sessionEndMessage, useSessionWatch } from "@/app/ui/panel/api";
+import {
+  Card,
+  EmptyState,
+  LeadDrawer,
+  LeadType,
+  leadEndpoint,
+  LoginScreen,
+  PanelShell,
+  Segmented,
+  StatCard,
+  StatusBadge,
+  StatusChips,
+  timeAgo,
+  Toasts,
+  useToasts,
+  whatsappLink,
+} from "@/app/ui/panel/kit";
+import { FollowUpsCard } from "@/app/ui/panel/Notes";
+import { ReportView } from "@/app/ui/panel/Report";
+import { AppHeaderActions, InstallBanner, useInstallPrompt, usePanelAlerts, useServiceWorker } from "@/app/ui/panel/pwa";
 
-interface Toast {
-  id: string;
-  message: string;
-  type: "success" | "error" | "info";
-}
+const LEAD_TYPES: LeadType[] = ["franchise", "zero_investment", "contact"];
 
 export default function AgentPanel() {
+  const { toasts, notify } = useToasts();
   const [usernameInput, setUsernameInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
-  const [agentName, setAgentName] = useState("");
-  const [agentToken, setAgentToken] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  
-  // Dashboard states
-  const [activeTab, setActiveTab] = useState<"franchise" | "zero_investment" | "contact">("franchise");
+  const [agentToken, setAgentToken] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState<any>(null);
+
+  const [activeTab, setActiveTab] = useState<LeadType>("franchise");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [expandedId, setExpandedId] = useState<number | null>(null);
-  
-  // Data list
-  const [assignedEnquiries, setAssignedEnquiries] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [leads, setLeads] = useState<Record<LeadType, any[]>>({ franchise: [], zero_investment: [], contact: [] });
   const [isLoading, setIsLoading] = useState(false);
-  const [isUpdating, setIsUpdating] = useState<number | null>(null);
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [openLead, setOpenLead] = useState<any | null>(null);
+  const [view, setView] = useState<"leads" | "report">("leads");
+  const [followUpsVersion, setFollowUpsVersion] = useState(0);
 
-  // Response inputs
-  const [statusInput, setStatusInput] = useState("in_progress");
-  const [responseNoteInput, setResponseNoteInput] = useState("");
-
-  const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
-    const id = Date.now().toString();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4000);
+  const handleLogout = (message?: string) => {
+    localStorage.removeItem("relux_agent_username");
+    localStorage.removeItem("relux_agent_token");
+    setIsLoggedIn(false);
+    setAgentToken("");
+    setPasswordInput("");
+    setLeads({ franchise: [], zero_investment: [], contact: [] });
+    setOpenLead(null);
+    if (message) setAuthError(message);
+    else notify("Logged out.", "info");
   };
 
-  useEffect(() => {
-    const savedAgentName = localStorage.getItem("relux_agent_username");
-    const savedToken = localStorage.getItem("relux_agent_token");
-    if (savedAgentName && savedToken) {
-      setAgentName(savedAgentName);
-      setAgentToken(savedToken);
-      setIsLoggedIn(true);
+  // Backend ended the session (deactivated, moved to bin, password changed, expired)
+  const handleSessionEnded = (err: PanelAuthError) => handleLogout(sessionEndMessage(err.code, err.message));
+  useSessionWatch(isLoggedIn ? agentToken : "", handleSessionEnded);
+
+  // Installable app + notifications / icon badge
+  const swReg = useServiceWorker("/agent-panel");
+  const install = useInstallPrompt();
+  const openLeadById = async (ref: { lead_type: LeadType; id: number }) => {
+    let lead = leads[ref.lead_type].find((l) => l.id === ref.id);
+    if (!lead) {
+      try {
+        lead = await panelFetch(`/api/agent/${leadEndpoint(ref.lead_type)}/${ref.id}/`, agentToken);
+      } catch {
+        return notify("This lead is no longer assigned to you.", "info");
+      }
     }
+    setActiveTab(ref.lead_type);
+    setOpenLead(lead);
+  };
+  const alerts = usePanelAlerts({
+    token: isLoggedIn ? agentToken : "",
+    storageKey: `agent:${user?.username || ""}`,
+    panelPath: "/agent-panel",
+    registration: swReg,
+    onOpenLead: openLeadById,
+    onNewLeads: () => fetchLeads(),
+  });
+
+  useEffect(() => {
+    const savedToken = localStorage.getItem("relux_agent_token");
+    if (!savedToken) return;
+    panelFetch("/api/auth/me/", savedToken)
+      .then((data: any) => {
+        setUser(data.user);
+        setAgentToken(savedToken);
+        setIsLoggedIn(true);
+      })
+      .catch((err) => {
+        if (err instanceof PanelAuthError) {
+          localStorage.removeItem("relux_agent_token");
+          setAuthError(sessionEndMessage(err.code, err.message));
+          return;
+        }
+        // Server briefly unreachable: keep the login; the next calls retry and 401s still log out
+        setAgentToken(savedToken);
+        setIsLoggedIn(true);
+        setTimeout(() => panelFetch("/api/auth/me/", savedToken).then((d: any) => setUser(d.user)).catch(() => {}), 3000);
+      });
   }, []);
 
-  useEffect(() => {
-    if (isLoggedIn && agentName) {
-      fetchAssignedEnquiries();
-    }
-  }, [isLoggedIn, agentName, activeTab, statusFilter]);
-
-  const fetchAssignedEnquiries = async () => {
+  const fetchLeads = async () => {
+    if (!agentToken) return;
     setIsLoading(true);
     try {
-      let endpointType = "franchise";
-      if (activeTab === "zero_investment") endpointType = "zero-investment";
-      if (activeTab === "contact") endpointType = "contact";
-
-      let url = `${BASE_URL}/api/agent/${endpointType}/`;
-      if (statusFilter !== "all") {
-        url += `?status=${statusFilter}`;
-      }
-
-      const response = await fetch(url, {
-        headers: {
-          "X-Agent-Name": agentName,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAssignedEnquiries(Array.isArray(data) ? data : []);
-      } else {
-        let errText = `Server status ${response.status}`;
-        try {
-          const errJson = await response.json();
-          errText = errJson.error || errText;
-        } catch {}
-        showToast(`Failed to fetch assigned enquiries: ${errText}`, "error");
-      }
+      // All three lists at once so the tab counts are always right
+      const [f, z, c] = await Promise.all(LEAD_TYPES.map((t) => panelFetch<any[]>(`/api/agent/${leadEndpoint(t)}/`, agentToken)));
+      setLeads({ franchise: f || [], zero_investment: z || [], contact: c || [] });
     } catch (err: any) {
-      console.error("Error fetching agent data:", err);
-      showToast(`Cannot reach backend server. Please verify Django backend is running at ${BASE_URL}`, "error");
+      if (err instanceof PanelAuthError) handleSessionEnded(err);
+      else notify(err?.message || "Could not load your leads.", "error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleAgentLogin = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isLoggedIn && agentToken) fetchLeads();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, agentToken]);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
-    
-    const u = usernameInput.trim();
-    const p = passwordInput.trim();
-
-    if (!u || !p) {
-      setAuthError("Both Username and Password are required.");
+    if (!usernameInput.trim() || !passwordInput.trim()) {
+      setAuthError("Enter your username and password.");
       return;
     }
-
     setIsAuthenticating(true);
     try {
-      const res = await fetch(`${BASE_URL}/api/agent/login/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: u, password: p }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        localStorage.setItem("relux_agent_username", data.agent.username);
-        localStorage.setItem("relux_agent_token", data.token);
-        setAgentName(data.agent.username);
-        setAgentToken(data.token);
-        setIsLoggedIn(true);
-        showToast(`Authentication Success. Welcome, ${data.agent.full_name || data.agent.username}!`, "success");
-      } else {
-        setAuthError(data.error || "Invalid Username or Password. Access Denied.");
-        showToast("Agent Login Failed.", "error");
-      }
-    } catch (err) {
-      console.error("Error logging in agent:", err);
-      setAuthError("Server connection error during authentication.");
+      const data = await panelLogin("agent", usernameInput.trim(), passwordInput.trim());
+      localStorage.setItem("relux_agent_username", data.user.username);
+      localStorage.setItem("relux_agent_token", data.token);
+      setUser(data.user);
+      setAgentToken(data.token);
+      setIsLoggedIn(true);
+      setPasswordInput("");
+      notify(`Welcome, ${data.user.full_name || data.user.username}!`, "success");
+    } catch (err: any) {
+      setAuthError(err?.message || "Login failed.");
     } finally {
       setIsAuthenticating(false);
     }
   };
 
-  const handleAgentLogout = () => {
-    localStorage.removeItem("relux_agent_username");
-    localStorage.removeItem("relux_agent_token");
-    setIsLoggedIn(false);
-    setUsernameInput("");
-    setPasswordInput("");
-    setAssignedEnquiries([]);
-    showToast("Logged out from Agent Panel.", "info");
-  };
+  const all = leads[activeTab];
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: all.length };
+    all.forEach((l) => (counts[l.status] = (counts[l.status] || 0) + 1));
+    return counts;
+  }, [all]);
 
-  const handleUpdateStatus = async (id: number) => {
-    setIsUpdating(id);
-    try {
-      let endpointType = "franchise";
-      if (activeTab === "zero_investment") endpointType = "zero-investment";
-      if (activeTab === "contact") endpointType = "contact";
+  const visible = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return all.filter((l) => {
+      if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (!q) return true;
+      return [l.full_name, l.name, l.phone, l.email, l.city, l.state].some((v) => (v || "").toString().toLowerCase().includes(q));
+    });
+  }, [all, statusFilter, searchQuery]);
 
-      const payload: any = {
-        status: statusInput,
-        response_note: responseNoteInput.trim(),
-        agent_name: agentName,
-      };
-
-      const response = await fetch(`${BASE_URL}/api/agent/${endpointType}/${id}/`, {
-        method: "PATCH",
-        headers: {
-          "X-Agent-Name": agentName,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        const updatedObj = await response.json();
-        setAssignedEnquiries((prev) =>
-          prev.map((item) => (item.id === id ? { ...item, ...updatedObj } : item))
-        );
-        showToast("Lead status & notes updated successfully.", "success");
-      } else {
-        showToast("Failed to update lead status.", "error");
-      }
-    } catch (err) {
-      console.error("Error updating lead:", err);
-      showToast("Network error updating lead.", "error");
-    } finally {
-      setIsUpdating(null);
-    }
-  };
-
-  const handleToggleExpand = (item: any) => {
-    if (expandedId === item.id) {
-      setExpandedId(null);
-    } else {
-      setExpandedId(item.id);
-      setStatusInput(item.status || "in_progress");
-      setResponseNoteInput(item.response_note || "");
-    }
-  };
+  const totals = useMemo(() => {
+    const everything = [...leads.franchise, ...leads.zero_investment, ...leads.contact];
+    return {
+      total: everything.length,
+      new: everything.filter((l) => l.status === "new").length,
+      progress: everything.filter((l) => l.status === "in_progress").length,
+      done: everything.filter((l) => l.status === "responded" || l.status === "called_closed").length,
+    };
+  }, [leads]);
 
   if (!isLoggedIn) {
     return (
-      <div className="-mt-24 min-h-screen bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden text-slate-100">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
-        <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl shadow-2xl relative z-10">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-blue-400">
-              <ShieldCheck className="w-8 h-8" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Agent Workstation</h1>
-            <p className="text-xs text-slate-400 mt-1">Database Authenticated Agent Lead Operations</p>
-          </div>
-
-          <form onSubmit={handleAgentLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Agent Username *</label>
-              <input
-                id="agent-username-login"
-                type="text"
-                value={usernameInput}
-                onChange={(e) => setUsernameInput(e.target.value)}
-                placeholder="Enter Username"
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 text-white transition-colors"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Agent Password *</label>
-              <input
-                id="agent-password-login"
-                type="password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                placeholder="Enter Password"
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 text-white transition-colors"
-              />
-            </div>
-
-            {authError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{authError}</span>
-              </div>
-            )}
-
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 text-xs flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Only Agent Accounts created by Manager can access this workspace.</span>
-            </div>
-
-            <button
-              id="agent-login-btn"
-              type="submit"
-              disabled={isAuthenticating}
-              className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center gap-2"
-            >
-              {isAuthenticating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-              <span>Authenticate & Enter Workspace</span>
-            </button>
-          </form>
-        </div>
-      </div>
+      <LoginScreen
+        accent="blue"
+        icon={ShieldCheck}
+        title="Agent Workspace"
+        subtitle="Call, follow up and update your assigned leads"
+        usernameLabel="Agent username"
+        username={usernameInput}
+        setUsername={setUsernameInput}
+        password={passwordInput}
+        setPassword={setPasswordInput}
+        loading={isAuthenticating}
+        error={authError}
+        hint="Use the login your Manager or Founder created for you."
+        onSubmit={handleLogin}
+      />
     );
   }
 
   return (
-    <div className="-mt-24 min-h-screen bg-slate-950 text-slate-100 font-sans pb-16">
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md flex items-center gap-3 text-sm animate-in fade-in slide-in-from-bottom-2 ${
-              toast.type === "success"
-                ? "bg-emerald-950/90 border-emerald-500/40 text-emerald-200"
-                : toast.type === "error"
-                ? "bg-rose-950/90 border-rose-500/40 text-rose-200"
-                : "bg-slate-900/90 border-slate-700 text-slate-200"
-            }`}
-          >
-            {toast.type === "success" && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-            {toast.type === "error" && <AlertCircle className="w-4 h-4 text-rose-400" />}
-            {toast.type === "info" && <Sparkles className="w-4 h-4 text-blue-400" />}
-            <span>{toast.message}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-blue-500/10 border border-blue-500/30 rounded-xl flex items-center justify-center text-blue-400">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-white tracking-tight">Agent Workstation</h1>
-                <span className="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full">
-                  Agent: {agentName}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">Database Authenticated Assigned Leads</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              id="refresh-agent-btn"
-              onClick={fetchAssignedEnquiries}
-              className="p-2.5 bg-slate-800/80 hover:bg-slate-800 text-slate-300 rounded-xl border border-slate-700 transition-colors"
-              title="Refresh Assigned Data"
-            >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
-            </button>
-
-            <button
-              id="agent-logout-btn"
-              onClick={handleAgentLogout}
-              className="p-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl border border-rose-500/20 transition-colors"
-              title="Logout Agent"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
-        
-        {/* Banner Notice */}
-        <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-            <p className="text-xs text-slate-300">
-              Authenticated workspace for <strong className="text-white">{agentName}</strong>. All updates report directly to Manager & Founder dashboards.
-            </p>
-          </div>
-          <span className="text-[11px] font-mono text-slate-500 bg-slate-950 px-3 py-1 rounded-lg border border-slate-800">
-            Export Option Disabled
-          </span>
+    <>
+      <Toasts toasts={toasts} />
+      <PanelShell
+        accent="blue"
+        icon={Headphones}
+        title="Agent Workspace"
+        userName={user?.full_name || user?.username || "Agent"}
+        roleLabel={user?.created_by_name ? `Agent • reports to ${user.created_by_name}` : "Agent"}
+        actions={<AppHeaderActions alerts={alerts} install={install} />}
+        onRefresh={fetchLeads}
+        refreshing={isLoading}
+        onLogout={() => handleLogout()}
+      >
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Hi {(user?.full_name || "there").split(" ")[0]} 👋</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            {totals.new > 0 ? `You have ${totals.new} new lead${totals.new > 1 ? "s" : ""} waiting for a call.` : "You're all caught up. Nice work!"}
+          </p>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex border-b border-slate-800 gap-8 text-sm font-semibold">
-          <button
-            id="tab-agent-franchise"
-            onClick={() => setActiveTab("franchise")}
-            className={`pb-4 border-b-2 flex items-center gap-2 transition-colors ${
-              activeTab === "franchise"
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Assigned Franchise Pipeline</span>
-          </button>
+        <InstallBanner appName="Relux Agent" alerts={alerts} install={install} />
 
-          <button
-            id="tab-agent-zero"
-            onClick={() => setActiveTab("zero_investment")}
-            className={`pb-4 border-b-2 flex items-center gap-2 transition-colors ${
-              activeTab === "zero_investment"
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Zap className="w-4 h-4" />
-            <span>Assigned Zero Investment</span>
-          </button>
+        <Segmented
+          accent="blue"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "leads", label: "My leads", icon: Inbox },
+            { value: "report", label: "Report", icon: BarChart3 },
+          ]}
+        />
 
-          <button
-            id="tab-agent-contact"
-            onClick={() => setActiveTab("contact")}
-            className={`pb-4 border-b-2 flex items-center gap-2 transition-colors ${
-              activeTab === "contact"
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Assigned Contact Inquiries</span>
-          </button>
+        {view === "report" ? (
+          <ReportView token={agentToken} role="agent" accent="blue" onAuthError={handleSessionEnded} notify={notify} />
+        ) : (
+        <>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <StatCard label="My leads" value={totals.total} icon={Inbox} hint="Assigned to you" />
+          <StatCard label="New — call now" value={totals.new} icon={Clock} tone="amber" active={statusFilter === "new"} onClick={() => setStatusFilter("new")} />
+          <StatCard label="In progress" value={totals.progress} icon={Zap} tone="blue" active={statusFilter === "in_progress"} onClick={() => setStatusFilter("in_progress")} />
+          <StatCard label="Responded / closed" value={totals.done} icon={CheckCircle2} tone="emerald" />
         </div>
 
-        {/* Status Filter */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Filter Status:</span>
-            <select
-              id="agent-status-filter"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
-            >
-              <option value="all">All Assigned Enquiries</option>
-              <option value="new">Unattended (New)</option>
-              <option value="in_progress">In Progress</option>
-              <option value="responded">Responded</option>
-              <option value="called_closed">Called & Closed</option>
-            </select>
+        <FollowUpsCard
+          token={agentToken}
+          refreshKey={`${followUpsVersion}|${alerts.dueCount}`}
+          onOpen={(n) => openLeadById({ lead_type: n.lead_type, id: n.lead_id })}
+          onAuthError={handleSessionEnded}
+          notify={notify}
+        />
+
+        <Card className="p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <Segmented
+              accent="blue"
+              value={activeTab}
+              onChange={(v) => { setActiveTab(v); setStatusFilter("all"); }}
+              options={[
+                { value: "franchise", label: "Franchise", icon: Building2, count: leads.franchise.length },
+                { value: "zero_investment", label: "Zero Investment", icon: Zap, count: leads.zero_investment.length },
+                { value: "contact", label: "Contact", icon: MessageSquare, count: leads.contact.length },
+              ]}
+            />
+            <div className="relative lg:w-72">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name, phone, city…"
+                className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              />
+            </div>
           </div>
+          <StatusChips value={statusFilter} onChange={setStatusFilter} counts={statusCounts} />
+        </Card>
 
-          <span className="text-xs text-slate-400 font-semibold">
-            Total Assigned Items: {assignedEnquiries.length}
-          </span>
-        </div>
-
-        {/* Assigned Items List */}
-        <div className="space-y-4">
-          {isLoading ? (
-            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
-              <Loader2 className="w-8 h-8 text-blue-400 animate-spin mx-auto mb-3" />
-              <p className="text-sm">Fetching your assigned leads...</p>
-            </div>
-          ) : assignedEnquiries.length === 0 ? (
-            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
-              <FileText className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-slate-300">No leads assigned to you under this category.</p>
-            </div>
+        <Card className="overflow-hidden">
+          {isLoading && all.length === 0 ? (
+            <div className="py-16 flex items-center justify-center text-slate-400"><Loader2 className="w-6 h-6 animate-spin" /></div>
+          ) : visible.length === 0 ? (
+            <EmptyState
+              icon={Inbox}
+              title={all.length === 0 ? "No leads assigned here yet" : "No leads match this filter"}
+              text={all.length === 0 ? "New leads from your manager will show up here." : "Try another status or clear the search."}
+            />
           ) : (
-            assignedEnquiries.map((item) => {
-              const isExpanded = expandedId === item.id;
-              const name = item.full_name || item.name || "N/A";
-
-              return (
-                <div
-                  key={item.id}
-                  className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden transition-all hover:border-slate-700"
-                >
-                  <div className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div className="space-y-1 flex-1">
-                      <div className="flex items-center gap-3">
-                        <span className="font-bold text-white text-base">{name}</span>
-                        <span className={`px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full border ${
-                          item.status === "new"
-                            ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                            : item.status === "in_progress"
-                            ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
-                            : item.status === "responded"
-                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                            : "bg-purple-500/10 text-purple-400 border-purple-500/30"
-                        }`}>
-                          {item.status === "new" ? "Unattended" : item.status.replace("_", " ")}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-400">
-                        <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-blue-400" />{item.phone}</span>
-                        <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-blue-400" />{item.email}</span>
-                        <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-blue-400" />{item.city}{item.state ? `, ${item.state}` : ""}</span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => handleToggleExpand(item)}
-                      className="px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-colors border border-blue-500/30"
-                    >
-                      <span>{isExpanded ? "Hide Details" : "Update Status & Note"}</span>
-                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </button>
-                  </div>
-
-                  {/* Expanded Agent Action Box */}
-                  {isExpanded && (
-                    <div className="border-t border-slate-800 bg-slate-950/80 p-5 space-y-4 animate-in fade-in">
-                      <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1.5">
-                        <p className="font-semibold text-slate-400">Enquiry Info:</p>
-                        {activeTab === "franchise" && <p><span className="text-slate-500">Franchise Model:</span> {item.franchise_model || "N/A"} | <span className="text-slate-500">Investment:</span> {item.investment_capacity || "N/A"}</p>}
-                        {activeTab === "zero_investment" && <p><span className="text-slate-500">Land Size:</span> {item.land_size} {item.land_unit} | <span className="text-slate-500">Electricity:</span> {item.electricity_connection}</p>}
-                        {activeTab === "contact" && <p><span className="text-slate-500">Subject:</span> {item.subject || "N/A"}</p>}
-                        <p className="text-slate-400 pt-1">{item.message}</p>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Set New Status</label>
-                          <select
-                            value={statusInput}
-                            onChange={(e) => setStatusInput(e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
-                          >
-                            <option value="in_progress">In Progress (Calling Client)</option>
-                            <option value="responded">Responded (Sent Details)</option>
-                            <option value="called_closed">Called & Closed (Deal Finalized)</option>
-                          </select>
+            <ul className="divide-y divide-slate-100">
+              {visible.map((lead) => {
+                const name = lead.full_name || lead.name || "N/A";
+                return (
+                  <li key={lead.id} className="px-4 sm:px-5 py-4 hover:bg-slate-50/70 transition">
+                    <div className="flex flex-col md:flex-row md:items-center gap-3">
+                      <button type="button" onClick={() => setOpenLead(lead)} className="flex-1 min-w-0 text-left">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900">{name}</span>
+                          <StatusBadge status={lead.status} />
+                          <span className="text-xs text-slate-400">{timeAgo(lead.created_at)}</span>
                         </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase tracking-wider">Agent Response Remarks</label>
-                          <textarea
-                            rows={2}
-                            value={responseNoteInput}
-                            onChange={(e) => setResponseNoteInput(e.target.value)}
-                            placeholder="Enter notes on your interaction with the client..."
-                            className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
-                          />
+                        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                          <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5" />{lead.phone}</span>
+                          <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{[lead.city, lead.state].filter(Boolean).join(", ") || "—"}</span>
+                          {activeTab === "franchise" && lead.franchise_model && <span>Model: {lead.franchise_model}</span>}
                         </div>
-                      </div>
-
-                      <div className="flex justify-end">
-                        <button
-                          onClick={() => handleUpdateStatus(item.id)}
-                          disabled={isUpdating === item.id}
-                          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-blue-600/20 transition-all"
-                        >
-                          {isUpdating === item.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                          <span>Submit Status Update</span>
+                        {lead.response_note && <p className="mt-1.5 text-xs text-slate-600 line-clamp-1">📝 {lead.response_note}</p>}
+                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a href={`tel:${lead.phone}`} className="p-2.5 rounded-xl border border-slate-200 text-emerald-700 hover:bg-emerald-50" title="Call" aria-label={`Call ${name}`}>
+                          <Phone className="w-4 h-4" />
+                        </a>
+                        <a href={whatsappLink(lead.phone)} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-xl border border-slate-200 text-green-700 hover:bg-green-50" title="WhatsApp" aria-label={`WhatsApp ${name}`}>
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
+                        <a href={`mailto:${lead.email}`} className="p-2.5 rounded-xl border border-slate-200 text-blue-700 hover:bg-blue-50" title="Email" aria-label={`Email ${name}`}>
+                          <Mail className="w-4 h-4" />
+                        </a>
+                        <button type="button" onClick={() => setOpenLead(lead)} className="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1">
+                          Update <ChevronRight className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
-                  )}
-                </div>
-              );
-            })
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
+        </Card>
+        </>
+        )}
+      </PanelShell>
 
-      </main>
-    </div>
+      <LeadDrawer
+        lead={openLead}
+        leadType={activeTab}
+        accent="blue"
+        token={agentToken}
+        apiBase="/api/agent"
+        onClose={() => setOpenLead(null)}
+        onSaved={(updated) => {
+          setLeads((prev) => ({ ...prev, [activeTab]: prev[activeTab].map((l) => (l.id === updated.id ? { ...l, ...updated } : l)) }));
+          setOpenLead((cur: any) => (cur ? { ...cur, ...updated } : cur));
+          setFollowUpsVersion((v) => v + 1);
+        }}
+        onAuthError={handleSessionEnded}
+        notify={notify}
+      />
+    </>
   );
 }

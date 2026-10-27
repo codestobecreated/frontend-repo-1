@@ -1,0 +1,37 @@
+{
+  "id": "/agent-panel",
+  "name": "Relux Agent",
+  "short_name": "Agent",
+  "description": "Call and follow up your assigned leads",
+  "start_url": "/agent-panel",
+  "scope": "/agent-panel",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2a7338",
+  "icons": [
+    {
+      "src": "/panel-app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/panel-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/panel-app/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/panel-app/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

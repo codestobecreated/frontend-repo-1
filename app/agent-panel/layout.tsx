@@ -6,6 +6,10 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  // Installable as its own app (Relux logo, opens straight into this panel)
+  manifest: "/panel-app/agent.webmanifest",
+  icons: { icon: "/panel-app/icon-192.png", apple: "/panel-app/icon-192.png" },
+  appleWebApp: { capable: true, title: "Relux Agent", statusBarStyle: "default" },
 };
 
 export default function AgentPanelLayout({

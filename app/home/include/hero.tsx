@@ -1,21 +1,33 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { preload } from "react-dom";
+
+const BANNER = "/images/relux-electric-tamilnadu-banner.webp";
+const MOBILE_BANNER = "/images/relux-electric-tamilnadu-banner-mobile.webp";
+const MOBILE_MEDIA = "(max-width: 639px) and (orientation: portrait)";
+const DESKTOP_MEDIA = "(min-width: 640px), (orientation: landscape)";
 
 export default function HomeHero() {
+  // One preload per screen type, so a phone never downloads the full-width banner as well
+  preload(MOBILE_BANNER, { as: "image", media: MOBILE_MEDIA, fetchPriority: "high" });
+  preload(BANNER, { as: "image", media: DESKTOP_MEDIA, fetchPriority: "high" });
+
   return (
     <section className="relative w-full min-h-[92vh] lg:min-h-screen flex items-center bg-black overflow-hidden font-sans">
       {/* Background Banner Image */}
       <div className="absolute inset-0 w-full h-full">
-        <Image
-          src="/images/relux-electric-tamilnadu-banner.webp"
-          alt="Electric SUV charging at a Relux Electric DC fast charging station in Tamil Nadu"
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover object-[75%_center] sm:object-[68%_center] lg:object-center"
-        />
+        {/* Portrait phones get a crop of the same pixels they would see anyway (138 KB instead of 351 KB).
+            The crop is cut so object-[75%_center] shows exactly the same area as on the full banner. */}
+        <picture>
+          <source media={MOBILE_MEDIA} srcSet={MOBILE_BANNER} />
+          <img
+            src={BANNER}
+            alt="Electric SUV charging at a Relux Electric DC fast charging station in Tamil Nadu"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-[75%_center] sm:object-[68%_center] lg:object-center"
+          />
+        </picture>
 
         {/* Soft, light gradient overlay - brightens image while keeping text legible */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 via-50% to-transparent pointer-events-none" />

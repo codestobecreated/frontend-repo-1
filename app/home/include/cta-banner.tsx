@@ -49,7 +49,7 @@ export default function HomeCTABanner() {
         {/* Base Static Image - Always present, zero layout shift */}
         <div 
           className="absolute inset-0 w-full h-full bg-cover bg-center opacity-60"
-          style={{ backgroundImage: "url('/images/city.jpg')" }}
+          style={{ backgroundImage: "url('/images/city.webp')" }}
         />
 
         {/* Video layer - starts paused with preload="none", fades in when playing */}
@@ -59,7 +59,7 @@ export default function HomeCTABanner() {
           muted 
           playsInline 
           preload="none"
-          poster="/images/city.jpg"
+          poster="/images/city.webp"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
             isVideoPlaying ? "opacity-60" : "opacity-0"
           }`}

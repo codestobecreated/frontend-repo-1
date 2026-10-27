@@ -48,7 +48,7 @@ import {
 } from "lucide-react";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { panelFetch, panelLogin, PanelAuthError, sessionEndMessage, useSessionWatch } from "@/app/ui/panel/api";
-import { AccountFormModal, BinDialog, TeamAccount, TeamDirectory, useTeamAccounts } from "@/app/ui/panel/TeamManagement";
+import { AccountFormModal, BinDialog, ConvertRoleButton, TeamAccount, TeamDirectory, useTeamAccounts } from "@/app/ui/panel/TeamManagement";
 import { ACCENT, initials, LoginScreen, Toasts } from "@/app/ui/panel/kit";
 import { ReportView } from "@/app/ui/panel/Report";
 import { AppHeaderActions, InstallBanner, useInstallPrompt, usePanelAlerts, useServiceWorker } from "@/app/ui/panel/pwa";
@@ -84,6 +84,7 @@ export default function FounderPanel() {
   // Team account dialogs (create / edit / move to bin)
   const [showManagerModal, setShowManagerModal] = useState(false);
   const [editingAccount, setEditingAccount] = useState<TeamAccount | null>(null);
+  const [convertRole, setConvertRole] = useState<"manager" | "agent" | undefined>(undefined);
   const [binTarget, setBinTarget] = useState<TeamAccount | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -351,6 +352,14 @@ export default function FounderPanel() {
   };
 
   const startEditAccount = (acc: TeamAccount) => {
+    setConvertRole(undefined);
+    setEditingAccount(acc);
+    setShowManagerModal(true);
+  };
+
+  // Same edit form, opened with the other role picked (agent -> manager, manager -> agent)
+  const startConvertAccount = (acc: TeamAccount) => {
+    setConvertRole(acc.role === "agent" ? "manager" : "agent");
     setEditingAccount(acc);
     setShowManagerModal(true);
   };
@@ -1695,6 +1704,7 @@ export default function FounderPanel() {
 
                               {/* Actions */}
                               <div className="flex items-center gap-2">
+                                <ConvertRoleButton account={mh.manager} onClick={() => startConvertAccount(mh.manager)} />
                                 <button
                                   type="button"
                                   onClick={() => startEditAccount(mh.manager)}
@@ -1799,6 +1809,7 @@ export default function FounderPanel() {
                                                 >
                                                   Inspect Leads
                                                 </button>
+                                                <ConvertRoleButton account={ag} onClick={() => startConvertAccount(ag)} />
                                                 <button
                                                   type="button"
                                                   onClick={() => startEditAccount(ag)}
@@ -1911,6 +1922,7 @@ export default function FounderPanel() {
                                     >
                                       Inspect Leads
                                     </button>
+                                    <ConvertRoleButton account={ag} onClick={() => startConvertAccount(ag)} />
                                     <button
                                       type="button"
                                       onClick={() => startEditAccount(ag)}
@@ -1952,6 +1964,7 @@ export default function FounderPanel() {
                 onCreate={() => { setEditingAccount(null); setShowManagerModal(true); }}
                 onEdit={(acc) => startEditAccount(acc)}
                 onBin={(acc) => setBinTarget(acc)}
+                onConvert={(acc) => startConvertAccount(acc)}
               />
             )}
 
@@ -2272,12 +2285,13 @@ export default function FounderPanel() {
       <AccountFormModal
         open={showManagerModal}
         account={editingAccount}
+        startRole={convertRole}
         managers={team.active}
         token={authToken}
         viewerRole="founder"
         notify={showToast}
         onAuthError={handleSessionEnded}
-        onClose={() => { setShowManagerModal(false); setEditingAccount(null); }}
+        onClose={() => { setShowManagerModal(false); setEditingAccount(null); setConvertRole(undefined); }}
         onSaved={refreshTeam}
       />
       <BinDialog

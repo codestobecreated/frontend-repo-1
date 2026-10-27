@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Archive,
   ArchiveRestore,
+  ArrowLeftRight,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -360,6 +361,8 @@ export function AccountFormModal(
     managers: TeamAccount[];
     defaultRole?: "manager" | "agent";
     defaultManagerId?: number | null;
+    /** Founder's "Make Manager / Make Agent" opens the edit form with the new role already picked */
+    startRole?: "manager" | "agent";
     onClose: () => void;
     onSaved: () => void;
   }
@@ -396,7 +399,7 @@ export function AccountFormModal(
     setPassword("");
     setShowPassword(false);
     if (account) {
-      setRole(account.role);
+      setRole(viewerRole === "founder" && props.startRole ? props.startRole : account.role);
       setUsername(account.username);
       setFullName(account.full_name);
       setPhone(account.phone || "");
@@ -733,6 +736,23 @@ export function AccountFormModal(
   );
 }
 
+/** "Make Manager" on an agent, "Make Agent" on a manager (Founder only) */
+export function ConvertRoleButton({ account, onClick }: { account: TeamAccount; onClick: () => void }) {
+  const toManager = account.role === "agent";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`px-2 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 whitespace-nowrap ${
+        toManager ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100" : "bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100"
+      }`}
+      title={toManager ? `Convert @${account.username} to a Manager` : `Convert @${account.username} to an Agent`}
+    >
+      <ArrowLeftRight className="w-3.5 h-3.5" /> {toManager ? "Make Manager" : "Make Agent"}
+    </button>
+  );
+}
+
 // ─── Move to bin / delete forever dialogs ─────────────────────────────────────
 
 export function BinDialog(
@@ -961,6 +981,8 @@ export function TeamDirectory(
     onCreate: () => void;
     onEdit: (acc: TeamAccount) => void;
     onBin: (acc: TeamAccount) => void;
+    /** Founder only: open the form to turn an agent into a manager or back */
+    onConvert?: (acc: TeamAccount) => void;
   }
 ) {
   const { team, viewerRole, token } = props;
@@ -1157,6 +1179,7 @@ export function TeamDirectory(
                       </button>
                       {tab === "active" ? (
                         <>
+                          {props.onConvert && <ConvertRoleButton account={a} onClick={() => props.onConvert!(a)} />}
                           <button type="button" onClick={() => props.onEdit(a)} className="p-1.5 bg-white hover:bg-purple-500/20 text-slate-500 hover:text-purple-700 rounded-lg border border-slate-200" title="Edit / reset password">
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>

@@ -5,6 +5,7 @@ import { SITE_TOPICS, aeoMarkdown } from "@/app/ui/aeo";
 import { CITIES, CORRIDORS, MIN_STATIONS_PER_PAGE, ROUTES, loadGeoStations, localityPages, stationsNearCity, stationsOnCorridor } from "@/app/ui/geo";
 import { HOST_VENUES } from "@/app/ui/hostVenues";
 import { EV_MODELS } from "@/app/ui/evModels";
+import { GUARANTEES_TEXT, PARTNER_GUARANTEES } from "@/app/ui/guarantees";
 
 export const dynamic = "force-static";
 
@@ -92,6 +93,10 @@ ${PROGRAMS.map((p) => `### ${p.name}\n${p.text}\nMore: ${SITE_URL}${p.path}`).jo
 
 ## EV charging station franchise — models and investment
 ${modelLines().join("\n")}
+
+### Franchise partner guarantees
+${GUARANTEES_TEXT}
+${PARTNER_GUARANTEES.map((g) => `- ${g}`).join("\n")}
 
 ### Franchise terms
 ${FRANCHISE_TERMS.map((t) => `- ${t}`).join("\n")}

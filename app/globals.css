@@ -2,6 +2,13 @@
 
 html {
   scroll-behavior: auto;
+  /* Hide the page's own scrollbar; mouse wheel, touch and keyboard scrolling still work */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 :root {

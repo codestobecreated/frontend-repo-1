@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { FiPhone, FiMail, FiMapPin, FiSend } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
-import { trackLead } from "@/app/ui/analytics";
+import { showThankYou } from "@/app/ui/analytics";
 
 
 export default function ContactForm() {
@@ -72,7 +72,7 @@ export default function ContactForm() {
       });
 
       if (response.ok) {
-        trackLead("contact");
+        showThankYou("contact");
         setSuccess(true);
         // Clear form
         setName("");

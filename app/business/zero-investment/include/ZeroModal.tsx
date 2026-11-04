@@ -6,7 +6,7 @@ import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload } from "react-icons/fi
 import { BASE_URL } from "@/app/ui/baceurl";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
-import { trackLead } from "@/app/ui/analytics";
+import { showThankYou } from "@/app/ui/analytics";
 
 
 interface ZeroModalProps {
@@ -116,7 +116,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
       });
 
       if (response.ok) {
-        trackLead("zero_investment_enquiry");
+        showThankYou("zero_investment_enquiry");
         setSuccess(true);
         setFormData({
           fullName: "",

@@ -8,6 +8,7 @@ import WebMCPRegistry from "../components/WebMCPRegistry";
 import CookieConsent from "../components/CookieConsent";
 import AnalyticsEvents from "../components/AnalyticsEvents";
 import WhatsAppWidget from "../components/WhatsAppWidget";
+import ThankYouPopup from "../components/ThankYouPopup";
 import { SITE_URL } from "@/app/ui/baceurl";
 import { LOGO_URL, OG_IMAGE_URL, ORG_ID, WEBSITE_ID, jsonLdHtml } from "@/app/ui/seo";
 import { topicsFor } from "@/app/ui/pageIndex";
@@ -265,6 +266,7 @@ export default function RootLayout({
         <WhatsAppWidget />
         <CookieConsent />
         <AnalyticsEvents />
+        <ThankYouPopup />
       </body>
     </html>
   );

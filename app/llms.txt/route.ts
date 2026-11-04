@@ -2,6 +2,7 @@ import { SITE_URL } from "@/app/ui/baceurl";
 import { FACTS, PROGRAMS, SUMMARY, loadBlogs, loadStations, modelLines, stationUrl, stationsByState } from "@/app/ui/llms";
 import { PAGES, highwayOf } from "@/app/ui/pageIndex";
 import { AEO_ANSWERS, SITE_TOPICS } from "@/app/ui/aeo";
+import { GUARANTEES_TEXT } from "@/app/ui/guarantees";
 
 export const dynamic = "force-static";
 
@@ -30,6 +31,7 @@ ${PROGRAMS.map((p) => `- [${p.name}](${SITE_URL}${p.path}): ${p.text}`).join("\n
 ## Franchise models (as listed on ${SITE_URL}/business/franchise)
 ${modelLines().join("\n")}
 - Expected ROI period: 3–5 years depending on site traffic, tariff and utilisation.
+- Partner guarantees: ${GUARANTEES_TEXT}
 
 ## Charging network
 - [Station map & directory](${SITE_URL}/locations): ${stations.length} listed DC fast-charging stations in ${states.length} states/UTs (${states

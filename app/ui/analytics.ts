@@ -23,6 +23,21 @@ export function trackLead(formName: string) {
   trackEvent("generate_lead", { form_name: formName, page_path: typeof window !== "undefined" ? window.location.pathname : "" });
 }
 
+// After a lead form succeeds: report the lead, open the thank-you popup (components/ThankYouPopup.tsx) and switch the
+// URL to e.g. /business/franchise?franchise-enquiry-lead-submitted while the popup is open; when it closes the popup
+// goes back to the page's own URL. GA4 records the URL change as a page view (enhanced measurement, browser history
+// events), so "page location contains lead-submitted" marks a lead in reports and conversions.
+export const SHOW_THANK_YOU = "relux:show-thank-you";
+
+export function showThankYou(formName: string) {
+  trackLead(formName);
+  const { pathname, search, hash } = window.location;
+  const flag = `${formName.replace(/_/g, "-")}-lead-submitted`;
+  const leadUrl = `${pathname}${search ? `${search}&` : "?"}${flag}${hash}`;
+  window.history.pushState(null, "", leadUrl);
+  window.dispatchEvent(new CustomEvent(SHOW_THANK_YOU, { detail: { leadHref: window.location.href } }));
+}
+
 export function readConsent(): ConsentChoice | null {
   try {
     const v = window.localStorage.getItem(CONSENT_KEY);

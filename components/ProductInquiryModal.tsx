@@ -5,7 +5,7 @@ import Image from "next/image";
 import { X, CheckCircle2, Zap, Send } from "lucide-react";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
-import { trackLead } from "@/app/ui/analytics";
+import { showThankYou } from "@/app/ui/analytics";
 
 interface ProductInquiryModalProps {
   isOpen: boolean;
@@ -80,7 +80,7 @@ export default function ProductInquiryModal({
       });
 
       if (response.ok) {
-        trackLead("product_enquiry");
+        showThankYou("product_enquiry");
         setSubmitted(true);
       } else {
         const errData = await response.json().catch(() => ({}));

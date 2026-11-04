@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiPhone, FiMail, FiMapPin, FiSend, FiX } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
-import { trackLead } from "@/app/ui/analytics";
+import { showThankYou } from "@/app/ui/analytics";
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -78,7 +78,7 @@ const EnquiryModal = ({ isOpen, onClose, modelTitle }: EnquiryModalProps) => {
       });
 
       if (response.ok) {
-        trackLead("franchise_enquiry");
+        showThankYou("franchise_enquiry");
         setStatusMessage({ type: "success", text: "YOUR ENQUIRY HAS BEEN SUBMITTED SUCCESSFULLY!" });
         setFormData({
           name: "",

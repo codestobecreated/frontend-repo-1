@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { preload } from "react-dom";
+import HeroGuaranteeTag from "./hero-guarantee-tag";
 
 const BANNER = "/images/relux-electric-tamilnadu-banner.webp";
 const MOBILE_BANNER = "/images/relux-electric-tamilnadu-banner-mobile.webp?v=2"; // bump ?v= when the file changes (Cloudflare caches it 30 days)
@@ -39,6 +40,9 @@ export default function HomeHero() {
       {/* Hero Content Container */}
       <div className="relative z-10 w-full max-w-400 mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 lg:pt-24 pb-12 sm:pb-16">
         <div className="max-w-md sm:max-w-lg lg:max-w-[34rem] flex flex-col items-start text-left">
+
+          {/* Tag line above the heading */}
+          <HeroGuaranteeTag />
 
           {/* Main Hero Heading */}
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[3rem] font-black text-white tracking-tight leading-[1.14] mb-3.5 sm:mb-4.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">

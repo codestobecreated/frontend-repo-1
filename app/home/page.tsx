@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import HomeHero from "./include/hero";
+// Removed for now; the guarantee is shown as a tag line in the hero instead
+// import HomeExclusiveBenefits from "./include/exclusive-benefits";
 import HomeNewsMarquee, { type HomeNewsInitial } from "./include/news-marquee";
 import HomeCaaS from "./include/caas";
 import HomeAbout from "./include/about";
@@ -11,6 +13,7 @@ import SimpleABC from "./include/simple-abc";
 import HomeAppFeature from "./include/app-feature";
 import HomeContactCTA from "./include/contact-cta";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { PARTNER_GUARANTEES } from "@/app/ui/guarantees";
 import { ORG_ID, fetchApiList } from "@/app/ui/seo";
 import { JsonLd } from "@/app/ui/landing";
 import { videoListJsonLd } from "@/app/ui/videoSchema";
@@ -30,7 +33,7 @@ const SERVICES = [
   {
     name: "EV Charging Station Franchise",
     url: `${SITE_URL}/business/franchise`,
-    description: "Own a Relux DC fast EV charging station: 60 kW from ₹10 lakh, 120 kW ₹20 lakh, 240 kW Super Hub ₹1 crore. Expected payback 3–5 years.",
+    description: `Own a Relux DC fast EV charging station: 60 kW from ₹10 lakh, 120 kW ₹20 lakh, 240 kW Super Hub ₹1 crore. Expected payback 3–5 years. Partner guarantees: ${PARTNER_GUARANTEES.join(", ")} (terms as per the Relux Electric franchise agreement).`,
   },
   {
     name: "Zero Investment EV Charger Hosting",
@@ -110,6 +113,7 @@ export default async function Home() {
       <HomeCTABanner />
       <HomePartners />
       <HomeBusiness />
+      {/* <HomeExclusiveBenefits /> */}
       <HomeUpdates initialPosts={blogs.length > 0 ? homeBlogCards : undefined} />
       <SimpleABC initialStats={networkStats[0]} />
       <HomeAppFeature />

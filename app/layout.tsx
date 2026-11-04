@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -266,7 +267,10 @@ export default function RootLayout({
         <WhatsAppWidget />
         <CookieConsent />
         <AnalyticsEvents />
-        <ThankYouPopup />
+        {/* Reads the URL's search params, so it needs its own Suspense boundary in the static export */}
+        <Suspense fallback={null}>
+          <ThankYouPopup />
+        </Suspense>
       </body>
     </html>
   );

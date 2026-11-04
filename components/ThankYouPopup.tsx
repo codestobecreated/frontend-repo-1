@@ -1,112 +1,103 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { FiX } from "react-icons/fi";
 import { SHOW_THANK_YOU } from "@/app/ui/analytics";
 
 const CLOSE_MS = 2000;
+const isLeadFlag = (key: string) => key.endsWith("-lead-submitted");
 
 /**
- * "Thank you" popup after any lead form succeeds (see showThankYou). Closes by itself after 2 seconds and then
- * returns the URL from ...-lead-submitted to the page the visitor was on.
+ * Small "Thank you" notification at the top right, shown whenever the URL carries a lead flag such as
+ * ?franchise-enquiry-lead-submitted: after a form submit (see showThankYou), on a direct visit or a link.
+ * It closes after 2 seconds and the URL goes back to the page without the flag: a step back after a submit,
+ * otherwise the flag is removed in place.
  */
 export default function ThankYouPopup() {
-  // Bumped on every show, so the timer and the animations restart if two forms are sent in a row
-  const [shown, setShown] = useState(0);
-  const [open, setOpen] = useState(false);
-  const leadHref = useRef("");
-
-  const close = useCallback(() => {
-    setOpen(false);
-    // Step back off the lead URL, unless the visitor has already moved on (back button, another link)
-    if (leadHref.current && window.location.href === leadHref.current) window.history.back();
-    leadHref.current = "";
-  }, []);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.toString();
+  // The lead URL being shown for ("" when the URL has no lead flag)
+  const leadKey = [...searchParams.keys()].some(isLeadFlag) ? `${pathname}?${query}` : "";
+  const [dismissed, setDismissed] = useState("");
+  const submittedHref = useRef(""); // URL pushed by showThankYou
+  const open = leadKey !== "" && leadKey !== dismissed;
 
   useEffect(() => {
-    const show = (e: Event) => {
-      leadHref.current = (e as CustomEvent<{ leadHref?: string }>).detail?.leadHref || "";
-      setShown((n) => n + 1);
-      setOpen(true);
+    const onSubmit = (e: Event) => {
+      submittedHref.current = (e as CustomEvent<{ leadHref?: string }>).detail?.leadHref || "";
+      setDismissed(""); // a second submit on the same page shows it again
     };
-    // Back button while the popup is open: just close it
-    const onPop = () => {
-      if (leadHref.current && window.location.href !== leadHref.current) {
-        leadHref.current = "";
-        setOpen(false);
-      }
-    };
-    window.addEventListener(SHOW_THANK_YOU, show);
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener(SHOW_THANK_YOU, show);
-      window.removeEventListener("popstate", onPop);
-    };
+    window.addEventListener(SHOW_THANK_YOU, onSubmit);
+    return () => window.removeEventListener(SHOW_THANK_YOU, onSubmit);
   }, []);
+
+  const close = useCallback(() => {
+    setDismissed(leadKey);
+    const href = window.location.href;
+    if (submittedHref.current === href) {
+      // After a submit: step back to the page's own URL
+      submittedHref.current = "";
+      window.history.back();
+      return;
+    }
+    // Direct visit or link: remove the flag in place
+    const url = new URL(href);
+    [...url.searchParams.keys()].filter(isLeadFlag).forEach((k) => url.searchParams.delete(k));
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [leadKey]);
 
   useEffect(() => {
     if (!open) return;
     const timer = setTimeout(close, CLOSE_MS);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, shown, close]);
+    return () => clearTimeout(timer);
+  }, [open, close]);
 
   if (!open) return null;
 
   return (
     <div
-      key={shown}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="thank-you-title"
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 font-sans"
-      style={{ animation: "ty-fade .25s ease-out both" }}
-      onClick={close}
+      key={leadKey}
+      role="status"
+      aria-live="polite"
+      className="ty-anim fixed top-24 right-4 left-4 sm:left-auto sm:w-80 z-[200] overflow-hidden rounded-2xl border border-[#00b14f]/30 bg-[#0c0c0c]/95 backdrop-blur-md text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8),0_0_30px_-10px_rgba(0,177,79,0.5)] font-sans"
+      style={{ animation: "ty-in .4s cubic-bezier(.22,1,.36,1) both" }}
     >
       <style>{`
-        @keyframes ty-fade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes ty-pop { from { transform: translateY(12px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes ty-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
         @keyframes ty-draw { to { stroke-dashoffset: 0; } }
         @keyframes ty-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
         @media (prefers-reduced-motion: reduce) { .ty-anim { animation: none !important; stroke-dashoffset: 0 !important; } }
       `}</style>
-      <div
-        className="ty-anim relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-[#0c0c0c] px-8 pt-10 pb-9 text-center text-white shadow-[0_40px_80px_-30px_rgba(0,177,79,0.45)]"
-        style={{ animation: "ty-pop .4s cubic-bezier(.22,1,.36,1) both" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 w-64 h-32 rounded-full bg-[#00b14f]/20 blur-3xl" />
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={close}
-          className="absolute right-4 top-4 flex w-8 h-8 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <FiX className="w-4 h-4" />
-        </button>
-
+      <div className="flex items-center gap-3 p-4 pr-11">
         {/* Check: the circle shows, then the tick draws */}
-        <span className="relative mx-auto flex w-16 h-16 items-center justify-center rounded-full bg-[#00b14f]/12 ring-1 ring-[#00b14f]/40">
-          <svg viewBox="0 0 24 24" className="w-8 h-8" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#00e676" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="24" strokeDashoffset="24" className="ty-anim" style={{ animation: "ty-draw .45s ease-out .25s forwards" }} />
+        <span className="flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-[#00b14f]/15 ring-1 ring-[#00b14f]/40">
+          <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#00e676" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="24" strokeDashoffset="24" className="ty-anim" style={{ animation: "ty-draw .4s ease-out .2s forwards" }} />
           </svg>
         </span>
-        <h2 id="thank-you-title" className="relative mt-6 text-4xl font-bold tracking-tight">
-          Thank you<span className="text-[#00b14f]">.</span>
-        </h2>
-        <p className="relative mt-3 text-sm text-white/55">Our team will contact you shortly.</p>
-
-        {/* Shrinks over the 2 seconds until the popup closes */}
-        <span
-          aria-hidden="true"
-          className="ty-anim absolute bottom-0 left-0 right-0 h-1 origin-left bg-[#00b14f]"
-          style={{ animation: `ty-bar ${CLOSE_MS}ms linear forwards` }}
-        />
+        <span className="min-w-0">
+          <span className="block text-base font-bold leading-tight">
+            Thank you<span className="text-[#00b14f]">!</span>
+          </span>
+          <span className="mt-0.5 block text-xs text-white/55">Our team will contact you shortly.</span>
+        </span>
       </div>
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={close}
+        className="absolute right-2.5 top-2.5 flex w-7 h-7 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <FiX className="w-4 h-4" />
+      </button>
+      {/* Shrinks over the 2 seconds until the notification closes */}
+      <span
+        aria-hidden="true"
+        className="ty-anim absolute bottom-0 left-0 right-0 h-0.5 origin-left bg-[#00b14f]"
+        style={{ animation: `ty-bar ${CLOSE_MS}ms linear forwards` }}
+      />
     </div>
   );
 }

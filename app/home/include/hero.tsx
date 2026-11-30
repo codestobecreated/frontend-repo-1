@@ -26,6 +26,8 @@ export default function HomeHero() {
             alt="Electric SUV charging at a Relux Electric DC fast charging station in Tamil Nadu"
             fetchPriority="high"
             decoding="async"
+            width={1920}
+            height={1080}
             className="absolute inset-0 h-full w-full object-cover object-[75%_center] sm:object-[68%_center] lg:object-center"
           />
         </picture>
@@ -46,13 +48,13 @@ export default function HomeHero() {
 
           {/* Main Hero Heading */}
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] xl:text-[3rem] font-black text-white tracking-tight leading-[1.14] mb-3.5 sm:mb-4.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
-            India&apos;s Most Trusted <br className="hidden sm:inline" />
+            India&apos;s Most Reliable <br className="hidden sm:inline" />
             <span className="text-[#00e676]">EV Charging Network</span>
           </h1>
 
           {/* Description Paragraph */}
           <p className="text-zinc-100 text-xs sm:text-sm md:text-base leading-relaxed max-w-md sm:max-w-lg mb-6 sm:mb-7 font-normal drop-shadow-[0_1px_5px_rgba(0,0,0,0.5)]">
-            Relux Electric builds the infrastructure for a smarter, more sustainable, and better connected future of mobility. From EV charging solutions to the systems that support their adoption, we make the transition to electric mobility simpler for businesses, communities, and drivers.
+            Relux Electric builds infrastructure for a reliable, smart, more sustainable, and better connected future of mobility. From EV charging solutions to the systems that support their adoption, we make the transition to electric mobility simpler and more promising for businesses, communities, and drivers.
           </p>
 
           {/* Action Buttons Row */}

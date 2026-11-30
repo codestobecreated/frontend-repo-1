@@ -125,14 +125,14 @@ export default function ROICalculator() {
         {/* ============================================================ */}
         <div className="text-center max-w-4xl mx-auto space-y-2.5 mb-8">
           <span className="text-[#00b14f] text-xs font-black uppercase tracking-[0.3em]">
-            INTERACTIVE ROI TOOL
+            EV CHARGING STATION ROI CALCULATOR
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black uppercase tracking-tight leading-tight">
             Calculate Your Franchise{" "}
             <span className="text-[#00b14f]">Returns</span>
           </h2>
           <p className="text-zinc-600 text-[16px] leading-relaxed max-w-xl mx-auto font-normal">
-            Select your charger plan, adjust daily charging sessions, and project your exact 5-year net profits & payback timeline.
+            Choose your EV charger plan, estimate daily charging sessions, and calculate your projected 5-year profit, ROI, and investment buyback period.
           </p>
         </div>
 

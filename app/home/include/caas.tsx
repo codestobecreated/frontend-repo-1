@@ -24,13 +24,13 @@ export default function HomeCaaS() {
 
             <div className="flex-1 text-center lg:text-left">
               {/* Title */}
-              <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-snug mb-2.5">
-                Charger as a Service <span className="text-[#00b14f]">(CaaS)</span>
+              <h2 id="caas-service" className="text-2xl md:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-snug mb-2.5">
+                Charger as a Service <span className="text-[#00b14f]">(CaaS)</span> - Lease an EV Charger
               </h2>
 
               {/* Exact User Text Content */}
               <p className="text-white/80 text-sm md:text-base leading-relaxed font-normal max-w-5xl">
-                At Relux, we provide Charger as a Service (CaaS), letting you lease your EV chargers from us instead of buying them. We provide the charging infrastructure, technology, operations, and ongoing support—so you can offer EV charging while we take care of the complexity behind it.
+                At Relux, we provide Charger as a Service (CaaS) business model, letting you lease your EV chargers from us instead of buying them. We provide the EV charging infrastructure, technology, operations, and ongoing support—so you can offer the best EV charging while we take care of the complexity behind it.
               </p>
             </div>
 

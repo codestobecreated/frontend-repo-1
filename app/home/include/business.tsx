@@ -85,11 +85,11 @@ export default function HomeBusiness() {
       <div className="max-w-7xl mx-auto px-6">
         {/* Section Heading */}
         <div className="mb-10 md:mb-12 text-center">
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-black tracking-tight leading-tight">
+          <h2 id="business-opportunities" className="text-4xl md:text-5xl lg:text-6xl font-bold text-black tracking-tight leading-tight">
             Business <span className="text-[#00b14f]">Opportunities</span>
           </h2>
           <p className="mt-3 text-zinc-500 text-sm md:text-base">
-            Two ways to build an EV charging business with Relux Electric.
+            Host or own a charging station with Relux Electric at promising locations along highways, in cities, and prime commercial spaces.
           </p>
         </div>
 
@@ -121,7 +121,7 @@ export default function HomeBusiness() {
                   tabIndex={-1}
                   className="mt-4 inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#00b14f] text-white text-sm font-bold hover:bg-[#009b45] transition-colors"
                 >
-                  Learn More <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+                  {opp.link.includes('franchise') ? 'Start Franchise' : 'Start Hosting'} <FiArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -155,7 +155,7 @@ export default function HomeBusiness() {
                       className="rbx-btn inline-flex items-center justify-center h-12 w-44 rounded-lg bg-[#00b14f] text-white text-sm font-bold"
                     >
                       <span className="rbx-btn-chip" aria-hidden="true" />
-                      <span className="rbx-btn-label">Learn More</span>
+                      <span className="rbx-btn-label">{opp.link.includes('franchise') ? 'Start Franchise' : 'Start Hosting'}</span>
                       <FiArrowRight className="rbx-btn-arrow w-4 h-4" aria-hidden="true" />
                     </Link>
                   </div>

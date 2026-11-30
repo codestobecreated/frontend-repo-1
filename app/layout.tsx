@@ -25,9 +25,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Relux Electric | EV Charging Station Franchise in India",
+  title: "EV Charging Company in India | Relux Electric",
   description:
-    "Relux Electric runs reliable 24x7 DC fast EV charging stations across Tamil Nadu and India, including highway toll plazas. Own an EV charging franchise from ₹10 lakh or host one with zero investment.",
+    "EV charging franchise in India. Own from ₹10 lakh or host with zero investment. Relux Electric's trusted 24x7 network.",
   keywords: [
     "EV charging station franchise",
     "EV charging station franchise in India",
@@ -75,6 +75,9 @@ export const metadata: Metadata = {
       "0FtLFyX0EBjDfEpgcmJ8QguEoC4JFLW0ehPFpeZcYAE",
       "h6a9A3nDnraOLjBk7uSACpv5R_yE9a9IMSx-xzR-xe4",
     ],
+    other: {
+      "msvalidate.01": "304EA8D24CA6F8E230F5CB0E35952A41",
+    },
   },
   manifest: "/manifest.json",
   other: {
@@ -261,8 +264,12 @@ export default function RootLayout({
           }}
         />
         <WebMCPRegistry />
+        {/* Skip to content link for accessibility */}
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:bg-white focus:text-black focus:px-4 focus:py-2">
+          Skip to main content
+        </a>
         <Navbar />
-        <main suppressHydrationWarning className="grow">{children}</main>
+        <main id="main-content" suppressHydrationWarning className="grow">{children}</main>
         <Footer />
         <WhatsAppWidget />
         <CookieConsent />

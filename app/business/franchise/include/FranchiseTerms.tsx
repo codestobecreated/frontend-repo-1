@@ -48,22 +48,25 @@ export default function FranchiseTerms() {
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
 
-      <div className="max-w-7xl mx-auto px-[5%] relative z-10">
+      <div className="max-w-7xl mx-auto pl-[5%] pr-[8%] md:pr-[10%] relative z-10">
 
         {/* Header */}
-        <div className="max-w-3xl mb-14 space-y-4">
+        <div className="w-full mb-14 space-y-4">
           <span className="text-[#00b14f] text-xs font-black uppercase tracking-[0.3em]">
-            WORKING WITH RELUX
+            PARTNER WITH RELUX
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black uppercase tracking-tight leading-tight">
             Franchise Terms &{" "}
             <span className="text-[#00b14f]">Guidelines</span>
           </h2>
-          <p className="text-black/65 text-[16px] leading-relaxed font-normal max-w-2xl">
-            A Relux franchise may be ideal for landowners, property owners, businesses, and fleet operators. Customer-facing locations such as hotels, restaurants, commercial buildings, or empty land where EV traffic is developing are all excellent locations for a franchise.
+          <p className="text-black/65 text-[16px] leading-relaxed font-normal">
+            A Relux EV charging station franchise is perfect for landowners, property owners, business owners, and fleet operators who want to capitalize on India&apos;s booming EV charging market. Whether you have a small urban plot or a large commercial property, Relux has a franchise model that fits your needs.
           </p>
-          <p className="text-black/50 text-[16px] leading-relaxed font-normal max-w-2xl">
-            Here are some things to keep in mind regarding a partnership with us at Relux.
+          <p className="text-black/65 text-[16px] leading-relaxed font-normal">
+            Ideal locations include hotels, restaurants, shopping malls, office complexes, parking facilities, and open land along highways. We design customized business solutions for each property type and location, ensuring maximum profitability.
+          </p>
+          <p className="text-black/65 text-[16px] leading-relaxed font-normal">
+            Before you get started, here are the key terms, requirements, and guidelines you should know about partnering with Relux.
           </p>
         </div>
 

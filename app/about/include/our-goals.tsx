@@ -25,7 +25,7 @@ export default function OurGoals() {
           <span className="block text-[#00b14f] text-[12px] font-bold uppercase tracking-[0.3em] mb-3">
             Our Goals
           </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold text-white leading-tight tracking-tight uppercase">
+          <h2 id="sustainable-future" className="text-3xl md:text-5xl font-extrabold text-white leading-tight tracking-tight uppercase">
             SUSTAINABLE MOBILITY IS THE PATH <br className="hidden sm:inline" />
             <span className="text-[#00b14f]">TO THE FUTURE.</span>
           </h2>
@@ -40,15 +40,11 @@ export default function OurGoals() {
           className="space-y-6 text-zinc-200 text-base md:text-[17px] leading-relaxed font-normal text-center md:text-left"
         >
           <p className="text-white font-semibold text-base md:text-[18px] leading-relaxed border-l-2 border-[#00b14f] pl-4">
-            The transition to electric mobility is a vital step towards building a cleaner, more sustainable and future-ready India.
+            The transition to electric mobility is a vital step towards building a cleaner, more sustainable and future-ready India. With pollution and climate change reaching dangerous levels and green house gas (GHG) emissions worsening the issue, Relux strives to accelerate the adoption of electric vehicles to end the problem at the source.
           </p>
 
           <p>
-            Through the wide-scale deployment of EV charging infrastructure, Relux strives to accelerate the adoption of electric vehicles across the country. We believe that for electric mobility to become truly mainstream, charging must be convenient, dependable and available wherever people need it.
-          </p>
-
-          <p>
-            By supporting this shift towards cleaner transportation, Relux seeks to contribute to India&apos;s journey towards net-zero emissions across the energy and transport sectors.
+            We believe that for electric mobility to become truly mainstream, charging must be convenient, dependable and accessible wherever people need it. By supporting this shift towards cleaner transportation, Relux seeks to contribute to India&apos;s journey towards net-zero emissions across the energy and transport sectors.
           </p>
 
           <p>

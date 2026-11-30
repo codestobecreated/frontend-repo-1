@@ -9,6 +9,7 @@
  * arrives while the app is fully closed; on the next open it catches up ("3 new leads").
  */
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   AlarmClock,
   ArrowRightLeft,
@@ -519,7 +520,7 @@ export function InstallBanner({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-      <img src="/panel-app/icon-192.png" alt="" className="w-11 h-11 rounded-xl shrink-0" />
+      <Image src="/panel-app/icon-192.png" alt="" width={192} height={192} className="w-11 h-11 rounded-xl shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-slate-900">{needsInstall ? `Install ${appName} on this laptop` : "Turn on notifications"}</p>
         <p className="text-xs text-slate-600 mt-0.5">

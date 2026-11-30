@@ -51,7 +51,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-zinc-400 text-sm leading-relaxed max-w-sm">
-              Sustainable charging solutions for a greener future. Leader in high-speed EV charging infrastructure across India.
+              Reliable and sustainable EV charging solutions for highways, cities, and commercial spaces. Leader in high-speed EV charging infrastructure across India.
             </p>
             <div className="flex items-center gap-2.5 pt-1">
               {[

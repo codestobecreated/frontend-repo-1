@@ -63,6 +63,7 @@ export default async function SiteMapPage() {
   const business: Item[] = [
     { href: "/business", label: "Business overview" },
     { href: "/business/franchise", label: "EV charging station franchise" },
+    { href: "/ev-charging-station-business-tamil-nadu", label: "EV charging station business in Tamil Nadu" },
     { href: "/business/zero-investment", label: "Zero investment hosting" },
     { href: "/business/caas", label: "Charger as a Service (CaaS)" },
     { href: "/business/refundable-franchise", label: "Refundable franchise" },

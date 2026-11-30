@@ -3,6 +3,7 @@ import { BASE_URL } from "@/app/ui/baceurl";
 import { CITIES, CORRIDORS, MIN_STATIONS_PER_PAGE, ROUTES, loadGeoStations, localityPages, stationsNearCity, stationsOnCorridor } from "@/app/ui/geo";
 import { HOST_VENUES } from "@/app/ui/hostVenues";
 import { EV_MODELS } from "@/app/ui/evModels";
+import { STATIC_ROUTES } from "@/app/ui/staticRoutes";
 
 export const dynamic = "force-static";
 
@@ -76,45 +77,8 @@ async function fetchAllApiItems<T>(path: string): Promise<T[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://reluxelectric.com";
 
-  // Static routes configuration
-  const staticRoutes = [
-    "",
-    "/about",
-    "/contact",
-    "/locations",
-    "/faq",
-    "/business",
-    "/business/franchise",
-    "/business/zero-investment",
-    "/business/caas",
-    "/business/service",
-    "/business/refundable-franchise",
-    "/business/fleet-charging",
-    "/business/compare",
-    "/ev-charging-station-cost",
-    "/highway-ev-charging",
-    "/ev-charging-stations",
-    "/business/dealership",
-    "/solar-ev-charging-station",
-    "/franchise-verification",
-    "/how-to-charge",
-    "/app",
-    "/pricing",
-    "/charge",
-    "/tools/charging-time-calculator",
-    "/tools/ev-savings-calculator",
-    "/tamil-nadu-ev-policy",
-    "/guides/ev-charger-types-india",
-    "/glossary",
-    "/impact",
-    "/activity-hub",
-    "/activity-hub/blogs",
-    "/activity-hub/videos",
-    "/site-map",
-  ];
-
   // No lastModified on static routes: stamping every build as "changed" teaches Google to ignore our lastmod.
-  const sitemapEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
+  const sitemapEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${baseUrl}${route}`,
     changeFrequency: route === "" ? "daily" : "weekly",
     priority: route === "" ? 1.0 : /^\/(business|ev-charging|highway-ev-charging|charge|tools|pricing|tamil-nadu-ev-policy|how-to-charge)/.test(route) ? 0.8 : 0.5,

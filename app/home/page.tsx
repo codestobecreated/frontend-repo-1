@@ -12,9 +12,10 @@ import HomeUpdates, { type BlogPost } from "./include/updates";
 import SimpleABC from "./include/simple-abc";
 import HomeAppFeature from "./include/app-feature";
 import HomeContactCTA from "./include/contact-cta";
+import HomeFAQ from "./include/faq";
 import { SITE_URL } from "@/app/ui/baceurl";
 import { PARTNER_GUARANTEES } from "@/app/ui/guarantees";
-import { ORG_ID, fetchApiList } from "@/app/ui/seo";
+import { ORG_ID, fetchApiList, breadcrumbJsonLd } from "@/app/ui/seo";
 import { JsonLd } from "@/app/ui/landing";
 import { videoListJsonLd } from "@/app/ui/videoSchema";
 
@@ -26,6 +27,11 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/`,
   },
 };
+
+// Breadcrumb schema for navigation hierarchy
+const homeBreadcrumbs = breadcrumbJsonLd([
+  { name: "Home", url: `${SITE_URL}/` }
+]);
 
 // What Relux offers, as structured data, so search engines and AI assistants can answer "what does Relux offer?"
 // Figures are the ones published on the franchise / zero investment / CaaS pages. Not shown on the page.
@@ -101,6 +107,7 @@ export default async function Home() {
       style={{ fontFamily: '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
       <JsonLd data={servicesJsonLd} />
+      <JsonLd data={homeBreadcrumbs} />
       {/* Shorts from the backend, rebuilt on every build */}
       {(() => {
         const videos = videoListJsonLd(shorts, "Relux Electric YouTube Shorts", `${SITE_URL}/#shorts`);
@@ -118,6 +125,7 @@ export default async function Home() {
       <SimpleABC initialStats={networkStats[0]} />
       <HomeAppFeature />
       <HomeContactCTA />
+      <HomeFAQ />
     </div>
   );
 }

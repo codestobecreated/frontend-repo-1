@@ -9,8 +9,10 @@ import WhatAreYouInvestingIn from "./include/WhatAreYouInvestingIn";
 import FranchiseTerms from "./include/FranchiseTerms";
 import ChargingTimesSection from "./include/ChargingTimesSection";
 import PaybackAndRoiSection from "./include/PaybackAndRoiSection";
+import HowFranchiseWorksSection from "./include/HowFranchiseWorksSection";
 import RequirementsSection from "./include/RequirementsSection";
 import FranchiseFaqSection from "./include/FranchiseFaqSection";
+import FranchiseCtaSection from "./include/FranchiseCtaSection";
 import WhyPartnerSection from "./include/WhyPartnerSection";
 import TechnologySection from "./include/TechnologySection";
 import SuitablePartnerSection from "./include/SuitablePartnerSection";
@@ -100,10 +102,10 @@ export default function FranchisePage() {
   return (
     <main
       suppressHydrationWarning
-      className="bg-black min-h-screen font-poppins selection:bg-[#00b14f] selection:text-black"
+      className="w-full overflow-x-hidden bg-black min-h-screen font-poppins selection:bg-[#00b14f] selection:text-black"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      {/* Structured data: only the models, prices and terms shown on this page (the FAQ section is not rendered, so no FAQPage) */}
+      {/* Structured data: only the models, prices and terms shown on this page (FAQPage schema intentionally omitted) */}
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -115,6 +117,8 @@ export default function FranchisePage() {
       {/* 4. Franchise Models (5 Cards Grid with Popup EnquiryModal) */}
       <FranchiseModels />
       <PaybackAndRoiSection />
+      {/* How The Relux Franchise Works Section */}
+      <HowFranchiseWorksSection />
       {/* What Are You Investing In Section */}
       <WhatAreYouInvestingIn />
       {/* Franchise Terms & Guidelines */}
@@ -148,8 +152,10 @@ export default function FranchisePage() {
       
     
 
-      {/* 8. AEO / GEO FAQ & Direct Answers */}
-      {/* <FranchiseFaqSection /> */}
+      {/* 8. FAQ */}
+      <FranchiseFaqSection />
+      {/* 9. Final CTA */}
+      <FranchiseCtaSection />
 
     </main>
   );

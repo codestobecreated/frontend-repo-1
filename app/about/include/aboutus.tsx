@@ -71,8 +71,8 @@ export default function AboutUs() {
                             viewport={{ once: true }}
                             className="text-3xl md:text-4xl lg:text-5xl font-black text-white leading-[1.1] mb-6 tracking-tighter uppercase"
                         >
-                            WE BUILD THE INFRASTRUCTURE THAT
-                            <span className="text-[#00b14f]"> KEEPS EVs MOVING.</span>
+                            POWERING THE FUTURE OF
+                            <span className="text-[#00b14f]"> ELECTRIC MOBILITY.</span>
                         </motion.h1>
 
                         <motion.p
@@ -82,7 +82,7 @@ export default function AboutUs() {
                             viewport={{ once: true }}
                             className="text-zinc-200 text-base md:text-[17px] font-normal leading-relaxed mb-10"
                         >
-                            From a single charger to large-scale charging networks, Relux designs, installs and supports EV charging infrastructure built for the way India travels.
+                            Relux Electric Pvt Ltd designs, installs and supports EV charging infrastructure built for the way India travels. With 1,000+ installations in 13+ states as of 2026, Relux is trusted all over India for its reliable and accessible service.
                         </motion.p>
 
                         {/* Tab Switcher - Balanced */}

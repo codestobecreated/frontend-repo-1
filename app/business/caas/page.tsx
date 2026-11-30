@@ -53,7 +53,7 @@ const CAAS_FAQS = [
 ];
 
 export const metadata: Metadata = {
-  title: "Charger as a Service (CaaS) | Relux Electric",
+  title: "Charger as a Service (CaaS) - Lease an EV Charger | Relux Electric",
   description:
     "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
   keywords: [
@@ -126,10 +126,10 @@ export default function CaasPage() {
         {/* Center Content */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <h1 className="text-3xl md:text-5xl lg:text-[4rem] font-bold text-white tracking-tight mb-3">
-            Charger as a Service <span className="text-[#00b14f]">(CaaS)</span>
+            Charger as a Service <span className="text-[#00b14f]">(CaaS)</span> - Lease an EV Charger
           </h1>
           <p className="text-white/80 text-xs sm:text-sm md:text-base leading-relaxed max-w-3xl mx-auto font-medium">
-            Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.
+            At Relux, we provide Charger as a Service (CaaS) business model, letting you lease your EV chargers from us instead of buying them. We provide the EV charging infrastructure, technology, operations, and ongoing support—so you can offer the best EV charging while we take care of the complexity behind it.
           </p>
 
           {/* Hero Action Button & 3-Second Auto Popup Modal */}

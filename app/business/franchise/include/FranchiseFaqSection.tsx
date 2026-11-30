@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle, Zap, TrendingUp, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { FAQS_DATA } from "./faqData";
 
 export default function FranchiseFaqSection() {
@@ -19,15 +19,9 @@ export default function FranchiseFaqSection() {
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00b14f]/10 border border-[#00b14f]/20 text-[#00b14f] text-xs font-bold uppercase tracking-widest mb-4">
-            <HelpCircle className="w-4 h-4" /> Got Questions?
-          </div>
-          <h2 className="text-2xl md:text-4xl font-black tracking-tight text-white mb-4">
+          <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white uppercase">
             Frequently Asked <span className="text-[#00b14f]">Questions</span>
           </h2>
-          <p className="text-zinc-400 text-[16px] leading-relaxed">
-            Everything you need to know about starting an EV charging station business with Relux Electric.
-          </p>
         </div>
 
         {/* FAQ Accordion List */}

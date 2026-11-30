@@ -73,15 +73,13 @@ export default function HomeCTABanner() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-        <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight mb-6 md:mb-8">
-          PLUG IN. POWER UP. LEAVE THE REST <br />
-          BEHIND. THE <span className="text-[#00b14f]">NATION&apos;S FASTEST</span> <br />
-          <span className="text-[#00b14f]">CHARGING</span> FOR EVERY EV.
+        <h2 id="fastest-charging" className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight mb-6 md:mb-8">
+          INDIA&apos;S MOST <span className="text-[#00b14f]">PROMISING</span> <br />
+          EV CHARGING NETWORK
         </h2>
 
         <p className="text-white/70 text-sm md:text-base max-w-2xl mx-auto mb-8 md:mb-10 font-normal">
-          Relux Electric has built a strong national charging network that keeps EV owners powered no matter where they roam.
-          <span className="text-white"> Move for modern highways</span>, our stations are accessible and trusted 24/7.
+          Relux Electric has built a strong national charging network that keeps EV owners powered no matter where they roam. With Relux, you can find the most reliable and trusted 24/7 services on modern highways and commercial spaces.
         </p>
 
         <Link

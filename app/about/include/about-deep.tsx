@@ -100,46 +100,24 @@ export default function AboutDeep() {
 
           {/* Header */}
           <motion.div {...fadeUp()}>
-            <SectionLabel label="Our Story" />
-            <h2 className="text-3xl md:text-5xl font-black text-white leading-[1.1] tracking-tighter uppercase mb-10 max-w-4xl">
-              WE WERE IN EV CHARGING BEFORE{" "}
-              <span className="text-[#00b14f]">IT BECAME MAINSTREAM.</span>
+            <SectionLabel label="THE RELUX STORY" />
+            <h2 id="relux-story" className="text-3xl md:text-5xl font-black text-white leading-[1.1] tracking-tighter uppercase mb-10 max-w-4xl">
+              OVER A DECADE OF EXPERIENCE IN{" "}
+              <span className="text-[#00b14f]">EV CHARGING INFRASTRUCTURE IN INDIA</span>
             </h2>
           </motion.div>
 
-          {/* Open Editorial Layout - No Box Enclosures */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            
-            {/* Left Column: Narrative with Vertical Line Accent */}
-            <motion.div
-              {...fadeUp(0.1)}
-              className="lg:col-span-7 flex gap-5 md:gap-6"
-            >
-              {/* Vertical Glowing Line Indicator */}
-              <div className="w-1 bg-gradient-to-b from-[#00b14f] via-[#00b14f]/50 to-transparent shrink-0 rounded-full my-1" />
-
-              <div className="space-y-6 text-zinc-200 text-base md:text-[17px] leading-relaxed font-normal">
-                <p className="text-white font-semibold text-base md:text-[17px] leading-relaxed">
-                  Relux began operations in 2009 and entered the EV charging space in 2012, when India&apos;s charging infrastructure was still taking shape.
-                </p>
-                <p className="text-zinc-200 text-base md:text-[17px] leading-relaxed font-normal">
-                  We learned the business on the ground—from equipment and electrical infrastructure to site requirements, vehicles and the realities of keeping a station running. More than a decade later, that experience continues to shape how we design, build and support charging infrastructure.
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Right Column: Open Editorial Pull-Quote */}
-            <motion.div
-              {...fadeUp(0.2)}
-              className="lg:col-span-5 relative border-l-2 border-[#00b14f] pl-6 py-2"
-            >
-              <span className="text-5xl text-[#00b14f] font-serif leading-none block mb-2 opacity-80">&ldquo;</span>
-              <p className="text-xl md:text-2xl font-black text-white leading-snug tracking-tight">
-                We don&apos;t just install EV chargers. We build and support the infrastructure around them.
+          {/* Narrative Content */}
+          <motion.div {...fadeUp(0.1)} className="max-w-4xl">
+            <div className="space-y-6 text-zinc-200 text-base md:text-[17px] leading-relaxed font-normal">
+              <p className="text-white font-semibold text-base md:text-[17px] leading-relaxed">
+                Relux began operations in 2009 and entered the EV charging space in 2012, when India&apos;s charging infrastructure was still taking shape. Now in 2026 with 1000+ installations, we provide highway and commercial charging options in 60+ cities.
               </p>
-            </motion.div>
-
-          </div>
+              <p className="text-zinc-200 text-base md:text-[17px] leading-relaxed font-normal">
+                Relux has signed MoU partnerships with leading OEMs, including Audi, MG, and Kia. We have also partnered with NHEV toll plazas in India, securing installations across major highways. We provide an affordable, accessible, and convenient EV charging network to accelerate the country&apos;s journey towards sustainability.
+              </p>
+            </div>
+          </motion.div>
 
           {/* ── RELUX TODAY STATS GRID ── */}
           {/* <motion.div {...fadeUp(0.3)} className="mt-16">
@@ -394,7 +372,7 @@ export default function AboutDeep() {
             {...fadeUp(0.15)}
             className="flex flex-wrap items-center justify-center gap-2 mt-1"
           >
-            {["PUBLIC", "COMMERCIAL", "RESIDENTIAL", "FLEETS", "INDUSTRIAL"].map(
+            {["PUBLIC", "COMMERCIAL", "RESIDENTIAL", "FLEETS", "INDUSTRIAL", "HIGHWAYS"].map(
               (tag, i) => (
                 <span
                   key={i}
@@ -420,8 +398,8 @@ export default function AboutDeep() {
           <motion.div {...fadeUp()}>
             <SectionLabel label="Our Projects" />
             <h2 className="text-3xl md:text-5xl font-black text-white leading-[1.1] tracking-tighter uppercase mb-6 max-w-4xl">
-              PROOF ON THE {" "}
-              <span className="text-[#00b14f]">GROUND</span>
+              WE&apos;VE BROUGHT EV CHARGING TO{" "}
+              <span className="text-[#00b14f]">LOCATIONS NEAR YOU.</span>
             </h2>
           </motion.div>
 
@@ -441,7 +419,7 @@ export default function AboutDeep() {
               {
                 icon: FiTrendingUp,
                 title: "ACROSS INDIA",
-                desc: "1,000+ installations , 13+ states ,Infrastructure spanning cities, highways, residential and commercial environments.",
+                desc: "1,000+ installations, 13+ states, 60+ cities, spanning highways, residential and commercial environments.",
               },
             ].map((proj, idx) => {
               const Icon = proj.icon;

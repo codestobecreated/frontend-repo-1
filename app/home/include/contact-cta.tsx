@@ -12,12 +12,12 @@ export default function HomeContactCTA() {
         style={{ backgroundImage: "radial-gradient(#00b14f 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight mb-10">
-          Charge <span className="text-[#00b14f]">Your Query</span>
+        <h2 id="contact-cta" className="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight mb-10">
+          Ready to join the electric <span className="text-[#00b14f]">revolution?</span>
         </h2>
 
         <p className="text-white/60 text-base md:text-lg mb-12 max-w-2xl mx-auto">
-          Ready to join the electric revolution? Get in touch with us today!
+          Get in touch with Relux Electric today and explore more EV charging opportunities.
         </p>
 
         <Link

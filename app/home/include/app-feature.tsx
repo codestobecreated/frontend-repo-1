@@ -36,14 +36,14 @@ export default function HomeAppFeature() {
               New Generation
             </span>
 
-            <h2 className="text-3xl md:text-4xl lg:text-[3.2rem] font-bold text-white tracking-tight leading-[1.05] mb-5">
-              Charge Smarter with the <span className="text-[#00b14f]">
+            <h2 id="relux-app" className="text-3xl md:text-4xl lg:text-[3.2rem] font-bold text-white tracking-tight leading-[1.05] mb-5">
+              Find Charging Stations Near You with the <span className="text-[#00b14f]">
                 Relux Electric App
               </span>
             </h2>
 
             <p className="text-white/50 text-sm md:text-base leading-relaxed mb-6 max-w-lg">
-              Track nearby charging stations, check charger availability, monitor usage, and pay securely — all in one smooth experience.
+              Track the nearest charging stations, check charger availability, monitor usage, and pay securely — all in one smooth experience.
             </p>
 
             <div className="flex flex-row items-center justify-center lg:justify-start gap-3 sm:gap-5 pt-4">

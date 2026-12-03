@@ -13,9 +13,10 @@ import SimpleABC from "./include/simple-abc";
 import HomeAppFeature from "./include/app-feature";
 import HomeContactCTA from "./include/contact-cta";
 import HomeFAQ from "./include/faq";
+import { HOME_FAQS } from "./include/faqData";
 import { SITE_URL } from "@/app/ui/baceurl";
 import { PARTNER_GUARANTEES } from "@/app/ui/guarantees";
-import { ORG_ID, fetchApiList, breadcrumbJsonLd } from "@/app/ui/seo";
+import { ORG_ID, WEBSITE_ID, fetchApiList, breadcrumbJsonLd, faqJsonLd } from "@/app/ui/seo";
 import { JsonLd } from "@/app/ui/landing";
 import { videoListJsonLd } from "@/app/ui/videoSchema";
 
@@ -83,6 +84,44 @@ const servicesJsonLd = {
   })),
 };
 
+const homepageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: `${SITE_URL}/`,
+      name: "Relux Electric - EV Charging Company in India",
+      isPartOf: { "@id": WEBSITE_ID },
+      about: { "@id": ORG_ID },
+      description: "Explore EV charging infrastructure, fast charging networks, charger installation, franchise opportunities and highway EV charging solutions from Relux Electric.",
+      keywords: [
+        "EV Charging Company in India",
+        "Best EV Charging Company in India",
+        "EV Charging Network in India",
+        "Best EV Charging Company in Tamil Nadu",
+        "EV Charging Station Franchise in India",
+        "EV Charging Station Franchise in Tamil Nadu",
+        "EV Fast Charging Network",
+        "EV Charging Infrastructure",
+        "EV Charger Installation",
+        "End-to-End EV Charging Solutions",
+        "Highway EV Charging Stations in Tamil Nadu and India",
+        "EV Charging Network in Tamil Nadu and India",
+        "Good EV Charging Company in India",
+        "Good EV Charging Company in Tamil Nadu",
+        "Profitable EV Charging Company in India",
+        "Profitable EV Charging Company in Tamil Nadu",
+      ],
+      mainEntity: { "@id": `${SITE_URL}/#homepage-faq` },
+    },
+    {
+      ...faqJsonLd(`${SITE_URL}/#homepage-faq`, HOME_FAQS),
+      isPartOf: { "@id": `${SITE_URL}/#webpage` },
+    },
+  ],
+};
+
 // Section data is fetched at build time so it is in the static HTML: the sections show straight away instead of
 // rendering empty while the browser fetches. Each section still refreshes from the backend after it loads.
 export default async function Home() {
@@ -107,6 +146,7 @@ export default async function Home() {
       style={{ fontFamily: '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
       <JsonLd data={servicesJsonLd} />
+      <JsonLd data={homepageSchema} />
       <JsonLd data={homeBreadcrumbs} />
       {/* Shorts from the backend, rebuilt on every build */}
       {(() => {

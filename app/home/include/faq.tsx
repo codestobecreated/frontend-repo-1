@@ -2,41 +2,7 @@
 
 import React, { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
-
-const FAQs = [
-  {
-    q: "What services does Relux Electric provide?",
-    a: "Relux provides end-to-end EV charging solutions, including charger installation, charging infrastructure, software, maintenance, and network support.",
-  },
-  {
-    q: "What is Charger as a Service (CaaS) by Relux?",
-    a: "Relux's CaaS model allows businesses to lease EV chargers instead of purchasing them upfront, with technology, maintenance, and operational support.",
-  },
-  {
-    q: "Does Relux provide EV charging solutions for commercial properties?",
-    a: "Yes, Relux provides EV charging infrastructure for hotels, shopping malls, offices, commercial buildings, parking facilities, and other business locations.",
-  },
-  {
-    q: "Does Relux offer EV charging solutions for electric vehicle fleets?",
-    a: "Yes, Relux provides fleet charging infrastructure, including high-power DC chargers, depot setups, and charging management solutions.",
-  },
-  {
-    q: "What types of EV chargers does Relux provide?",
-    a: "Relux offers AC chargers and DC fast chargers for different charging requirements across residential, commercial, and public locations.",
-  },
-  {
-    q: "Does Relux provide EV charger installation and maintenance?",
-    a: "Yes, Relux provides charger installation, electrical infrastructure support, software integration, maintenance, and technical assistance.",
-  },
-  {
-    q: "How can EV drivers access Relux charging stations?",
-    a: "EV drivers can use the Relux Electric app to find nearby charging stations, check charger availability, monitor charging sessions, and make payments.",
-  },
-  {
-    q: "Which industries can benefit from Relux EV charging solutions?",
-    a: "Highway businesses, hotels, retail businesses, commercial properties, residential communities, fleet operators, and logistics companies can benefit from Relux's EV charging infrastructure.",
-  },
-];
+import { HOME_FAQS as FAQs } from "./faqData";
 
 export default function HomeFAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);

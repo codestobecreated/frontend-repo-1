@@ -17,7 +17,8 @@ import WhyPartnerSection from "./include/WhyPartnerSection";
 import TechnologySection from "./include/TechnologySection";
 import SuitablePartnerSection from "./include/SuitablePartnerSection";
 import { DEFAULT_MODELS } from "./include/franchiseModelsData";
-import { breadcrumbJsonLd, jsonLdHtml } from "@/app/ui/seo";
+import { breadcrumbJsonLd, faqJsonLd, jsonLdHtml } from "@/app/ui/seo";
+import { FAQS_DATA } from "./include/faqData";
 import { topicsFor } from "@/app/ui/pageIndex";
 
 // "₹ 10 Lakhs" / "₹ 1 Crore" -> rupees
@@ -58,11 +59,37 @@ export default function FranchisePage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/business/franchise#webpage`,
-        "keywords": topicsFor("/business/franchise").join(", "),
+        "keywords": [
+          "EV Charging Station Franchise in India",
+          "EV Charging Station Franchise in Tamil Nadu",
+          "EV Charging Station on EMI",
+          "EV Charging Franchise Cost",
+          "EV Charging Business in India",
+          "EV Charging Franchise ROI",
+          "EV Franchise in Chennai",
+          "Relux Electric Franchise",
+          "Good EV Charging Station Franchise in Tamil Nadu",
+          "Good EV Charging Station Franchise in India",
+          "Best EV Charging Station Franchise in Tamil Nadu",
+          "Best EV Charging Station Franchise in India",
+          "Profitable EV Charging Station in India",
+          "Franchise Buyback Option in Tamil Nadu and India",
+          "Franchise EMI Option in India and Tamil Nadu",
+        ].join(", "),
         "url": `${SITE_URL}/business/franchise`,
-        "name": "EV Charging Station Franchise Opportunities in India | Relux Electric",
-        "description": "Start your EV charging station franchise with Relux Electric. Low-investment, high-profit franchise models for EV charging hubs across India.",
+        "name": "EV Charging Station Franchise in India | Relux Electric",
+        "description": "Explore Relux Electric EV charging station franchise opportunities in India and Tamil Nadu, including investment plans, EMI options, franchise costs, ROI and buyback options.",
+        "isPartOf": { "@id": `${SITE_URL}/#website` },
+        "about": { "@id": `${SITE_URL}/#organization` },
         "publisher": { "@id": `${SITE_URL}/#organization` },
+        "mainEntity": { "@id": `${SITE_URL}/business/franchise#franchise-faq` },
+      },
+      {
+        ...faqJsonLd(
+          `${SITE_URL}/business/franchise#franchise-faq`,
+          FAQS_DATA.map((f) => ({ q: f.question, a: f.answer })),
+        ),
+        "isPartOf": { "@id": `${SITE_URL}/business/franchise#webpage` },
       },
       {
         "@type": "Service",

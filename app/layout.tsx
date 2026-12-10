@@ -25,7 +25,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "EV Charging Company in India | Relux Electric",
+  title: "Relux Electric | EV Charging Station Franchise in India",
   description:
     "Relux Electric runs reliable 24x7 DC fast EV charging stations across Tamil Nadu and India, including highway toll plazas. Own an EV charging franchise from ₹10 lakh or host one with zero investment.",
   keywords: [

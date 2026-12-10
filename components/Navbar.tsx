@@ -13,6 +13,10 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileExpandedMenu, setMobileExpandedMenu] = useState<string | null>(null);
 
+  useEffect(() => {
+    setActivePath(pathname);
+  }, [pathname]);
+
   // Hide navbar on admin, founder, and agent panel subpaths
   const isHiddenPath = ["/admin-panel", "/founder-panel", "/agent-panel"].some(
     (p) => pathname === p || pathname.startsWith(p + "/")
@@ -20,10 +24,6 @@ export default function Navbar() {
   if (isHiddenPath) {
     return null;
   }
-
-  useEffect(() => {
-    setActivePath(pathname);
-  }, [pathname]);
 
   const handleLinkClick = (href: string, e: React.MouseEvent) => {
     if (href === '#') {
@@ -172,6 +172,8 @@ export default function Navbar() {
             className="lg:hidden p-2.5 text-white bg-[#151515] border border-white/10 hover:bg-white/10 rounded-full transition-colors z-65"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle Mobile Menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -187,7 +189,7 @@ export default function Navbar() {
       />
 
       {/* Mobile Drawer Nav */}
-      <div className={`fixed top-0 right-0 h-full w-[85%] sm:w-95 bg-[#121212] border-l border-white/10 z-58 lg:hidden transform transition-transform duration-400 ease-out flex flex-col pt-27.5 pb-6 shadow-[-20px_0_40px_rgba(0,0,0,0.5)] ${
+      <div id="mobile-nav" inert={!isMobileMenuOpen} className={`fixed top-0 right-0 h-full w-[85%] sm:w-95 bg-[#121212] border-l border-white/10 z-58 lg:hidden transform transition-transform duration-400 ease-out flex flex-col pt-27.5 pb-6 shadow-[-20px_0_40px_rgba(0,0,0,0.5)] ${
         isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         <div className="flex-1 overflow-y-auto px-6 hide-scrollbar">
@@ -200,6 +202,7 @@ export default function Navbar() {
                     <>
                       <button 
                         onClick={() => setMobileExpandedMenu(mobileExpandedMenu === link.name ? null : link.name)}
+                        aria-expanded={mobileExpandedMenu === link.name}
                         className={`flex items-center justify-between py-3 text-lg font-semibold transition-colors w-full text-left ${mobileExpandedMenu === link.name ? 'text-[#4ade80]' : 'text-zinc-200'}`}
                       >
                         {link.name}

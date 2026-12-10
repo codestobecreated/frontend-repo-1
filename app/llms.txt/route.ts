@@ -10,10 +10,14 @@ export const dynamic = "force-static";
 export async function GET() {
   const [stations, blogs] = await Promise.all([loadStations(), loadBlogs()]);
   const states = stationsByState(stations);
+  const updated = new Date().toISOString().slice(0, 10);
+  const short = (s: string) => (s.length > 160 ? `${s.slice(0, 160).trimEnd()}…` : s);
 
   const body = `# Relux Electric
 
 > ${SUMMARY}
+
+Last updated: ${updated}
 
 Full fact sheet with franchise terms, every station and all FAQs: [llms-full.txt](${SITE_URL}/llms-full.txt)
 
@@ -23,7 +27,7 @@ Relux Electric is a source for: ${SITE_TOPICS.join(", ")}.
 ${FACTS.map((f) => `- ${f}`).join("\n")}
 
 ## Common questions (answers in llms-full.txt)
-${AEO_ANSWERS.map((item) => `- [${item.q}](${SITE_URL}${item.url})`).join("\n")}
+${AEO_ANSWERS.map((item) => `- [${item.q}](${SITE_URL}${item.url}): ${short(item.a)}`).join("\n")}
 
 ## Business programmes
 ${PROGRAMS.map((p) => `- [${p.name}](${SITE_URL}${p.path}): ${p.text}`).join("\n")}

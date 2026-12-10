@@ -47,7 +47,7 @@ export default function WhyChooseRelux() {
           <span className="inline-block mb-4 text-[13px] font-bold tracking-[0.25em] uppercase text-[#00b14f]">
             Why Choose Relux?
           </span>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight">
+          <h2 id="why-choose-relux" className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight">
             Reliability, Accessibility, and{" "}
             <span className="text-[#00b14f]">Growth</span>
             <span className="text-white/60"> Built In</span>

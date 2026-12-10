@@ -85,23 +85,27 @@ const getGoogleMapsUrl = (station: Station) => {
     ? (station as any).address.trim()
     : "";
 
-  const queryParts = [nameStr, addressStr, cityStr].filter(Boolean);
-  if (queryParts.length > 0) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryParts.join(", "))}`;
-  }
-
+  // Search Google's own Relux listing centred on the station (opens the place card,
+  // not a bare pin); fall back to a text search when there are no coordinates.
   if (station.latitude && station.longitude) {
     const lat = parseFloat(station.latitude);
     const lng = parseFloat(station.longitude);
     if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && Math.abs(lat) <= 85) {
-      return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+      return `https://www.google.com/maps/search/Relux+Electric+Charging+Station/@${lat},${lng},17z`;
     }
+  }
+
+  const queryParts = ["Relux Electric Charging Station", nameStr, addressStr, cityStr].filter(Boolean);
+  if (queryParts.length > 1) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryParts.join(", "))}`;
   }
 
   return "https://www.google.com/maps";
 };
 
-const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
+// initialStations: fetched at build time by the page so the station list and its links are in the static HTML
+// (crawlers and AI bots read it without JavaScript); the client fetch below refreshes it after hydration.
+const LocationMapPro = ({ stationCount, initialStations }: { stationCount?: number; initialStations?: Station[] }) => {
   const params = useParams();
   const slug = params?.slug
     ? Array.isArray(params.slug)
@@ -112,7 +116,7 @@ const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
-  const [stations, setStations] = useState<Station[]>([]);
+  const [stations, setStations] = useState<Station[]>(initialStations ?? []);
   const [country, setCountry] = useState("India");
   const [city, setCity] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -469,6 +473,12 @@ const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
     }
   };
 
+  // Station-name links: a plain left click behaves exactly like clicking the card (no page load);
+  // Ctrl/Cmd/middle-click still opens the station page in a new tab.
+  const plainClickToCard = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
+  };
+
   const handleReset = () => {
     setStatusFilter("all");
     setTypeFilter("all");
@@ -545,7 +555,8 @@ const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
 
           {/* Intro + hub links: rendered into the static HTML so crawlers can reach the city and highway pages */}
           <p className="text-[11px] leading-relaxed text-white/50 lg:text-black/50 dark:lg:text-white/50 mb-3">
-            {stationCount ? `${stationCount} Relux ` : "Relux "}DC fast and AC charging stations across India, 24x7. Browse{" "}
+            {/* Build-time count first; once the live list has loaded, its length keeps the number current */}
+            {(stations.length || stationCount) ? `${stations.length || stationCount} Relux ` : "Relux "}DC fast and AC charging stations across India, 24x7. Browse{" "}
             <a href="/ev-charging-stations" className="font-bold text-[#00b14f] hover:underline">by city</a>
             {" "}or{" "}
             <a href="/highway-ev-charging" className="font-bold text-[#00b14f] hover:underline">highway charging stops</a>.
@@ -713,7 +724,10 @@ const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-1">
                     <h3 className="text-white lg:text-black dark:lg:text-white font-bold text-[13px] leading-tight group-hover:text-[#00b14f] transition-colors truncate">
-                      {station.name}
+                      {/* Real link for crawlers; a plain click is handled by the card (map fly-to + pushState), so it looks and behaves as before */}
+                      <a href={`/locations/${generateSlug(station.name, station.city)}`} onClick={plainClickToCard}>
+                        {station.name}
+                      </a>
                     </h3>
                     <span
                       className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md shrink-0 ${
@@ -1129,7 +1143,9 @@ const LocationMapPro = ({ stationCount }: { stationCount?: number }) => {
                             overflow: "hidden",
                           }}
                         >
-                          {station.name}
+                          <a href={`/locations/${generateSlug(station.name, station.city)}`} onClick={plainClickToCard}>
+                            {station.name}
+                          </a>
                         </h4>
                         <span
                           className={`text-[9.5px] font-bold px-2 py-0.5 rounded ${station.status === "active" ? "bg-[#d8f4e6] text-[#00b14f]" : "bg-orange-100 text-orange-500"}`}

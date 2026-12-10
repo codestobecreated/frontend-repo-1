@@ -1,0 +1,10 @@
+/* TEAM */
+Company: Relux Electric Private Limited
+Location: Chennai, Tamil Nadu, India
+Contact: enquiry@reluxelectric.com
+Site: https://reluxelectric.com
+
+/* SITE */
+Built with: Next.js (static export), React, TypeScript, Tailwind CSS
+Language: English (en-IN)
+Standards: HTML5, CSS3, JSON-LD

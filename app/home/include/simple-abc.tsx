@@ -101,7 +101,7 @@ const SimpleABC = ({ initialStats }: { initialStats?: NetworkStatsRow }) => {
             
             {/* Left side: Heading & Button */}
             <div className="flex flex-col items-center xl:items-start text-center xl:text-left gap-4 xl:w-[30%] shrink-0 xl:pr-10">
-              <h2 className="text-xl md:text-2xl lg:text-3xl font-black text-white tracking-tighter leading-[1.1]">
+              <h2 id="charging-network" className="text-xl md:text-2xl lg:text-3xl font-black text-white tracking-tighter leading-[1.1]">
                 Our Charging <br className="hidden md:block" /> <span className="text-white/80">Network</span>
               </h2>
               <button className="flex items-center gap-2 px-5 py-2 rounded-full border border-white/30 bg-white/10 hover:bg-white hover:text-[#00b14f] text-white text-[11px] md:text-xs font-bold transition-all duration-300 group/btn">
@@ -112,13 +112,16 @@ const SimpleABC = ({ initialStats }: { initialStats?: NetworkStatsRow }) => {
 
             {/* Right side: 3-Column Stats Grid with Vertical Separators */}
             <div className="flex flex-col md:flex-row items-center justify-between w-full gap-6 md:gap-0">
-              
+
+              {/* Stats Heading for hierarchy */}
+              <h3 className="sr-only">Network Statistics</h3>
+
               {/* Item 1: Locations */}
               <div className="flex flex-col items-center text-center flex-1 px-4 md:border-r border-white/20 group/item">
                 <span className="text-4xl md:text-5xl font-black text-white tracking-tighter transition-transform group-hover/item:scale-110 duration-500 leading-none mb-1">
                   <Counter value={stats.locations} /><span className="text-white/40">+</span>
                 </span>
-                <h4 className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Locations</h4>
+                <span className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Locations</span>
               </div>
 
               {/* Item 2: Charge Points */}
@@ -126,7 +129,7 @@ const SimpleABC = ({ initialStats }: { initialStats?: NetworkStatsRow }) => {
                 <span className="text-4xl md:text-5xl font-black text-white tracking-tighter transition-transform group-hover/item:scale-110 duration-500 leading-none mb-1">
                   <Counter value={stats.charge_points} /><span className="text-white/40">+</span>
                 </span>
-                <h4 className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Charge Points</h4>
+                <span className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Charge Points</span>
               </div>
 
               {/* Item 3: Now Building */}
@@ -134,7 +137,7 @@ const SimpleABC = ({ initialStats }: { initialStats?: NetworkStatsRow }) => {
                 <span className="text-4xl md:text-5xl font-black text-white tracking-tighter transition-transform group-hover/item:scale-110 duration-500 leading-none mb-1">
                   <Counter value={stats.now_building} /><span className="text-white/40">+</span>
                 </span>
-                <h4 className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Now Building</h4>
+                <span className="text-[10px] md:text-xs font-bold text-white/70 uppercase tracking-[0.2em]">Now Building</span>
               </div>
 
             </div>

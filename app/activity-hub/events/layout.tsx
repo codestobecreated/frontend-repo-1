@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: "EV Charging Events & Launches | Relux Electric",
     description:
       "Station launches, partner meets and EV charging events from Relux Electric across India, with photo galleries.",
-    url: `${SITE_URL}/activity-hub/events`,
+    url: `${SITE_URL}/activity-hub`,
     siteName: "Relux Electric",
     images: [OG_IMAGE_URL],
   },

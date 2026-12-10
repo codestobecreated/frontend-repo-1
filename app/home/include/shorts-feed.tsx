@@ -109,7 +109,7 @@ export default function ShortsFeed({ items }: { items: ShortVideo[] }) {
               <button type="button" onClick={() => setPlaying(i)} className="absolute inset-0 w-full h-full group text-left" aria-label={`Play: ${video.title}`}>
                 {video.thumbnail ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={mediaThumb(video.thumbnail, 640)} alt={video.title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={mediaThumb(video.thumbnail, 640)} alt={video.title} loading="lazy" decoding="async" width={640} height={1140} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   <Image src="/media/hero_slides/hero_slide_1.jpg" alt={video.title} fill sizes="280px" className="object-cover opacity-70" />
                 )}

@@ -244,6 +244,31 @@ export const PAGES: PageEntry[] = [
     topics: ["Tamil Nadu EV policy 2023", "TN EV charging subsidy", "Tamil Nadu EV road tax exemption", "Tamil Nadu EV charging tariff"],
   },
   {
+    path: "/ev-charging-tamil-nadu",
+    name: "Relux Electric in Tamil Nadu",
+    summary: "Relux Electric's EV charging work in Tamil Nadu: ₹330 crore MoU with the Tamil Nadu Government at the Global Investors Meet (Jan 2024) for 150 fast-charging stations and 5 ultra-fast 500 kW hubs; partnership with TNGECL (Oct 2025) for 500 EV charging stations on government land; nine Greater Chennai Corporation public sites (Nov 2025) at Marina Beach, Besant Nagar Beach and city parks; 30–180 kW highway and toll-plaza chargers on the Chennai–Bengaluru, Chennai–Coimbatore, Chennai–Trichy, NH 44 and ECR corridors; live station listings by Tamil Nadu city; TN EV policy summary. Sources cited.",
+    sections: ["At a glance", "What Relux has done in Tamil Nadu", "Government partnerships in the news", "GCC nine sites", "Milestones", "Stations by city", "Highway corridors", "All Tamil Nadu stations", "TN EV policy", "FAQ", "Sources"],
+    answers: ["Where are Relux EV charging stations in Tamil Nadu?", "What is the TNGECL 500 EV charging station rollout?", "What did Relux Electric sign at the Tamil Nadu Global Investors Meet 2024?", "Who installed the public EV chargers at Marina Beach?"],
+    topics: ["EV charging Tamil Nadu", "Relux Electric Tamil Nadu", "TNGECL EV charging stations", "Greater Chennai Corporation EV charging", "Tamil Nadu Global Investors Meet EV charging MoU", "highway EV charging Tamil Nadu"],
+  },
+  {
+    path: "/ev-charging-station-business-tamil-nadu",
+    name: "EV Charging Station Franchise in Tamil Nadu",
+    summary:
+      "Franchise and EMI plans for Tamil Nadu landowners: 60 kW from ₹10 lakh, 120 kW ₹20 lakh, 25% state capital subsidy, TNGECL 500-station rollout, Chennai-based team.",
+    sections: ["How you can start", "Investment by model", "Why Tamil Nadu", "Where in Tamil Nadu", "In the news", "FAQ"],
+    answers: ["How do I start an EV charging station business in Tamil Nadu?", "Can I start an EV charging station on EMI?", "What subsidy does Tamil Nadu give for an EV charging station franchise?"],
+    topics: ["EV charging station franchise in Tamil Nadu", "EV charging business Tamil Nadu", "EV franchise Chennai", "EV charging station on EMI Tamil Nadu"],
+  },
+  {
+    path: "/activity-hub",
+    name: "Activity Hub: blogs, videos and events",
+    summary: "Hub for Relux Electric's blog articles, videos and events on EV charging in India.",
+    sections: ["Blogs", "Videos", "Events"],
+    answers: [],
+    topics: ["EV charging blog", "EV charging videos", "Relux Electric news"],
+  },
+  {
     path: "/franchise-verification",
     name: "Franchise verification / scam alert",
     summary: "Official Relux contacts and company registration (Relux Electric Private Limited, CIN U34202TN2022PTC150346), how genuine franchise payments work (GST billed, RTGS/bank transfer only, no cash), red flags and how to report fraud.",

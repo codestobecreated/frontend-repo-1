@@ -30,6 +30,7 @@ export const STATIC_ROUTES = [
   "/guides/ev-charger-types-india",
   "/glossary",
   "/impact",
+  "/unified-bharat-echarge",
   "/activity-hub",
   "/activity-hub/blogs",
   "/activity-hub/videos",

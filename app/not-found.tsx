@@ -13,7 +13,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#080808] text-white flex items-center justify-center">
+    <div className="min-h-screen bg-[#080808] text-white flex items-center justify-center">
       <div className="text-center px-6">
         <div className="text-[120px] font-black text-[#00b14f]/20 leading-none mb-4">404</div>
         <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter mb-6">
@@ -37,6 +37,6 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

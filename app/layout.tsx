@@ -27,7 +27,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "EV Charging Company in India | Relux Electric",
   description:
-    "EV charging franchise in India. Own from ₹10 lakh or host with zero investment. Relux Electric's trusted 24x7 network.",
+    "Relux Electric runs reliable 24x7 DC fast EV charging stations across Tamil Nadu and India, including highway toll plazas. Own an EV charging franchise from ₹10 lakh or host one with zero investment.",
   keywords: [
     "EV charging station franchise",
     "EV charging station franchise in India",
@@ -117,12 +117,6 @@ export default function RootLayout({
           }}
         />
 
-        {/* Google Preferred Sources – helps users follow Relux Electric in Google Search / AI Mode */}
-        <Script
-          async
-          src="https://news.google.com/swg/js/v1/publisher.js"
-          strategy="lazyOnload"
-        />
         {/* Google tag (gtag.js): lazyOnload, after the page has loaded, so it doesn't delay the first paint on mobile.
             Events sent before it loads wait in dataLayer and are delivered once it arrives. */}
         <Script
@@ -229,6 +223,18 @@ export default function RootLayout({
                     "postalCode": "600032",
                     "addressCountry": "IN"
                   },
+                  "hasMap": "https://www.google.com/maps/search/?api=1&query=Relux+Electric+PRV+Towers+Ramapuram+Guindy+Chennai",
+                  // Leadership as published on /about; headcount as provided by Relux (1000+).
+                  "employee": [
+                    {
+                      "@type": "Person",
+                      "@id": `${SITE_URL}/about#karthikeyan-s`,
+                      "name": "Karthikeyan S.",
+                      "jobTitle": "Managing Director",
+                      "worksFor": { "@id": ORG_ID }
+                    }
+                  ],
+                  "numberOfEmployees": { "@type": "QuantitativeValue", "minValue": 1000, "unitText": "employees" },
                   "contactPoint": {
                     "@type": "ContactPoint",
                     "telephone": "+91-9884866993",

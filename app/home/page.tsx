@@ -30,9 +30,11 @@ export const metadata: Metadata = {
 };
 
 // Breadcrumb schema for navigation hierarchy
-const homeBreadcrumbs = breadcrumbJsonLd([
-  { name: "Home", url: `${SITE_URL}/` }
-]);
+// Emitted as its own JSON-LD block, so it needs its own @context (inside a @graph the parent supplies it).
+const homeBreadcrumbs = {
+  "@context": "https://schema.org",
+  ...breadcrumbJsonLd([{ name: "Home", url: `${SITE_URL}/` }]),
+};
 
 // What Relux offers, as structured data, so search engines and AI assistants can answer "what does Relux offer?"
 // Figures are the ones published on the franchise / zero investment / CaaS pages. Not shown on the page.

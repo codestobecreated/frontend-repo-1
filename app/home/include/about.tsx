@@ -91,7 +91,7 @@ export default function HomeAbout({ initialImages }: { initialImages?: AboutImag
                 About
               </span>
 
-              <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight leading-[1.1]">
+              <h2 id="about-relux" className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight leading-[1.1]">
                 Relux <span className="text-[#e2e8f0]">Electric</span>
               </h2>
 
@@ -120,9 +120,11 @@ export default function HomeAbout({ initialImages }: { initialImages?: AboutImag
                       src={image.src}
                       alt={image.alt}
                       fill
+                      sizes="(max-width: 1024px) 100vw, 60vw"
                       className="object-cover"
                       priority={index === 0}
                       unoptimized={true}
+                      loading={index === 0 ? "eager" : "lazy"}
                     />
                     {/* Dark Overlay */}
                     <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent opacity-40" />

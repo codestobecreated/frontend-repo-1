@@ -104,7 +104,7 @@ export default function HomeTestimonials() {
                 <span className="inline-block px-0 text-[13px] font-bold tracking-[0.25em] uppercase text-[#00b14f]">
                   Social Proof
                 </span>
-                <h2 className="text-4xl xl:text-6xl font-black text-black tracking-tight leading-[1.1]">
+                <h2 id="user-testimonials" className="text-4xl xl:text-6xl font-black text-black tracking-tight leading-[1.1]">
                   What Our <br className="hidden xl:block" />
                   <span className="text-[#00b14f]">Users</span> <br className="hidden xl:block" />
                   Say

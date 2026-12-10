@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
@@ -35,6 +35,17 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+
+  // Remember the element that opened the modal and return focus to it on close
+  useEffect(() => {
+    if (!isOpen) return;
+    previouslyFocused.current = document.activeElement as HTMLElement | null;
+    return () => {
+      previouslyFocused.current?.focus?.();
+      previouslyFocused.current = null;
+    };
+  }, [isOpen]);
 
   // Handle escape key to close
   useEffect(() => {
@@ -165,6 +176,9 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="zero-modal-title"
           className="relative w-full max-w-4xl bg-[#080808] border border-white/10 rounded-2xl md:rounded-[2.5rem] overflow-hidden shadow-[0_0_100px_rgba(0,177,79,0.25)] flex flex-col md:flex-row max-h-[90vh] md:max-h-none font-poppins"
           style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
         >
@@ -186,7 +200,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                 <span className="w-8 h-[2px] bg-[#00b14f]" />
                 <span className="text-[#00b14f] text-xs font-black uppercase tracking-[0.3em] bg-[#00b14f]/10 px-3 py-1 rounded-sm border border-[#00b14f]/30">Inquiry</span>
               </div>
-              <h2 className="text-3xl md:text-5xl font-black text-white leading-[0.95] tracking-tighter uppercase mb-6">
+              <h2 id="zero-modal-title" className="text-3xl md:text-5xl font-black text-white leading-[0.95] tracking-tighter uppercase mb-6">
                 LOCATION <br />
                 <span className="text-[#00b14f]">PARTNER.</span>
               </h2>
@@ -196,7 +210,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
 
               <div className="space-y-4">
                 {[
-                  { icon: FiPhone, label: "CALL US", val: "+91 98848 66993" },
+                  { icon: FiPhone, label: "CALL US", val: "+91 98848 66993", href: "tel:+919884866993" },
                   { icon: FiMail, label: "EMAIL", val: "enquiry@reluxelectric.com" },
                   { icon: FiMapPin, label: "VISIT", val: "CHENNAI, INDIA" }
                 ].map((item) => (
@@ -205,8 +219,10 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                       <item.icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-zinc-400 text-[10px] font-black uppercase tracking-wider mb-0.5">{item.label}</h4>
-                      <p className="text-white text-xs md:text-sm font-bold tracking-tight truncate">{item.val}</p>
+                      <h3 className="text-zinc-400 text-[10px] font-black uppercase tracking-wider mb-0.5">{item.label}</h3>
+                      <p className="text-white text-xs md:text-sm font-bold tracking-tight truncate">
+                        {"href" in item && item.href ? <a href={item.href}>{item.val}</a> : item.val}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -252,7 +268,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                 } as any)}
               >
                 {error && (
-                  <div className="bg-red-500/10 border border-red-500/20 text-red-500 text-[9px] font-bold uppercase tracking-wider p-3 rounded-xl text-center">
+                  <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-500 text-[9px] font-bold uppercase tracking-wider p-3 rounded-xl text-center">
                     {error}
                   </div>
                 )}

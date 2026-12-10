@@ -9,16 +9,13 @@ import WhatAreYouInvestingIn from "./include/WhatAreYouInvestingIn";
 import FranchiseTerms from "./include/FranchiseTerms";
 import ChargingTimesSection from "./include/ChargingTimesSection";
 import PaybackAndRoiSection from "./include/PaybackAndRoiSection";
-import HowFranchiseWorksSection from "./include/HowFranchiseWorksSection";
 import RequirementsSection from "./include/RequirementsSection";
 import FranchiseFaqSection from "./include/FranchiseFaqSection";
-import FranchiseCtaSection from "./include/FranchiseCtaSection";
 import WhyPartnerSection from "./include/WhyPartnerSection";
 import TechnologySection from "./include/TechnologySection";
 import SuitablePartnerSection from "./include/SuitablePartnerSection";
 import { DEFAULT_MODELS } from "./include/franchiseModelsData";
-import { breadcrumbJsonLd, faqJsonLd, jsonLdHtml } from "@/app/ui/seo";
-import { FAQS_DATA } from "./include/faqData";
+import { breadcrumbJsonLd, jsonLdHtml } from "@/app/ui/seo";
 import { topicsFor } from "@/app/ui/pageIndex";
 
 // "₹ 10 Lakhs" / "₹ 1 Crore" -> rupees
@@ -59,37 +56,11 @@ export default function FranchisePage() {
       {
         "@type": "WebPage",
         "@id": `${SITE_URL}/business/franchise#webpage`,
-        "keywords": [
-          "EV Charging Station Franchise in India",
-          "EV Charging Station Franchise in Tamil Nadu",
-          "EV Charging Station on EMI",
-          "EV Charging Franchise Cost",
-          "EV Charging Business in India",
-          "EV Charging Franchise ROI",
-          "EV Franchise in Chennai",
-          "Relux Electric Franchise",
-          "Good EV Charging Station Franchise in Tamil Nadu",
-          "Good EV Charging Station Franchise in India",
-          "Best EV Charging Station Franchise in Tamil Nadu",
-          "Best EV Charging Station Franchise in India",
-          "Profitable EV Charging Station in India",
-          "Franchise Buyback Option in Tamil Nadu and India",
-          "Franchise EMI Option in India and Tamil Nadu",
-        ].join(", "),
+        "keywords": topicsFor("/business/franchise").join(", "),
         "url": `${SITE_URL}/business/franchise`,
-        "name": "EV Charging Station Franchise in India | Relux Electric",
-        "description": "Explore Relux Electric EV charging station franchise opportunities in India and Tamil Nadu, including investment plans, EMI options, franchise costs, ROI and buyback options.",
-        "isPartOf": { "@id": `${SITE_URL}/#website` },
-        "about": { "@id": `${SITE_URL}/#organization` },
+        "name": "EV Charging Station Franchise Opportunities in India | Relux Electric",
+        "description": "Start your EV charging station franchise with Relux Electric. Low-investment, high-profit franchise models for EV charging hubs across India.",
         "publisher": { "@id": `${SITE_URL}/#organization` },
-        "mainEntity": { "@id": `${SITE_URL}/business/franchise#franchise-faq` },
-      },
-      {
-        ...faqJsonLd(
-          `${SITE_URL}/business/franchise#franchise-faq`,
-          FAQS_DATA.map((f) => ({ q: f.question, a: f.answer })),
-        ),
-        "isPartOf": { "@id": `${SITE_URL}/business/franchise#webpage` },
       },
       {
         "@type": "Service",
@@ -129,10 +100,10 @@ export default function FranchisePage() {
   return (
     <main
       suppressHydrationWarning
-      className="w-full overflow-x-hidden bg-black min-h-screen font-poppins selection:bg-[#00b14f] selection:text-black"
+      className="bg-black min-h-screen font-poppins selection:bg-[#00b14f] selection:text-black"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      {/* Structured data: only the models, prices and terms shown on this page (FAQPage schema intentionally omitted) */}
+      {/* Structured data: only the models, prices and terms shown on this page (the FAQ section is not rendered, so no FAQPage) */}
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -144,8 +115,6 @@ export default function FranchisePage() {
       {/* 4. Franchise Models (5 Cards Grid with Popup EnquiryModal) */}
       <FranchiseModels />
       <PaybackAndRoiSection />
-      {/* How The Relux Franchise Works Section */}
-      <HowFranchiseWorksSection />
       {/* What Are You Investing In Section */}
       <WhatAreYouInvestingIn />
       {/* Franchise Terms & Guidelines */}
@@ -179,10 +148,8 @@ export default function FranchisePage() {
       
     
 
-      {/* 8. FAQ */}
-      <FranchiseFaqSection />
-      {/* 9. Final CTA */}
-      <FranchiseCtaSection />
+      {/* 8. AEO / GEO FAQ & Direct Answers */}
+      {/* <FranchiseFaqSection /> */}
 
     </main>
   );

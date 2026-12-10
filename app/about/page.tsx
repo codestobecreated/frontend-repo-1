@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AboutUs from "./include/aboutus";
 import WhyChooseUs from "./include/whychoose";
 import { SITE_URL } from "@/app/ui/baceurl";
-import { OG_IMAGE_URL, faqJsonLd } from "@/app/ui/seo";
+import { OG_IMAGE_URL, breadcrumbJsonLd, faqJsonLd, jsonLdHtml } from "@/app/ui/seo";
 import { topicsFor } from "@/app/ui/pageIndex";
 
 // Imported directly (not next/dynamic) so their text is in the static HTML instead of a hidden block.
@@ -73,48 +73,16 @@ export default function About() {
         "about": { "@id": `${SITE_URL}/#organization` },
         "publisher": { "@id": `${SITE_URL}/#organization` },
         "mainEntity": { "@id": `${SITE_URL}/about#about-faq` },
+        "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["h1", "#about-faq"] },
       },
       {
         ...faqJsonLd(`${SITE_URL}/about#about-faq`, ABOUT_FAQS),
         "isPartOf": { "@id": `${SITE_URL}/about#webpage` },
       },
-      {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        "name": "Relux Electric",
-        "legalName": "RELUX ELECTRIC PRIVATE LIMITED",
-        "url": SITE_URL,
-        "foundingDate": "2009",
-        "logo": `${SITE_URL}/assets/relux-electric-logo.png`,
-        "description": "Relux Electric began operations in 2009 and entered the EV charging space in 2012. It runs an EV charging station network and franchise programme, delivering fast AC/DC chargers across India.",
-        "telephone": "+91-9884866993",
-        "email": "enquiry@reluxelectric.com",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "No:16/8, PRV Towers, Ground floor, Grand Southern Trunk Rd, Ramapuram, Guindy",
-          "addressLocality": "Chennai",
-          "addressRegion": "Tamil Nadu",
-          "postalCode": "600032",
-          "addressCountry": "IN",
-        },
-        "sameAs": [
-          "https://www.facebook.com/reluxelectric",
-          "https://www.instagram.com/reluxelectric/",
-          "https://www.linkedin.com/company/reluxelectric/",
-          "https://www.youtube.com/@reluxelectric7550",
-          "https://x.com/reluxelectric",
-        ],
-        "knowsAbout": [
-          "Electric Vehicle Charging Stations",
-          "Fast & High-Speed AC/DC Chargers",
-          "EV Franchise Opportunities in India",
-          "Range Anxiety Relief for EV Owners",
-          "OCPP 1.6 Protocol",
-          "Zero Investment Partnership Programs",
-          "State Agency Infrastructure Deployments (TNGECL, GCC Chennai)",
-          "Clean Energy and E-Mobility",
-        ],
-      },
+      breadcrumbJsonLd([
+        { name: "Home", url: SITE_URL },
+        { name: "About", url: `${SITE_URL}/about` },
+      ]),
     ],
   };
 
@@ -125,7 +93,7 @@ export default function About() {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(aboutSchema) }}
       />
       <AboutUs />
       

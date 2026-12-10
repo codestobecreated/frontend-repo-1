@@ -172,9 +172,13 @@ export default function LocationDetailClient({ initialStation = null }: { initia
     );
   }
 
+  // Searching "Relux Electric Charging Station" centred on the station opens Google's own
+  // listing (rating, chargers, photos) instead of a bare coordinate pin.
   const googleMapsUrl = station.google_map_url && station.google_map_url.trim() !== ""
     ? station.google_map_url
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${station.name}, ${station.city}, ${station.country}`)}`;
+    : !isNaN(parseFloat(station.latitude)) && !isNaN(parseFloat(station.longitude))
+      ? `https://www.google.com/maps/search/Relux+Electric+Charging+Station/@${parseFloat(station.latitude)},${parseFloat(station.longitude)},17z`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Relux Electric Charging Station ${station.name}, ${station.city}, ${station.country}`)}`;
 
   const facilitiesList = station.facilities && station.facilities.length > 0 
     ? station.facilities 
@@ -520,7 +524,7 @@ export default function LocationDetailClient({ initialStation = null }: { initia
                   scrolling="no"
                   marginHeight={0}
                   marginWidth={0}
-                  src={`https://maps.google.com/maps?q=${latNum},${lngNum}&z=14&output=embed`}
+                  src={`https://maps.google.com/maps?q=Relux+Electric+Charging+Station&ll=${latNum},${lngNum}&z=17&output=embed`}
                   className="w-full h-full filter invert-90 hue-rotate-180 brightness-95"
                 />
               </div>

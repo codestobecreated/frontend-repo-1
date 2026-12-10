@@ -31,19 +31,14 @@ export default function FranchiseModels() {
         {/* Header */}
         <div className="flex flex-col items-center mb-14 max-w-4xl mx-auto space-y-3">
           <span className="text-[#00b14f] text-xs font-black uppercase tracking-[0.25em]">
-            EXPLORE OUR MODELS
+            OUR EV CHARGING FRANCHISE MODELS
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-            Our EV Charging <span className="text-[#00b14f]">Franchise Models</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 uppercase tracking-tight leading-tight">
+            EXPLORE OUR <span className="text-[#00b14f]">MODELS</span>
           </h2>
-          <div className="text-slate-600 text-[16px] leading-relaxed font-normal space-y-4">
-            <p>
-              Relux offers flexible EV charging station franchise and investment models designed to suit different types of locations across Tamil Nadu and India. Whether you own a small urban space, a highway property, or a large commercial site, Relux provides customized business models with refundable investment options and guaranteed monthly income.
-            </p>
-            <p>
-              To make starting a good EV charging station business more affordable, Relux also offers flexible EMI options. These location-specific solutions help property owners, entrepreneurs, and investors enter India’s growing EV charging infrastructure market with greater financial flexibility.
-            </p>
-          </div>
+          <p className="text-slate-600 text-[16px] leading-relaxed font-normal">
+            Relux offers a refundable business model with guaranteed monthly income, specifically tailored to suit the unique needs of your site. Whether it’s a city location with limited space, a highway site or large commercial property, we offer flexible models to best match your location. We also provide EMI options to make getting started more accessible.
+          </p>
         </div>
 
         {/* 3 Cards Grid - Center Aligned */}

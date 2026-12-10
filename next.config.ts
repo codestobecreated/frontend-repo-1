@@ -128,7 +128,7 @@ const nextConfig: NextConfig = {
           // https://news.google.com for the Google Preferred Source script, and YouTube/Instagram for the home Shorts.
           {
             key: "Content-Security-Policy",
-            value: `default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'${DEV_BACKEND}; frame-src 'self' https://www.youtube.com https://youtube.com https://www.instagram.com https://instagram.com https://news.google.com; img-src 'self' https: data: blob:${DEV_BACKEND}; media-src 'self' https: data: blob:${DEV_BACKEND};`,
+            value: `default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'${DEV_BACKEND}; frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube.com https://youtube.com https://www.instagram.com https://instagram.com https://news.google.com; img-src 'self' https: data: blob:${DEV_BACKEND}; media-src 'self' https: data: blob:${DEV_BACKEND};`,
           },
         ],
       },

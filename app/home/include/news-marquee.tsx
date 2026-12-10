@@ -293,7 +293,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
             <span className="text-[#00b14f] text-xs sm:text-sm md:text-[13px] font-bold tracking-[0.25em] uppercase block">
               LATEST NEWS &amp; UPDATES
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-zinc-900 tracking-tight leading-[1.15]">
+            <h2 id="whats-new" className="text-3xl sm:text-4xl md:text-5xl font-bold text-zinc-900 tracking-tight leading-[1.15]">
               What's New at <span className="text-[#00b14f]">Relux</span>
             </h2>
           </div>
@@ -323,7 +323,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight leading-snug">
+                  <h3 id="articles-insights" className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight leading-snug">
                     Articles
                   </h3>
                   <p className="text-xs sm:text-[13px] text-zinc-500 font-normal leading-normal mt-0.5">
@@ -385,6 +385,11 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                             <span className="text-[11px] font-bold text-[#00b14f] uppercase tracking-wider block mb-1 truncate">
                               {item.category}
                             </span>
+                            {item.date && (
+                              <time dateTime={item.date} className="text-[10px] text-zinc-500 block mb-1">
+                                {item.date}
+                              </time>
+                            )}
                             <h4 className="text-sm sm:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2 group-hover/item:text-[#00b14f] transition-colors">
                               {item.title}
                             </h4>
@@ -426,6 +431,11 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                             <span className="text-[11px] font-bold text-[#00b14f] uppercase tracking-wider block mb-1 truncate">
                               {item.category}
                             </span>
+                            {item.date && (
+                              <time dateTime={item.date} className="text-[10px] text-zinc-500 block mb-1">
+                                {item.date}
+                              </time>
+                            )}
                             <h4 className="text-sm sm:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2 group-hover/item:text-[#00b14f] transition-colors">
                               {item.title}
                             </h4>
@@ -456,7 +466,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                   <Megaphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight leading-snug">
+                  <h3 id="latest-updates" className="text-lg sm:text-xl font-bold text-zinc-900 tracking-tight leading-snug">
                     Latest Updates
                   </h3>
                   <p className="text-xs sm:text-[13px] text-zinc-500 font-normal leading-normal mt-0.5">
@@ -586,7 +596,7 @@ export default function HomeNewsMarquee({ initial }: { initial?: HomeNewsInitial
                   <FaYoutube className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight leading-tight">
+                  <h3 id="youtube-shorts" className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight leading-tight">
                     YouTube Shorts
                   </h3>
                   <span className="text-xs sm:text-[13px] font-semibold text-[#00873d] block mt-0.5">

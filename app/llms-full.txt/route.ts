@@ -74,9 +74,13 @@ export async function GET() {
     )
     .join("\n\n");
 
+  const updated = new Date().toISOString().slice(0, 10);
+
   const body = `# Relux Electric — full fact sheet
 
 > ${SUMMARY}
+
+Last updated: ${updated}
 
 Source: ${SITE_URL}. Figures below are the ones published on the website; tariffs and availability can change, so confirm on the Relux app or with the team.
 

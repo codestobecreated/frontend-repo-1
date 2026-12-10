@@ -61,6 +61,11 @@ export const AEO_ANSWERS: AeoAnswer[] = [
     url: "/business/zero-investment",
   },
   {
+    q: "Can I start an EV charging station on EMI?",
+    a: "Yes. Eligible landowners can start a Relux 60 kW station with ₹20,000 upfront and ₹10,000 a month, or a 120 kW station with ₹50,000 upfront and ₹20,000 a month, paid directly to Relux Electric. No CIBIL score or extra security deposit is required.",
+    url: "/ev-charging-station-business-tamil-nadu",
+  },
+  {
     q: "What is Charger as a Service (CaaS)?",
     a: "With Relux CaaS you build the location (power connection and civil work) and Relux provides the charger, installation, maintenance, software, customer support and ongoing support. You keep the charging revenue, and ownership transfers to you at the end of the lease.",
     url: "/business/caas",

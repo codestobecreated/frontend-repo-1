@@ -34,7 +34,8 @@ export default function AboutUs() {
                     }
                 }
             } catch (error) {
-                console.error("Error fetching company core tabs:", error);
+                // Backend unreachable (e.g. local API not running): keep the built-in Vision/Mission/Values text.
+                console.warn("Company core tabs: API unreachable, showing default content.", error);
             }
         };
         fetchTabs();

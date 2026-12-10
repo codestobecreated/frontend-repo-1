@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/app/ui/baceurl";
+import { OG_IMAGE_URL } from "@/app/ui/seo";
 
 export const metadata: Metadata = {
   // Products are hidden from the site for now: keep the pages reachable but out of search results.
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
       "Relux dual-gun DC fast chargers – LAX 60 (60 kW), SIMHA 120 (120 kW) and SIMHA 240 (240 kW). Made in India, OCPP 1.6 ready, IP54, IEC compliant.",
     url: `${SITE_URL}/business/products`,
     siteName: "Relux Electric",
+    images: [OG_IMAGE_URL],
   },
 };
 

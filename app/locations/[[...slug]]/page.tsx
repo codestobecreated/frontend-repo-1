@@ -268,12 +268,38 @@ export default async function LocationsPage({ params }: Props) {
     );
   }
 
+  // Hub: the station list is fetched at build time and rendered into the HTML (with a link per station),
+  // so crawlers and AI bots see the network without JavaScript. The map/filters stay client-side.
+  const stations = (await fetchApiList<Station>("/api/locations/")).filter((s) => s.name && s.city);
+  const hubSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/locations#stations`,
+        name: "Relux Electric EV charging stations in India",
+        numberOfItems: stations.length,
+        itemListElement: stations.map((s, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${s.name}, ${s.city}`,
+          url: `${SITE_URL}/locations/${locationSlug(s.name, s.city)}`,
+        })),
+      },
+      breadcrumbJsonLd([
+        { name: "Home", url: SITE_URL },
+        { name: "Locations", url: `${SITE_URL}/locations` },
+      ]),
+    ],
+  };
+
   return (
     <main
       className="fixed inset-0 top-0 bg-[#0a0a0a] overflow-hidden z-10 font-poppins"
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
-      <LocationMap stationCount={(await fetchApiList<Station>("/api/locations/")).length || undefined} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(hubSchema) }} />
+      <LocationMap stationCount={stations.length || undefined} initialStations={stations.map(withoutPlaceholderRatings) as any} />
     </main>
   );
 }

@@ -146,7 +146,7 @@ export default function ContactForm() {
                 </div>
                 <div>
                   <h4 className="text-[#8e939a] text-[10px] font-bold uppercase tracking-wider mb-1">Phone Number</h4>
-                  <p className="text-white text-[15px] font-bold mb-0.5">+91 98848 66993</p>
+                  <p className="text-white text-[15px] font-bold mb-0.5"><a href="tel:+919884866993">+91 98848 66993</a></p>
                   <p className="text-[#646870] text-[11px] font-medium">Mon-Sat, 9:00 AM - 6:00 PM</p>
                 </div>
               </div>
@@ -263,18 +263,19 @@ export default function ContactForm() {
                     } as any)}
                   >
                     {error && (
-                      <div className="bg-red-500/10 border border-red-500/20 text-red-500 text-[11px] font-bold uppercase tracking-wider p-4 rounded-xl text-center">
+                      <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-500 text-[11px] font-bold uppercase tracking-wider p-4 rounded-xl text-center">
                         {error}
                       </div>
                     )}
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-name" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           Full Name <span className="text-red-500">*</span>
                         </label>
-                        <input 
-                          type="text" 
+                        <input
+                          id="contact-name"
+                          type="text"
                           placeholder="e.g. Rahul Sharma"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
@@ -283,11 +284,12 @@ export default function ContactForm() {
                         />
                       </div>
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-email" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           Email Address <span className="text-red-500">*</span>
                         </label>
-                        <input 
-                          type="email" 
+                        <input
+                          id="contact-email"
+                          type="email"
                           placeholder="name@company.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -299,15 +301,16 @@ export default function ContactForm() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-phone" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           Phone Number <span className="text-red-500">*</span>
                         </label>
                         <div className="flex">
                           <div className="bg-[#2a2d36] border-r border-[#1a1c23] px-3 py-3 text-[12px] text-white font-medium rounded-l-md flex items-center justify-center shrink-0">
                             +91
                           </div>
-                          <input 
-                            type="tel" 
+                          <input
+                            id="contact-phone"
+                            type="tel"
                             placeholder="10 digit number"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
@@ -317,11 +320,12 @@ export default function ContactForm() {
                         </div>
                       </div>
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-state" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           State <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <select 
+                          <select
+                            id="contact-state"
                             value={selectedState}
                             onChange={handleStateChange}
                             required
@@ -341,11 +345,12 @@ export default function ContactForm() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-city" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           City <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <select 
+                          <select
+                            id="contact-city"
                             value={selectedCity}
                             onChange={(e) => setSelectedCity(e.target.value)}
                             disabled={!selectedState}
@@ -363,11 +368,12 @@ export default function ContactForm() {
                         </div>
                       </div>
                       <div>
-                        <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                        <label htmlFor="contact-subject" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                           Subject <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
-                          <select 
+                          <select
+                            id="contact-subject"
                             value={subject}
                             onChange={(e) => setSubject(e.target.value)}
                             required
@@ -389,10 +395,11 @@ export default function ContactForm() {
                     </div>
 
                     <div>
-                      <label className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
+                      <label htmlFor="contact-message" className="flex gap-1 text-[11px] font-extrabold text-white mb-2 uppercase tracking-wider">
                         Message <span className="text-red-500">*</span>
                       </label>
-                      <textarea 
+                      <textarea
+                        id="contact-message"
                         placeholder="Tell us more about your requirements..."
                         rows={4}
                         value={message}

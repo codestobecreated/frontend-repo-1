@@ -135,7 +135,7 @@ export default function ZeroForm() {
                   <div className="w-20 h-20 rounded-full bg-[#00b14f]/10 border border-[#00b14f]/20 flex items-center justify-center text-[#00b14f]">
                     <svg className="w-10 h-10" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
                   </div>
-                  <h3 className="text-2xl font-black text-white uppercase tracking-wider">Inquiry Received!</h3>
+                  <h2 className="text-2xl font-black text-white uppercase tracking-wider">Inquiry Received!</h2>
                   <p className="text-white/70 text-[16px] leading-relaxed max-w-sm">
                     Thank you for partnering with Relux Electric. Our investment committee will review your site layout and get in touch within 24 hours.
                   </p>
@@ -156,7 +156,7 @@ export default function ZeroForm() {
                   } as any)}
                 >
                   {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-bold uppercase tracking-wider p-4 rounded-xl text-center">
+                    <div role="alert" className="bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-bold uppercase tracking-wider p-4 rounded-xl text-center">
                       {error}
                     </div>
                   )}
@@ -169,6 +169,7 @@ export default function ZeroForm() {
                       value={formData.fullName}
                       onChange={handleInputChange}
                       placeholder="Full Name"
+                      aria-label="Full Name"
                       required
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 tracking-widest"
                     />
@@ -178,6 +179,7 @@ export default function ZeroForm() {
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="Email Address"
+                      aria-label="Email Address"
                       required
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 tracking-widest"
                     />
@@ -191,6 +193,7 @@ export default function ZeroForm() {
                       value={formData.phone}
                       onChange={handleInputChange}
                       placeholder="Phone Number"
+                      aria-label="Phone Number"
                       required
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 tracking-widest"
                     />
@@ -200,6 +203,7 @@ export default function ZeroForm() {
                       value={formData.address}
                       onChange={handleInputChange}
                       placeholder="Address"
+                      aria-label="Address"
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 tracking-widest"
                     />
                   </div>
@@ -210,6 +214,7 @@ export default function ZeroForm() {
                       name="state"
                       value={formData.state}
                       onChange={handleInputChange}
+                      aria-label="State"
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold tracking-widest focus:outline-none focus:border-[#00b14f] appearance-none cursor-pointer"
                     >
                       <option className="bg-black text-white" value="SELECT STATE">Select State</option>
@@ -221,6 +226,7 @@ export default function ZeroForm() {
                       name="city"
                       value={formData.city}
                       onChange={handleInputChange}
+                      aria-label="City"
                       disabled={!formData.state || formData.state === "SELECT STATE"}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold tracking-widest focus:outline-none focus:border-[#00b14f] appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
@@ -239,12 +245,14 @@ export default function ZeroForm() {
                       value={formData.landSize}
                       onChange={handleInputChange}
                       placeholder="Land Size"
+                      aria-label="Land Size"
                       className="bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 tracking-widest"
                     />
                     <select 
                       name="landUnit"
                       value={formData.landUnit}
                       onChange={handleInputChange}
+                      aria-label="Land Unit"
                       className="bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold tracking-widest focus:outline-none focus:border-[#00b14f] appearance-none cursor-pointer"
                     >
                       <option className="bg-black text-white" value="SQ.FT">Sq.Ft</option>
@@ -286,6 +294,7 @@ export default function ZeroForm() {
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Additional Message"
+                    aria-label="Additional Message"
                     rows={3}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-4 text-white text-xs font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/20 resize-none tracking-widest"
                   ></textarea>
@@ -296,6 +305,7 @@ export default function ZeroForm() {
                       type="file" 
                       onChange={handleFileChange}
                       accept="image/*"
+                      aria-label="Upload Land Photo (Optional)"
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
                     />
                     <div className="w-full bg-white/5 border border-dashed border-white/10 rounded-xl px-6 py-5 flex items-center justify-center gap-4 group-hover:border-[#00b14f]/50 transition-all">
@@ -344,7 +354,7 @@ export default function ZeroForm() {
 
             <div className="space-y-4">
               {[
-                { icon: FiPhone, label: "CALL US", val: "+91 98848 66993" },
+                { icon: FiPhone, label: "CALL US", val: "+91 98848 66993", href: "tel:+919884866993" },
                 { icon: FiMail, label: "EMAIL", val: "enquiry@reluxelectric.com" },
                 { icon: FiMapPin, label: "VISIT", val: "CHENNAI, INDIA" }
               ].map((item) => (
@@ -353,8 +363,10 @@ export default function ZeroForm() {
                     <item.icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-white/20 text-[9px] font-black uppercase tracking-[0.2em] mb-0.5">{item.label}</h4>
-                    <p className="text-white text-xs md:text-sm font-bold tracking-tight">{item.val}</p>
+                    <h3 className="text-white/20 text-[9px] font-black uppercase tracking-[0.2em] mb-0.5">{item.label}</h3>
+                    <p className="text-white text-xs md:text-sm font-bold tracking-tight">
+                      {"href" in item && item.href ? <a href={item.href}>{item.val}</a> : item.val}
+                    </p>
                   </div>
                 </div>
               ))}

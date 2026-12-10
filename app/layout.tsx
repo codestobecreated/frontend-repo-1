@@ -27,7 +27,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "Relux Electric | EV Charging Station Franchise in India",
   description:
-    "Relux Electric runs reliable 24x7 DC fast EV charging stations across Tamil Nadu and India, including highway toll plazas. Own an EV charging franchise from ₹10 lakh or host one with zero investment.",
+    "Join Relux Electric, India's top EV Charging Station Network. Explore profitable EV franchise opportunities & fast charging infrastructure across India.",
   keywords: [
     "EV charging station franchise",
     "EV charging station franchise in India",

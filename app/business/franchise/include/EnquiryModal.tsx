@@ -65,7 +65,8 @@ const EnquiryModal = ({ isOpen, onClose, modelTitle }: EnquiryModalProps) => {
       investment_capacity: formData.investmentRange,
       franchise_model: modelTitle,
       business_profile: formData.businessProfile,
-      message: formData.message,
+      // The backend requires a message; the field is optional on the form, so send a default when it is left empty.
+      message: formData.message.trim() || `Franchise enquiry for ${modelTitle} (submitted from the website)`,
     };
 
     try {

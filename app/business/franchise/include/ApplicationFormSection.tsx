@@ -46,7 +46,8 @@ export default function ApplicationFormSection() {
       investment_capacity: formData.investmentRange,
       franchise_model: "Direct Application Form",
       business_profile: formData.businessProfile,
-      message: formData.message,
+      // The backend requires a message; the field is optional on the form, so send a default when it is left empty.
+      message: formData.message.trim() || "Franchise application submitted from the website",
     };
 
     try {

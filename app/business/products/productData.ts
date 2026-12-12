@@ -31,6 +31,8 @@ export interface ProductDetail {
   specs: SpecSection[];
   /** Site-relative path of the downloadable brochure PDF. */
   brochure: string;
+  /** Transparent PNG of the product for the dark hero; absent when the photo could not be cut out cleanly. */
+  heroCutout?: string;
 }
 
 interface RawProduct {
@@ -48,6 +50,7 @@ interface RawProduct {
   highlights: { label: string; sub: string }[];
   features: string[];
   specs: Record<string, string[][]>;
+  heroCutout?: string;
 }
 
 export const CONTACT = catalogue.contact;
@@ -74,6 +77,7 @@ function toDetail(raw: RawProduct): ProductDetail {
       rows: rows.map(([label, value]) => ({ label, value: value ?? "" })),
     })),
     brochure: `/brochures/relux-${raw.id}.pdf`,
+    heroCutout: raw.heroCutout,
   };
 }
 

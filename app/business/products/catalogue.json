@@ -16,17 +16,43 @@
       "kind": "dc",
       "subtitle": "30 kW DC Fast Charger",
       "description": "Compact 30 kW DC fast charger for parking lots, residential complexes, dealerships and small fleet depots. CCS2 output from 200 to 1000 V DC, 7-inch display, OCPP 1.6 and LAN / 4G / 5G connectivity in an IP54 stand-alone cabinet.",
-      "images": ["/assets/products/lax30-dc-charger.jpg"],
+      "images": [
+        "/assets/products/lax30-dc-charger.jpg"
+      ],
       "imageAlt": "Relux LAX 30 kW DC fast charger cabinet",
       "highlights": [
-        { "label": "30 kW", "sub": "DC Output" },
-        { "label": "200 – 1000 V", "sub": "DC Output Range" },
-        { "label": "60 A", "sub": "Max @ 500 V" },
-        { "label": "CCS2", "sub": "Charger to Vehicle" },
-        { "label": "7 Inch", "sub": "Display" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "30 kW",
+          "sub": "DC Output"
+        },
+        {
+          "label": "200 – 1000 V",
+          "sub": "DC Output Range"
+        },
+        {
+          "label": "60 A",
+          "sub": "Max @ 500 V"
+        },
+        {
+          "label": "CCS2",
+          "sub": "Charger to Vehicle"
+        },
+        {
+          "label": "7 Inch",
+          "sub": "Display"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "200 – 1000 V DC output window covers today's cars and tomorrow's 800 V platforms",
@@ -38,48 +64,138 @@
       ],
       "specs": {
         "Input Power": [
-          ["Power", "30 kW"],
-          ["Current Rating", "45 A"],
-          ["Input Cable", "3.5 C, 16 Sqmm Al XLPE; Earth 1 C, 10 Sqmm copper flexible cable"],
-          ["Incomer Rating", "4 P, 63 A, RCCB"],
-          ["Frequency", "50 Hz"],
-          ["Power Factor", "0.99"],
-          ["Current THD", "≤ 5%"],
-          ["Efficiency", "≥ 95%"]
+          [
+            "Power",
+            "30 kW"
+          ],
+          [
+            "Current Rating",
+            "45 A"
+          ],
+          [
+            "Input Cable",
+            "3.5 C, 16 Sqmm Al XLPE; Earth 1 C, 10 Sqmm copper flexible cable"
+          ],
+          [
+            "Incomer Rating",
+            "4 P, 63 A, RCCB"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ],
+          [
+            "Power Factor",
+            "0.99"
+          ],
+          [
+            "Current THD",
+            "≤ 5%"
+          ],
+          [
+            "Efficiency",
+            "≥ 95%"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "200 – 1000 V DC"],
-          ["Max Power", "60 A @ 500 V"],
-          ["Nominal Power", "30 kW"],
-          ["Communication Protocol", "ISO 15118, DIN 70121"],
-          ["Compliance", "IEC 61851-1/23/24"]
+          [
+            "Output Voltage",
+            "200 – 1000 V DC"
+          ],
+          [
+            "Max Power",
+            "60 A @ 500 V"
+          ],
+          [
+            "Nominal Power",
+            "30 kW"
+          ],
+          [
+            "Communication Protocol",
+            "ISO 15118, DIN 70121"
+          ],
+          [
+            "Compliance",
+            "IEC 61851-1/23/24"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "7 Inch"],
-          ["Emergency Button", "Yes"],
-          ["Support Language", "English"],
-          ["User Authentication", "Manual / RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"]
+          [
+            "Display",
+            "7 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "Support Language",
+            "English"
+          ],
+          [
+            "User Authentication",
+            "Manual / RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "As per CCS2 protocol"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "As per CCS2 protocol"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Fan cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Dimensions (W x H x D)", "830 x 1850 x 500 mm"],
-          ["Install Method", "Stand alone"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Fan cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "830 x 1850 x 500 mm"
+          ],
+          [
+            "Install Method",
+            "Stand alone"
+          ]
         ]
       }
     },
@@ -91,17 +207,43 @@
       "kind": "dc",
       "subtitle": "60 kW Dual Gun DC Fast Charger",
       "description": "60 kW dual-gun DC fast charger for commercial sites, dealerships and public charging. Two CCS2 guns share 60 kW (60 A @ 500 V each) or one gun takes the full 120 A @ 500 V, with OCPP 1.6, LAN / 4G / 5G and a 7-inch display.",
-      "images": ["/assets/products/dc-dual-gun-charger.jpg"],
+      "images": [
+        "/assets/products/dc-dual-gun-charger.jpg"
+      ],
       "imageAlt": "Relux LAX 60 kW dual gun DC fast charger",
       "highlights": [
-        { "label": "60 kW", "sub": "DC Output" },
-        { "label": "Dual Gun", "sub": "CCS2" },
-        { "label": "200 – 1000 V", "sub": "DC Output Range" },
-        { "label": "120 A", "sub": "Single Gun @ 500 V" },
-        { "label": "7 Inch", "sub": "Display" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "60 kW",
+          "sub": "DC Output"
+        },
+        {
+          "label": "Dual Gun",
+          "sub": "CCS2"
+        },
+        {
+          "label": "200 – 1000 V",
+          "sub": "DC Output Range"
+        },
+        {
+          "label": "120 A",
+          "sub": "Single Gun @ 500 V"
+        },
+        {
+          "label": "7 Inch",
+          "sub": "Display"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Dual CCS2 guns: 60 A @ 500 V each in dual mode, 120 A @ 500 V in single mode",
@@ -113,51 +255,145 @@
       ],
       "specs": {
         "Input Power": [
-          ["Power", "60 kW"],
-          ["Current Rating", "90 A"],
-          ["Input Cable", "3.5 C, 35 Sqmm Al XLPE; Earth 1 C, 16 Sqmm copper flexible cable"],
-          ["Incomer Rating", "3 P, 160 A, MCCB"],
-          ["Frequency", "50 Hz"],
-          ["Power Factor", "0.99"],
-          ["Current THD", "≤ 5%"],
-          ["Efficiency", "≥ 95%"]
+          [
+            "Power",
+            "60 kW"
+          ],
+          [
+            "Current Rating",
+            "90 A"
+          ],
+          [
+            "Input Cable",
+            "3.5 C, 35 Sqmm Al XLPE; Earth 1 C, 16 Sqmm copper flexible cable"
+          ],
+          [
+            "Incomer Rating",
+            "3 P, 160 A, MCCB"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ],
+          [
+            "Power Factor",
+            "0.99"
+          ],
+          [
+            "Current THD",
+            "≤ 5%"
+          ],
+          [
+            "Efficiency",
+            "≥ 95%"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "200 – 1000 V DC"],
-          ["Max Power (Dual Mode)", "60 A @ 500 V"],
-          ["Max Power (Single Mode)", "120 A @ 500 V"],
-          ["Nominal Power", "60 kW"],
-          ["Communication Protocol", "ISO 15118, DIN 70121"],
-          ["Compliance", "IEC 61851-1/23/24"]
+          [
+            "Output Voltage",
+            "200 – 1000 V DC"
+          ],
+          [
+            "Max Power (Dual Mode)",
+            "60 A @ 500 V"
+          ],
+          [
+            "Max Power (Single Mode)",
+            "120 A @ 500 V"
+          ],
+          [
+            "Nominal Power",
+            "60 kW"
+          ],
+          [
+            "Communication Protocol",
+            "ISO 15118, DIN 70121"
+          ],
+          [
+            "Compliance",
+            "IEC 61851-1/23/24"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "7 Inch"],
-          ["Emergency Button", "Yes"],
-          ["Support Language", "English"],
-          ["User Authentication", "Manual / RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"]
+          [
+            "Display",
+            "7 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "Support Language",
+            "English"
+          ],
+          [
+            "User Authentication",
+            "Manual / RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "As per CCS2 protocol"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "As per CCS2 protocol"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Fan cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Dimensions (W x H x D)", "830 x 1850 x 500 mm"],
-          ["Install Method", "Stand alone"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Fan cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "830 x 1850 x 500 mm"
+          ],
+          [
+            "Install Method",
+            "Stand alone"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/dc-dual-gun-charger.png"
     },
     {
       "id": "simha120",
@@ -167,17 +403,43 @@
       "kind": "dc",
       "subtitle": "120 kW Dual Gun DC Fast Charger",
       "description": "120 kW dual-gun DC fast charger for highway stations, fleet depots and high-turnover urban hubs. Two CCS2 guns deliver 120 A @ 500 V each, or 240 A @ 500 V on a single gun, with OCPP 1.6, LAN / 4G / 5G and a 7-inch display.",
-      "images": ["/assets/products/dc-dual-gun-charger.jpg"],
+      "images": [
+        "/assets/products/dc-dual-gun-charger.jpg"
+      ],
       "imageAlt": "Relux SIMHA 120 kW dual gun DC fast charger",
       "highlights": [
-        { "label": "120 kW", "sub": "DC Output" },
-        { "label": "Dual Gun", "sub": "CCS2" },
-        { "label": "200 – 1000 V", "sub": "DC Output Range" },
-        { "label": "240 A", "sub": "Single Gun @ 500 V" },
-        { "label": "7 Inch", "sub": "Display" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "120 kW",
+          "sub": "DC Output"
+        },
+        {
+          "label": "Dual Gun",
+          "sub": "CCS2"
+        },
+        {
+          "label": "200 – 1000 V",
+          "sub": "DC Output Range"
+        },
+        {
+          "label": "240 A",
+          "sub": "Single Gun @ 500 V"
+        },
+        {
+          "label": "7 Inch",
+          "sub": "Display"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Dual CCS2 guns: 120 A @ 500 V each in dual mode, 240 A @ 500 V in single mode",
@@ -189,51 +451,145 @@
       ],
       "specs": {
         "Input Power": [
-          ["Power", "120 kW"],
-          ["Current Rating", "185 A"],
-          ["Input Cable", "3.5 C, 95 Sqmm Al XLPE; Earth 1 C, 50 Sqmm"],
-          ["Incomer Rating", "3 P, 250 A, MCCB"],
-          ["Frequency", "50 Hz"],
-          ["Power Factor", "0.99"],
-          ["Current THD", "≤ 5%"],
-          ["Efficiency", "≥ 95%"]
+          [
+            "Power",
+            "120 kW"
+          ],
+          [
+            "Current Rating",
+            "185 A"
+          ],
+          [
+            "Input Cable",
+            "3.5 C, 95 Sqmm Al XLPE; Earth 1 C, 50 Sqmm"
+          ],
+          [
+            "Incomer Rating",
+            "3 P, 250 A, MCCB"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ],
+          [
+            "Power Factor",
+            "0.99"
+          ],
+          [
+            "Current THD",
+            "≤ 5%"
+          ],
+          [
+            "Efficiency",
+            "≥ 95%"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "200 – 1000 V DC"],
-          ["Max Power (Dual Mode)", "120 A @ 500 V"],
-          ["Max Power (Single Mode)", "240 A @ 500 V"],
-          ["Nominal Power", "120 kW"],
-          ["Communication Protocol", "ISO 15118, DIN 70121"],
-          ["Compliance", "IEC 61851-1/23/24"]
+          [
+            "Output Voltage",
+            "200 – 1000 V DC"
+          ],
+          [
+            "Max Power (Dual Mode)",
+            "120 A @ 500 V"
+          ],
+          [
+            "Max Power (Single Mode)",
+            "240 A @ 500 V"
+          ],
+          [
+            "Nominal Power",
+            "120 kW"
+          ],
+          [
+            "Communication Protocol",
+            "ISO 15118, DIN 70121"
+          ],
+          [
+            "Compliance",
+            "IEC 61851-1/23/24"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "7 Inch"],
-          ["Emergency Button", "Yes"],
-          ["Support Language", "English"],
-          ["User Authentication", "Manual / RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"]
+          [
+            "Display",
+            "7 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "Support Language",
+            "English"
+          ],
+          [
+            "User Authentication",
+            "Manual / RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "As per CCS2 protocol"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "As per CCS2 protocol"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Fan cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Dimensions (W x H x D)", "1100 x 1850 x 700 mm"],
-          ["Install Method", "Stand alone"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Fan cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "1100 x 1850 x 700 mm"
+          ],
+          [
+            "Install Method",
+            "Stand alone"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/dc-dual-gun-charger.png"
     },
     {
       "id": "simha180",
@@ -243,16 +599,36 @@
       "kind": "dc",
       "subtitle": "180 kW Dual Gun DC Fast Charger",
       "description": "180 kW dual-gun DC fast charger sized for expressway charging hubs and large fleet depots, between the SIMHA 120 and SIMHA 240. Same CCS2 dual-gun platform, OCPP 1.6 and LAN / 4G / 5G connectivity. Full specification sheet available on request.",
-      "images": ["/assets/products/dc-dual-gun-charger.jpg"],
+      "images": [
+        "/assets/products/dc-dual-gun-charger.jpg"
+      ],
       "imageAlt": "Relux SIMHA 180 kW dual gun DC fast charger",
       "specSheetPending": true,
       "highlights": [
-        { "label": "180 kW", "sub": "DC Output" },
-        { "label": "Dual Gun", "sub": "CCS2" },
-        { "label": "200 – 1000 V", "sub": "DC Output Range" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "180 kW",
+          "sub": "DC Output"
+        },
+        {
+          "label": "Dual Gun",
+          "sub": "CCS2"
+        },
+        {
+          "label": "200 – 1000 V",
+          "sub": "DC Output Range"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Dual CCS2 guns on the same SIMHA platform as the 120 kW and 240 kW units",
@@ -264,25 +640,59 @@
       ],
       "specs": {
         "Output Power": [
-          ["Output Voltage", "200 – 1000 V DC"],
-          ["Nominal Power", "180 kW"]
+          [
+            "Output Voltage",
+            "200 – 1000 V DC"
+          ],
+          [
+            "Nominal Power",
+            "180 kW"
+          ]
         ],
         "User Interface": [
-          ["Display", "7 Inch"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "Manual / RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"]
+          [
+            "Display",
+            "7 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "Manual / RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "As per CCS2 protocol"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "As per CCS2 protocol"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Fan cooled"],
-          ["Install Method", "Stand alone"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Fan cooled"
+          ],
+          [
+            "Install Method",
+            "Stand alone"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/dc-dual-gun-charger.png"
     },
     {
       "id": "simha240",
@@ -293,17 +703,43 @@
       "subtitle": "240 kW Dual Gun DC Fast Charger",
       "isBestSeller": true,
       "description": "240 kW dual-gun DC fast charger for heavy-duty EVs, electric buses, trucks and next-generation passenger vehicles. Two CCS2 guns deliver 160 A @ 750 V each, or 240 A @ 750 V on a single gun, from a 200 – 1000 V DC output window with OCPP 1.6 and LAN / 4G / 5G.",
-      "images": ["/assets/products/dc-dual-gun-charger.jpg"],
+      "images": [
+        "/assets/products/dc-dual-gun-charger.jpg"
+      ],
       "imageAlt": "Relux SIMHA 240 kW dual gun DC fast charger",
       "highlights": [
-        { "label": "240 kW", "sub": "DC Output" },
-        { "label": "Dual Gun", "sub": "CCS2" },
-        { "label": "200 – 1000 V", "sub": "DC Output Range" },
-        { "label": "240 A", "sub": "Single Gun @ 750 V" },
-        { "label": "7 Inch", "sub": "Display" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "240 kW",
+          "sub": "DC Output"
+        },
+        {
+          "label": "Dual Gun",
+          "sub": "CCS2"
+        },
+        {
+          "label": "200 – 1000 V",
+          "sub": "DC Output Range"
+        },
+        {
+          "label": "240 A",
+          "sub": "Single Gun @ 750 V"
+        },
+        {
+          "label": "7 Inch",
+          "sub": "Display"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Dual CCS2 guns: 160 A @ 750 V each in dual mode, 240 A @ 750 V in single mode",
@@ -315,52 +751,149 @@
       ],
       "specs": {
         "Input Power": [
-          ["Power", "240 kW"],
-          ["Current Rating", "365 A"],
-          ["Input Cable", "3.5 C, 300 Sqmm Al XLPE; Earth 1 C, 120 Sqmm"],
-          ["Incomer Rating", "3 P, 630 A, MCCB"],
-          ["Frequency", "50 Hz"],
-          ["Power Factor", "0.99"],
-          ["Current THD", "≤ 5%"],
-          ["Efficiency", "≥ 95%"]
+          [
+            "Power",
+            "240 kW"
+          ],
+          [
+            "Current Rating",
+            "365 A"
+          ],
+          [
+            "Input Cable",
+            "3.5 C, 300 Sqmm Al XLPE; Earth 1 C, 120 Sqmm"
+          ],
+          [
+            "Incomer Rating",
+            "3 P, 630 A, MCCB"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ],
+          [
+            "Power Factor",
+            "0.99"
+          ],
+          [
+            "Current THD",
+            "≤ 5%"
+          ],
+          [
+            "Efficiency",
+            "≥ 95%"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "200 – 1000 V DC"],
-          ["Max Power (Dual Mode)", "160 A @ 750 V"],
-          ["Max Power (Single Mode)", "240 A @ 750 V"],
-          ["Nominal Power", "240 kW"],
-          ["Communication Protocol", "ISO 15118, DIN 70121"],
-          ["Compliance", "IEC 61851-1/23/24"]
+          [
+            "Output Voltage",
+            "200 – 1000 V DC"
+          ],
+          [
+            "Max Power (Dual Mode)",
+            "160 A @ 750 V"
+          ],
+          [
+            "Max Power (Single Mode)",
+            "240 A @ 750 V"
+          ],
+          [
+            "Nominal Power",
+            "240 kW"
+          ],
+          [
+            "Communication Protocol",
+            "ISO 15118, DIN 70121"
+          ],
+          [
+            "Compliance",
+            "IEC 61851-1/23/24"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "7 Inch"],
-          ["Emergency Button", "Yes"],
-          ["Support Language", "English"],
-          ["User Authentication", "Manual / RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"]
+          [
+            "Display",
+            "7 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "Support Language",
+            "English"
+          ],
+          [
+            "User Authentication",
+            "Manual / RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "As per CCS2 protocol"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "As per CCS2 protocol"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Fan cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Dimensions (W x H x D)", "1100 x 1850 x 700 mm"],
-          ["Install Method", "Stand alone"],
-          ["Weight", "225 kg approximately"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Fan cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "1100 x 1850 x 700 mm"
+          ],
+          [
+            "Install Method",
+            "Stand alone"
+          ],
+          [
+            "Weight",
+            "225 kg approximately"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/dc-dual-gun-charger.png"
     },
     {
       "id": "ac-3-portable",
@@ -370,15 +903,35 @@
       "kind": "ac",
       "subtitle": "3.3 kW Portable AC Charger (rope type)",
       "description": "Plug-and-play 3.3 kW portable AC charger that goes with the car. A 16 A domestic plug on one end, a Type 2 gun on the other, with an in-line control box showing charging status and letting the driver set the charging current and a delayed start.",
-      "images": ["/assets/products/ac-3-3kw-portable.jpg"],
+      "images": [
+        "/assets/products/ac-3-3kw-portable.jpg"
+      ],
       "imageAlt": "Relux 3.3 kW portable rope type AC EV charger with Type 2 gun",
       "highlights": [
-        { "label": "3.3 kW", "sub": "AC Output" },
-        { "label": "16 A", "sub": "Single Phase" },
-        { "label": "Type 2", "sub": "Vehicle Connector" },
-        { "label": "3-Pin Plug", "sub": "Any 16 A Socket" },
-        { "label": "Portable", "sub": "Carry in the Car" },
-        { "label": "Current + Delay", "sub": "Control Box" }
+        {
+          "label": "3.3 kW",
+          "sub": "AC Output"
+        },
+        {
+          "label": "16 A",
+          "sub": "Single Phase"
+        },
+        {
+          "label": "Type 2",
+          "sub": "Vehicle Connector"
+        },
+        {
+          "label": "3-Pin Plug",
+          "sub": "Any 16 A Socket"
+        },
+        {
+          "label": "Portable",
+          "sub": "Carry in the Car"
+        },
+        {
+          "label": "Current + Delay",
+          "sub": "Control Box"
+        }
       ],
       "features": [
         "Charges from any 16 A domestic socket; no wall unit or installation needed",
@@ -389,27 +942,66 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "240 V AC ±10% (1P+N+PE)"],
-          ["Input Connection", "16 A 3-pin plug"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "240 V AC ±10% (1P+N+PE)"
+          ],
+          [
+            "Input Connection",
+            "16 A 3-pin plug"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Nominal Power", "3.3 kW"],
-          ["Max Current", "16 A"],
-          ["Plug Type", "Type 2"],
-          ["Compliance", "IEC 62196-2"]
+          [
+            "Nominal Power",
+            "3.3 kW"
+          ],
+          [
+            "Max Current",
+            "16 A"
+          ],
+          [
+            "Plug Type",
+            "Type 2"
+          ],
+          [
+            "Compliance",
+            "IEC 62196-2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, over current, leakage current, over temperature"]
+          [
+            "Protections",
+            "Over voltage, under voltage, over current, leakage current, over temperature"
+          ]
         ],
         "User Interface": [
-          ["Display", "LCD on the control box"],
-          ["Controls", "Charging current selection, delayed start"],
-          ["Visual Indications", "Mains, charging, connect and fault"]
+          [
+            "Display",
+            "LCD on the control box"
+          ],
+          [
+            "Controls",
+            "Charging current selection, delayed start"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault"
+          ]
         ],
         "Mechanical": [
-          ["Install Method", "Portable, plug and play"],
-          ["Cable Length", "5 Mtr"]
+          [
+            "Install Method",
+            "Portable, plug and play"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ]
         ]
       }
     },
@@ -421,15 +1013,35 @@
       "kind": "ac",
       "subtitle": "3.3 kW Wall Mount / Pedestal AC Charger",
       "description": "3.3 kW socket-type AC charger for homes, apartments and two / three-wheeler parking. Wall mount or on a pedestal, with a 16 A socket, LCD display, RFID / mobile-app authentication and OCPP 1.6 so every session is metered and controlled from the CMS.",
-      "images": ["/assets/products/ac-3-3kw-pedestal.jpg"],
+      "images": [
+        "/assets/products/ac-3-3kw-pedestal.jpg"
+      ],
       "imageAlt": "Relux 3.3 kW wall mount AC charger with socket on a pedestal",
       "highlights": [
-        { "label": "3.3 kW", "sub": "AC Output" },
-        { "label": "16 A", "sub": "Single Phase" },
-        { "label": "AC Socket", "sub": "IEC 62196-2" },
-        { "label": "RFID / App", "sub": "Authentication" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "3.3 kW",
+          "sub": "AC Output"
+        },
+        {
+          "label": "16 A",
+          "sub": "Single Phase"
+        },
+        {
+          "label": "AC Socket",
+          "sub": "IEC 62196-2"
+        },
+        {
+          "label": "RFID / App",
+          "sub": "Authentication"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "16 A socket output: works with the vehicle's own portable charger",
@@ -440,43 +1052,113 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "240 V AC ±10% (1P+N+PE)"],
-          ["Input Cable", "3 core cable L, N, PE"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "240 V AC ±10% (1P+N+PE)"
+          ],
+          [
+            "Input Cable",
+            "3 core cable L, N, PE"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "230 V AC ±10%"],
-          ["Max Current", "16 A"],
-          ["Nominal Power", "3.3 kW"],
-          ["Plug Type", "3.3 kW x 1 No. female connector (AC socket)"],
-          ["Compliance", "IEC 62196-2"]
+          [
+            "Output Voltage",
+            "230 V AC ±10%"
+          ],
+          [
+            "Max Current",
+            "16 A"
+          ],
+          [
+            "Nominal Power",
+            "3.3 kW"
+          ],
+          [
+            "Plug Type",
+            "3.3 kW x 1 No. female connector (AC socket)"
+          ],
+          [
+            "Compliance",
+            "IEC 62196-2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "LCD, non touch"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "RFID / Mobile App / Plug & Play"],
-          ["External Connection", "LAN, 4G & 5G"],
-          ["Visual Indications", "Mains, charging, connect and fault"]
+          [
+            "Display",
+            "LCD, non touch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "RFID / Mobile App / Plug & Play"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "PWM"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "PWM"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Natural cooled"],
-          ["Install Method", "Stand alone / wall mount"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Natural cooled"
+          ],
+          [
+            "Install Method",
+            "Stand alone / wall mount"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/ac-3-3kw-pedestal.png"
     },
     {
       "id": "marutam-bharat-ac-001",
@@ -486,17 +1168,43 @@
       "kind": "ac",
       "subtitle": "3 x 3.3 kW Bharat AC 001 Socket Charger (10 kW)",
       "description": "Three 3.3 kW AC sockets on one 10 kW pedestal, built to the Bharat AC 001 standard for two-wheeler, three-wheeler and car charging at apartments, offices, malls and fleet hubs. 4.3-inch display, RFID / mobile-app authentication and OCPP 1.6.",
-      "images": ["/assets/products/marutam-bharat-ac-001.jpg"],
+      "images": [
+        "/assets/products/marutam-bharat-ac-001.jpg"
+      ],
       "imageAlt": "Relux MARUTAM Bharat AC 001 charger with three 3.3 kW sockets on a pedestal",
       "highlights": [
-        { "label": "3 x 3.3 kW", "sub": "AC Sockets" },
-        { "label": "10 kW", "sub": "Total Output" },
-        { "label": "Bharat AC 001", "sub": "Standard" },
-        { "label": "4.3 Inch", "sub": "Display" },
-        { "label": "RFID / App", "sub": "Authentication" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "3 x 3.3 kW",
+          "sub": "AC Sockets"
+        },
+        {
+          "label": "10 kW",
+          "sub": "Total Output"
+        },
+        {
+          "label": "Bharat AC 001",
+          "sub": "Standard"
+        },
+        {
+          "label": "4.3 Inch",
+          "sub": "Display"
+        },
+        {
+          "label": "RFID / App",
+          "sub": "Authentication"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Three vehicles charge at once from three independent 3.3 kW sockets",
@@ -508,41 +1216,110 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "415 V AC ±10% (1P+N+PE)"],
-          ["Input Cable", "5 wires (L1, L2, L3, N & PE), 10 Sqmm Cu"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "415 V AC ±10% (1P+N+PE)"
+          ],
+          [
+            "Input Cable",
+            "5 wires (L1, L2, L3, N & PE), 10 Sqmm Cu"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "230 V AC ±10%"],
-          ["Max Current", "16 A per socket"],
-          ["Nominal Power", "10 kW"],
-          ["Plug Type", "3.3 kW x 3 Nos. female connectors (AC sockets)"],
-          ["Compliance", "IEC 62196-2"]
+          [
+            "Output Voltage",
+            "230 V AC ±10%"
+          ],
+          [
+            "Max Current",
+            "16 A per socket"
+          ],
+          [
+            "Nominal Power",
+            "10 kW"
+          ],
+          [
+            "Plug Type",
+            "3.3 kW x 3 Nos. female connectors (AC sockets)"
+          ],
+          [
+            "Compliance",
+            "IEC 62196-2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "4.3 Inch"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "RFID / Mobile App / Plug & Play"],
-          ["External Connection", "LAN, 4G & 5G"],
-          ["Visual Indications", "Mains, charging, connect and fault"]
+          [
+            "Display",
+            "4.3 Inch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "RFID / Mobile App / Plug & Play"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "PWM"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "PWM"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Natural cooled"],
-          ["Install Method", "Stand alone / wall mount"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Natural cooled"
+          ],
+          [
+            "Install Method",
+            "Stand alone / wall mount"
+          ]
         ]
       }
     },
@@ -554,17 +1331,43 @@
       "kind": "ac",
       "subtitle": "7.2 kW Type 2 + 3.3 kW Socket Hybrid AC Charger",
       "description": "One pedestal, two ways to charge: a 32 A Type 2 gun for cars and a 16 A AC socket for two-wheelers, three-wheelers or portable chargers. 10 kW total, 4-line display, RFID / mobile-app authentication and OCPP 1.6.",
-      "images": ["/assets/products/hybrid-10kw-charger.jpg"],
+      "images": [
+        "/assets/products/hybrid-10kw-charger.jpg"
+      ],
       "imageAlt": "Relux 7.2 plus 3.3 kW hybrid AC charger with Type 2 gun and socket",
       "highlights": [
-        { "label": "10 kW", "sub": "Total Output" },
-        { "label": "7.2 kW", "sub": "Type 2 Gun, 32 A" },
-        { "label": "3.3 kW", "sub": "AC Socket, 16 A" },
-        { "label": "4 x 20", "sub": "Character Display" },
-        { "label": "RFID / App", "sub": "Authentication" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "LAN, 4G & 5G", "sub": "Connectivity" },
-        { "label": "IP 54", "sub": "Protection" }
+        {
+          "label": "10 kW",
+          "sub": "Total Output"
+        },
+        {
+          "label": "7.2 kW",
+          "sub": "Type 2 Gun, 32 A"
+        },
+        {
+          "label": "3.3 kW",
+          "sub": "AC Socket, 16 A"
+        },
+        {
+          "label": "4 x 20",
+          "sub": "Character Display"
+        },
+        {
+          "label": "RFID / App",
+          "sub": "Authentication"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "LAN, 4G & 5G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "IP 54",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "Type 2 gun (32 A) and a 3.3 kW socket (16 A) on the same unit: cars and two-wheelers share one charger",
@@ -575,44 +1378,117 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "415 V AC ±10% (3P+N+PE)"],
-          ["Input Cable", "5 wires (L1, N & PE), 10 Sqmm copper flexible cable"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "415 V AC ±10% (3P+N+PE)"
+          ],
+          [
+            "Input Cable",
+            "5 wires (L1, N & PE), 10 Sqmm copper flexible cable"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "230 V AC ±10%"],
-          ["Max Current", "16 A socket, 32 A Type 2 gun"],
-          ["Nominal Power", "10 kW"],
-          ["Plug Type", "3.3 kW x 1 No. female connector, 32 A Type 2 gun"],
-          ["Compliance", "IEC 62196-2"]
+          [
+            "Output Voltage",
+            "230 V AC ±10%"
+          ],
+          [
+            "Max Current",
+            "16 A socket, 32 A Type 2 gun"
+          ],
+          [
+            "Nominal Power",
+            "10 kW"
+          ],
+          [
+            "Plug Type",
+            "3.3 kW x 1 No. female connector, 32 A Type 2 gun"
+          ],
+          [
+            "Compliance",
+            "IEC 62196-2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current"
+          ]
         ],
         "User Interface": [
-          ["Display", "4 line 20 character display, non touch"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "RFID / Mobile App"],
-          ["External Connection", "LAN, 4G & 5G"],
-          ["Visual Indications", "Mains, charging, connect and fault"]
+          [
+            "Display",
+            "4 line 20 character display, non touch"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "RFID / Mobile App"
+          ],
+          [
+            "External Connection",
+            "LAN, 4G & 5G"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "PWM"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "PWM"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 54"],
-          ["Cooling Method", "Natural cooled"],
-          ["Cable Length", "5 Mtr Type 2 cable"],
-          ["Install Method", "Stand alone / wall mount"]
+          [
+            "IP Protection",
+            "IP 54"
+          ],
+          [
+            "Cooling Method",
+            "Natural cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr Type 2 cable"
+          ],
+          [
+            "Install Method",
+            "Stand alone / wall mount"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/hybrid-10kw-charger.png"
     },
     {
       "id": "relux-ac-7",
@@ -622,17 +1498,44 @@
       "kind": "ac",
       "subtitle": "7 kW Type 2 AC Charger, single phase 32 A",
       "description": "7 kW single-phase Type 2 AC charger for homes, apartments, hotels and offices. 32 A on 240 V, 5 m tethered Type 2 cable, LCD display, RFID / OCPP / plug-and-play start and GSM / Wi-Fi / 4G connectivity in an IP66 wall-mount or pedestal unit.",
-      "images": ["/assets/products/marutam-7kw-wall-mount.jpg", "/assets/products/marutam-pedestal.jpg"],
+      "images": [
+        "/assets/products/marutam-7kw-wall-mount.jpg",
+        "/assets/products/marutam-pedestal.jpg"
+      ],
       "imageAlt": "Relux MARUTAM 7 kW Type 2 AC wall mount charger",
       "highlights": [
-        { "label": "7 kW", "sub": "AC Output" },
-        { "label": "32 A", "sub": "Single Phase 240 V" },
-        { "label": "Type 2", "sub": "5 m Tethered Cable" },
-        { "label": "20 x 4 LCD", "sub": "Display" },
-        { "label": "RFID / OCPP", "sub": "Authentication" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "GSM, Wi-Fi, 4G", "sub": "Connectivity" },
-        { "label": "IP 66", "sub": "Protection" }
+        {
+          "label": "7 kW",
+          "sub": "AC Output"
+        },
+        {
+          "label": "32 A",
+          "sub": "Single Phase 240 V"
+        },
+        {
+          "label": "Type 2",
+          "sub": "5 m Tethered Cable"
+        },
+        {
+          "label": "20 x 4 LCD",
+          "sub": "Display"
+        },
+        {
+          "label": "RFID / OCPP",
+          "sub": "Authentication"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "GSM, Wi-Fi, 4G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "IP 66",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "7 kW on a single-phase 240 V, 32 A supply: a full overnight charge for any car",
@@ -644,45 +1547,121 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "240 V AC ±10% (1P+N+PE)"],
-          ["Input Cable", "3 core cable L, N, PE (10 Sqmm Cu)"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "240 V AC ±10% (1P+N+PE)"
+          ],
+          [
+            "Input Cable",
+            "3 core cable L, N, PE (10 Sqmm Cu)"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "240 V AC ±10%"],
-          ["Max Current", "32 A"],
-          ["Nominal Power", "7 kW"],
-          ["Plug Type", "Type 2"],
-          ["Compliance", "IEC 62196 Type 2"]
+          [
+            "Output Voltage",
+            "240 V AC ±10%"
+          ],
+          [
+            "Max Current",
+            "32 A"
+          ],
+          [
+            "Nominal Power",
+            "7 kW"
+          ],
+          [
+            "Plug Type",
+            "Type 2"
+          ],
+          [
+            "Compliance",
+            "IEC 62196 Type 2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current, earth leak"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current, earth leak"
+          ]
         ],
         "User Interface": [
-          ["Display", "20 x 4 LCD display (4.3 inch non touch, optional)"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "RFID / OCPP / Plug & Play"],
-          ["External Connection", "GSM, Wi-Fi, 4G"],
-          ["Visual Indications", "Mains, charging, connect and fault; LED indicator for status"]
+          [
+            "Display",
+            "20 x 4 LCD display (4.3 inch non touch, optional)"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "RFID / OCPP / Plug & Play"
+          ],
+          [
+            "External Connection",
+            "GSM, Wi-Fi, 4G"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault; LED indicator for status"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "PWM"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "PWM"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 66"],
-          ["Cooling Method", "Natural cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Install Method", "Stand alone / wall mount"],
-          ["Dimensions (W x H x D)", "360 x 300 x 130 mm"]
+          [
+            "IP Protection",
+            "IP 66"
+          ],
+          [
+            "Cooling Method",
+            "Natural cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Install Method",
+            "Stand alone / wall mount"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "360 x 300 x 130 mm"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/marutam-7kw-wall-mount.png"
     },
     {
       "id": "relux-ac-22",
@@ -693,17 +1672,44 @@
       "subtitle": "22 kW Type 2 AC Charger, three phase 32 A",
       "isBestSeller": true,
       "description": "22 kW three-phase Type 2 AC charger for commercial parking, hotels, corporate campuses and fleet yards. 32 A on 415 V, 5 m tethered Type 2 cable, LCD display, RFID / OCPP / plug-and-play start and GSM / Wi-Fi / 4G connectivity in an IP66 wall-mount or pedestal unit.",
-      "images": ["/assets/products/marutam-pedestal.jpg", "/assets/products/marutam-7kw-wall-mount.jpg"],
+      "images": [
+        "/assets/products/marutam-pedestal.jpg",
+        "/assets/products/marutam-7kw-wall-mount.jpg"
+      ],
       "imageAlt": "Relux MARUTAM 22 kW Type 2 AC charger on a pedestal",
       "highlights": [
-        { "label": "22 kW", "sub": "AC Output" },
-        { "label": "32 A", "sub": "Three Phase 415 V" },
-        { "label": "Type 2", "sub": "5 m Tethered Cable" },
-        { "label": "20 x 4 LCD", "sub": "Display" },
-        { "label": "RFID / OCPP", "sub": "Authentication" },
-        { "label": "OCPP 1.6", "sub": "CMS Ready" },
-        { "label": "GSM, Wi-Fi, 4G", "sub": "Connectivity" },
-        { "label": "IP 66", "sub": "Protection" }
+        {
+          "label": "22 kW",
+          "sub": "AC Output"
+        },
+        {
+          "label": "32 A",
+          "sub": "Three Phase 415 V"
+        },
+        {
+          "label": "Type 2",
+          "sub": "5 m Tethered Cable"
+        },
+        {
+          "label": "20 x 4 LCD",
+          "sub": "Display"
+        },
+        {
+          "label": "RFID / OCPP",
+          "sub": "Authentication"
+        },
+        {
+          "label": "OCPP 1.6",
+          "sub": "CMS Ready"
+        },
+        {
+          "label": "GSM, Wi-Fi, 4G",
+          "sub": "Connectivity"
+        },
+        {
+          "label": "IP 66",
+          "sub": "Protection"
+        }
       ],
       "features": [
         "22 kW on a three-phase 415 V, 32 A supply: the fastest AC charge a car can take",
@@ -715,45 +1721,121 @@
       ],
       "specs": {
         "Input Power": [
-          ["Input Voltage", "415 V AC ±10% (3P+N+PE)"],
-          ["Input Cable", "5 core cable L1, L2, L3, N, PE (10 Sqmm Cu)"],
-          ["Frequency", "50 Hz"]
+          [
+            "Input Voltage",
+            "415 V AC ±10% (3P+N+PE)"
+          ],
+          [
+            "Input Cable",
+            "5 core cable L1, L2, L3, N, PE (10 Sqmm Cu)"
+          ],
+          [
+            "Frequency",
+            "50 Hz"
+          ]
         ],
         "Output Power": [
-          ["Output Voltage", "415 V AC ±10%"],
-          ["Max Current", "32 A"],
-          ["Nominal Power", "22 kW"],
-          ["Plug Type", "Type 2, 3 phase"],
-          ["Compliance", "IEC 62196 Type 2"]
+          [
+            "Output Voltage",
+            "415 V AC ±10%"
+          ],
+          [
+            "Max Current",
+            "32 A"
+          ],
+          [
+            "Nominal Power",
+            "22 kW"
+          ],
+          [
+            "Plug Type",
+            "Type 2, 3 phase"
+          ],
+          [
+            "Compliance",
+            "IEC 62196 Type 2"
+          ]
         ],
         "Protections": [
-          ["Protections", "Over voltage, under voltage, short circuit, leakage current, over temperature, over current, earth leak"]
+          [
+            "Protections",
+            "Over voltage, under voltage, short circuit, leakage current, over temperature, over current, earth leak"
+          ]
         ],
         "User Interface": [
-          ["Display", "20 x 4 LCD display (4.3 inch non touch, optional)"],
-          ["Emergency Button", "Yes"],
-          ["User Authentication", "RFID / OCPP / Plug & Play"],
-          ["External Connection", "GSM, Wi-Fi, 4G"],
-          ["Visual Indications", "Mains, charging, connect and fault; LED indicator for status"]
+          [
+            "Display",
+            "20 x 4 LCD display (4.3 inch non touch, optional)"
+          ],
+          [
+            "Emergency Button",
+            "Yes"
+          ],
+          [
+            "User Authentication",
+            "RFID / OCPP / Plug & Play"
+          ],
+          [
+            "External Connection",
+            "GSM, Wi-Fi, 4G"
+          ],
+          [
+            "Visual Indications",
+            "Mains, charging, connect and fault; LED indicator for status"
+          ]
         ],
         "Communication": [
-          ["Charger and CMS", "OCPP 1.6"],
-          ["Charger to Vehicle", "PWM"]
+          [
+            "Charger and CMS",
+            "OCPP 1.6"
+          ],
+          [
+            "Charger to Vehicle",
+            "PWM"
+          ]
         ],
         "Environment": [
-          ["Ambient Temperature", "-10 to +50 °C"],
-          ["Storage Temperature", "-20 to +75 °C"],
-          ["Altitude", "< 2000 m"],
-          ["Humidity", "< 95% non-condensing"]
+          [
+            "Ambient Temperature",
+            "-10 to +50 °C"
+          ],
+          [
+            "Storage Temperature",
+            "-20 to +75 °C"
+          ],
+          [
+            "Altitude",
+            "< 2000 m"
+          ],
+          [
+            "Humidity",
+            "< 95% non-condensing"
+          ]
         ],
         "Mechanical": [
-          ["IP Protection", "IP 66"],
-          ["Cooling Method", "Natural cooled"],
-          ["Cable Length", "5 Mtr"],
-          ["Install Method", "Stand alone / wall mount"],
-          ["Dimensions (W x H x D)", "360 x 300 x 130 mm"]
+          [
+            "IP Protection",
+            "IP 66"
+          ],
+          [
+            "Cooling Method",
+            "Natural cooled"
+          ],
+          [
+            "Cable Length",
+            "5 Mtr"
+          ],
+          [
+            "Install Method",
+            "Stand alone / wall mount"
+          ],
+          [
+            "Dimensions (W x H x D)",
+            "360 x 300 x 130 mm"
+          ]
         ]
-      }
+      },
+      "heroCutout": "/assets/products/marutam-pedestal.png"
     }
   ]
 }

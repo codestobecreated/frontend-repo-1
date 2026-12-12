@@ -15,8 +15,10 @@ import {
   Mail,
   ShoppingCart,
   SlidersHorizontal,
+  FileText,
 } from "lucide-react";
 import ProductInquiryModal from "@/components/ProductInquiryModal";
+import { products as catalogue, CATALOGUE_PDF, isAcProduct } from "./productData";
 
 /* ─────────────────────────────────────────
    PRODUCT DATA
@@ -29,15 +31,16 @@ export interface ProductItem {
   power: string;
   tagline: string;
   description: string;
-  category: "dc-fast" | "ac" | "accessories";
+  category: "dc-fast" | "ac";
   specsHighlight: string[];
   image: string;
   alt?: string;
+  brochure: string;
 }
 
-// Static fallback from the spec sheets, so the catalogue renders (and is crawlable) when the API has no products.
-const productsList: ProductItem[] = Object.values(detailedProducts).map((d) => {
-  const ac = /\bAC\b/.test(d.subtitle);
+// The catalogue (app/business/products/catalogue.json) is the source: transcribed from the printed spec sheets.
+const productsList: ProductItem[] = catalogue.map((d) => {
+  const ac = isAcProduct(d);
   return {
     id: d.id,
     badge: `${d.power} ${ac ? "AC" : "DC"}`,
@@ -47,8 +50,10 @@ const productsList: ProductItem[] = Object.values(detailedProducts).map((d) => {
     tagline: d.subtitle,
     description: d.description,
     category: ac ? "ac" : "dc-fast",
-    specsHighlight: d.specsHighlightsBar.map((h) => `${h.label} ${h.sub}`),
+    specsHighlight: d.highlights.slice(0, 5).map((h) => `${h.label} ${h.sub}`),
     image: d.images[0] ?? "",
+    alt: d.imageAlt,
+    brochure: d.brochure,
   };
 });
 
@@ -56,64 +61,17 @@ const TABS = [
   { key: "all", label: "All Products" },
   { key: "dc-fast", label: "DC Fast Chargers" },
   { key: "ac", label: "AC Chargers" },
-  { key: "accessories", label: "Accessories" },
 ];
-
-import { BASE_URL } from "@/app/ui/baceurl";
-import { detailedProducts } from "./productData";
-
-const getFullImageUrl = (path: string) => {
-  if (!path) return "";
-  if (path.startsWith("http")) return path;
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const finalPath = cleanPath.startsWith("/media/") ? cleanPath : `/media${cleanPath}`;
-  return `${BASE_URL}${finalPath}`;
-};
 
 export default function ProductListingPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
-  const [products, setProducts] = useState<ProductItem[]>(productsList);
-
-  React.useEffect(() => {
-    async function fetchProductsFromBackend() {
-      try {
-        const res = await fetch(`${BASE_URL}/api/products/`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const mapped: ProductItem[] = data.map((item: any) => {
-              const rawImg = item.image_url || item.image || "";
-              const fullImg = rawImg ? getFullImageUrl(rawImg) : "";
-              return {
-                id: item.product_id,
-                badge: item.badge,
-                isBestSeller: item.is_bestseller,
-                model: item.model,
-                power: item.power,
-                tagline: item.tagline,
-                description: item.description,
-                category: item.category,
-                specsHighlight: item.specs_highlight || [],
-                image: fullImg,
-                alt: item.alt_text || undefined,
-              };
-            });
-            setProducts(mapped);
-          }
-        }
-      } catch (err) {
-        console.error("Using local fallback products list", err);
-      }
-    }
-    fetchProductsFromBackend();
-  }, []);
+  const products = productsList;
 
   const filteredProducts = products.filter((p) => {
     if (activeCategory === "all") return true;
     if (activeCategory === "dc-fast") return p.category === "dc-fast";
     if (activeCategory === "ac") return p.category === "ac";
-    if (activeCategory === "accessories") return p.category === "accessories";
     return true;
   });
 
@@ -158,12 +116,21 @@ export default function ProductListingPage() {
               Our Products
             </span>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight mb-3">
-              Advanced DC Fast Chargers <span className="text-[#4ade80]">for Every Need</span>
+              DC Fast &amp; AC Chargers <span className="text-[#4ade80]">for Every Need</span>
             </h1>
             <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
-              High-performance, reliable and intelligent charging solutions engineered in India for today and tomorrow.
+              Make-in-India DC fast chargers from 30 kW to 240 kW and AC chargers from 3.3 kW to 22 kW. Every product page carries the full
+              specification, a brochure PDF to download and an Order / Enquiry form.
             </p>
           </div>
+          <a
+            href={CATALOGUE_PDF}
+            download
+            className="shrink-0 px-5 py-3 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#4ade80]/20"
+          >
+            <Download className="w-4 h-4" />
+            <span>Download Full Catalogue (PDF)</span>
+          </a>
         </div>
       </section>
 
@@ -225,15 +192,13 @@ export default function ProductListingPage() {
               {/* Card Body: Image Left + Content Right */}
               <div className="flex gap-4 items-start mb-6">
                 {/* Left: Product Image */}
-                <div className="relative w-36 sm:w-40 h-52 shrink-0 bg-[#0c0c0c] border border-white/10 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                <div className="relative w-36 sm:w-40 h-52 shrink-0 bg-white border border-white/10 rounded-xl p-2 flex items-center justify-center overflow-hidden">
                   {p.image ? (
                     <img
-                      src={getFullImageUrl(p.image)}
+                      src={p.image}
                       alt={p.alt || p.model}
                       className="w-full h-full object-contain p-1"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
+                      loading="lazy"
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center text-zinc-600 gap-1 p-2">
@@ -279,11 +244,22 @@ export default function ProductListingPage() {
 
                 <button
                   onClick={() => setSelectedProduct(p)}
-                  className="p-2.5 rounded-xl border border-[#4ade80]/40 text-[#4ade80] hover:bg-[#4ade80]/15 transition-all flex items-center justify-center shrink-0 cursor-pointer"
-                  title="Order / Request Quote"
+                  className="py-2.5 px-3 rounded-xl border border-[#4ade80]/40 text-[#4ade80] hover:bg-[#4ade80]/15 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer text-xs font-extrabold"
+                  title="Order / Enquiry"
                 >
                   <ShoppingCart className="w-4 h-4" />
+                  <span>Order</span>
                 </button>
+
+                <a
+                  href={p.brochure}
+                  download
+                  className="p-2.5 rounded-xl border border-white/15 text-white hover:bg-white/5 transition-all flex items-center justify-center shrink-0"
+                  title={`Download the ${p.model} brochure (PDF)`}
+                  aria-label={`Download the ${p.model} brochure (PDF)`}
+                >
+                  <FileText className="w-4 h-4 text-[#4ade80]" />
+                </a>
               </div>
             </div>
           ))}
@@ -384,6 +360,7 @@ export default function ProductListingPage() {
                   category: "dc-fast",
                   specsHighlight: [],
                   image: "",
+                  brochure: CATALOGUE_PDF,
                 })
               }
               className="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#4ade80]/20 cursor-pointer"
@@ -392,13 +369,14 @@ export default function ProductListingPage() {
               <span>Request a Quote</span>
             </button>
 
-            <Link
-              href="/contact?subject=Catalogue%20Download"
+            <a
+              href={CATALOGUE_PDF}
+              download
               className="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
             >
               <Download className="w-3.5 h-3.5 text-[#4ade80]" />
-              <span>Download Catalogue</span>
-            </Link>
+              <span>Download Catalogue (PDF)</span>
+            </a>
           </div>
         </div>
       </section>

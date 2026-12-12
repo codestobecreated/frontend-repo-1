@@ -8,6 +8,7 @@
     "postbuild": "node scripts/fix-segment-files.mjs out && node scripts/fix-og-images.mjs out && node scripts/check-image-sizes.mjs out",
     "start": "next start",
     "indexnow": "node scripts/indexnow.mjs",
+    "brochures": "node scripts/build-brochures.mjs",
     "lint": "eslint"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
+    "pdfkit": "^0.21.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

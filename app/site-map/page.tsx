@@ -74,6 +74,7 @@ export default async function SiteMapPage() {
     { href: "/business/fleet-charging/cab-fleets", label: "Cab fleet charging" },
     { href: "/business/fleet-charging/logistics-trucks", label: "Delivery fleet & truck charging" },
     { href: "/business/service", label: "Installation & maintenance" },
+    { href: "/business/products", label: "EV charger hardware & products" },
     { href: "/ev-charging-station-cost", label: "EV charging station cost" },
     { href: "/solar-ev-charging-station", label: "Solar EV charging station" },
     { href: "/franchise-verification", label: "Verify franchise offers" },

@@ -68,16 +68,15 @@ const businessSolutions = [
     features: ["High-Voltage Grid Substation Setup", "Depot Power Balancing CMS", "Dedicated SLA Maintenance", "Custom Fleet Integration"],
     accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
   },
-  // Products hidden from the site for now (27 Oct 2026); uncomment to show the card again.
-  // {
-  //   title: "EV Charger Hardware & Products",
-  //   href: "/business/products",
-  //   category: "Charger Hardware",
-  //   description:
-  //     "High-reliability Make-in-India AC and DC fast chargers ranging from 30kW single/dual-gun units up to 240kW ultra-fast hyper chargers complying with global standards.",
-  //   features: ["OCPP 1.6J Open Protocol", "CCS2 & CHAdeMO Dual Guns", "IP54 Weatherproof Build", "Smart Load Management"],
-  //   accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
-  // },
+  {
+    title: "EV Charger Hardware & Products",
+    href: "/business/products",
+    category: "Charger Hardware",
+    description:
+      "High-reliability Make-in-India AC and DC fast chargers ranging from 30kW single/dual-gun units up to 240kW ultra-fast hyper chargers complying with global standards.",
+    features: ["OCPP 1.6J Open Protocol", "CCS2 & CHAdeMO Dual Guns", "IP54 Weatherproof Build", "Smart Load Management"],
+    accent: "border-[#00b14f]/30 hover:border-[#00b14f]",
+  },
 ];
 
 export default function BusinessIndexPage() {

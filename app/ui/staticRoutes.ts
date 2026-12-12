@@ -1,3 +1,5 @@
+import { detailedProducts } from "@/app/business/products/productData";
+
 export const STATIC_ROUTES = [
   "",
   "/about",
@@ -12,6 +14,8 @@ export const STATIC_ROUTES = [
   "/business/refundable-franchise",
   "/business/fleet-charging",
   "/business/compare",
+  "/business/products",
+  ...Object.keys(detailedProducts).map((id) => `/business/products/${id}`),
   "/ev-charging-station-cost",
   "/highway-ev-charging",
   "/ev-charging-stations",

@@ -26,8 +26,6 @@ export async function generateMetadata({
     : `Specifications of the ${name} EV charger by Relux Electric.`;
 
   return {
-    // Products are hidden from the site for now: keep the pages reachable but out of search results.
-    robots: { index: false, follow: true },
     title,
     description,
     alternates: {

@@ -13,7 +13,6 @@ import {
   Award,
   Download,
   ChevronDown,
-  ChevronUp,
   CheckCircle2,
   ShoppingCart,
   FileText,
@@ -23,7 +22,7 @@ import {
   Radio,
   Thermometer,
   Box,
-  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 
@@ -40,6 +39,7 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string }>>
   Mechanical: Box,
 };
 
+
 export default function ProductDetailClient() {
   const params = useParams();
   const rawId = ((params?.id as string) || "").toLowerCase();
@@ -47,35 +47,36 @@ export default function ProductDetailClient() {
   const ac = isAcProduct(product);
 
   const [selectedImgIndex, setSelectedImgIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState<"description" | "specifications" | "faq">("description");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
 
   const related = products.filter((p) => p.id !== product.id && p.kind === product.kind).slice(0, 3);
+  const inputSummary = product.specs.find((s) => s.title === "Input Power")?.rows.map((r) => `${r.label}: ${r.value}`).join(". ");
+  const ipRating = product.specs.find((s) => s.title === "Mechanical")?.rows.find((r) => r.label === "IP Protection")?.value;
 
   const faqs = ac
     ? [
         {
           q: `Which vehicles can charge on the ${product.name}?`,
-          a: product.id === "ac-3-portable" || /Type 2/.test(product.subtitle)
-            ? "Any electric car or vehicle with a Type 2 AC inlet, which is the standard on cars sold in India. The vehicle's own on-board charger sets the actual charging speed."
-            : "Any vehicle or portable charger that plugs into a 16 A AC socket: two-wheelers, three-wheelers and cars using their own portable charging cable.",
+          a:
+            product.id === "ac-3-portable" || /Type 2/.test(product.subtitle)
+              ? "Any electric car or vehicle with a Type 2 AC inlet, which is the standard on cars sold in India. The vehicle's own on-board charger sets the actual charging speed."
+              : "Any vehicle or portable charger that plugs into a 16 A AC socket: two-wheelers, three-wheelers and cars using their own portable charging cable.",
         },
         {
           q: "Can sessions be billed and monitored remotely?",
-          a: product.id === "ac-3-portable"
-            ? "The portable charger is a plug-and-play unit without CMS connectivity. For metered, billed charging choose a wall-mount or pedestal model with OCPP 1.6."
-            : "Yes. The charger speaks OCPP 1.6 to the Relux CMS (or any OCPP 1.6 CMS), so every session is authenticated by RFID or the mobile app, metered and billed remotely.",
+          a:
+            product.id === "ac-3-portable"
+              ? "The portable charger is a plug-and-play unit without CMS connectivity. For metered, billed charging choose a wall-mount or pedestal model with OCPP 1.6."
+              : "Yes. The charger speaks OCPP 1.6 to the Relux CMS (or any OCPP 1.6 CMS), so every session is authenticated by RFID or the mobile app, metered and billed remotely.",
         },
-        {
-          q: "What electrical supply does it need?",
-          a: product.specs.find((s) => s.title === "Input Power")?.rows.map((r) => `${r.label}: ${r.value}`).join(". ") ?? "See the input power specification.",
-        },
+        { q: "What electrical supply does it need?", a: inputSummary ?? "See the input power specification." },
         {
           q: "Where can it be installed?",
-          a: product.id === "ac-3-portable"
-            ? "Anywhere with a 16 A socket. It travels with the car, so there is nothing to install."
-            : "Wall mount or on a stand-alone pedestal, indoors or outdoors (see the IP rating in the mechanical specification). Our team surveys the site and handles the electrical work.",
+          a:
+            product.id === "ac-3-portable"
+              ? "Anywhere with a 16 A socket. It travels with the car, so there is nothing to install."
+              : "Wall mount or on a stand-alone pedestal, indoors or outdoors (see the IP rating in the mechanical specification). Our team surveys the site and handles the electrical work.",
         },
         {
           q: "What is the warranty period?",
@@ -95,7 +96,7 @@ export default function ProductDetailClient() {
           q: "What electrical supply does it need?",
           a: product.specSheetPending
             ? "A three-phase 415 V supply with an MCCB incomer sized for the charger; the detailed specification sheet gives the cable and incomer ratings."
-            : product.specs.find((s) => s.title === "Input Power")?.rows.map((r) => `${r.label}: ${r.value}`).join(". ") ?? "See the input power specification.",
+            : inputSummary ?? "See the input power specification.",
         },
         {
           q: "What is the warranty period?",
@@ -105,17 +106,13 @@ export default function ProductDetailClient() {
           q: "Who installs and commissions it?",
           a: "Relux Electric: site survey, electrical layout, installation, testing and go-live, followed by service support. Our charging stations across India run on these same chargers.",
         },
-        {
-          q: "How is the charging cable specified?",
-          a: "5 m cables as standard on each gun (see the mechanical specification).",
-        },
       ];
 
   const badges = ac
     ? [
         { icon: Zap, text: `${product.power} AC charging` },
         { icon: Award, text: "Make in India" },
-        { icon: Shield, text: product.specs.find((s) => s.title === "Mechanical")?.rows.find((r) => r.label === "IP Protection")?.value ?? "Protected enclosure" },
+        { icon: Shield, text: ipRating ? `${ipRating} enclosure` : "Protected enclosure" },
         { icon: Wifi, text: product.id === "ac-3-portable" ? "Plug and play" : "OCPP 1.6 ready" },
       ]
     : [
@@ -125,318 +122,284 @@ export default function ProductDetailClient() {
         { icon: Wifi, text: "OCPP 1.6 ready" },
       ];
 
-  const whatsappHref = `https://wa.me/${CONTACT.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Relux Electric, I would like a quotation for the ${product.name} (${product.subtitle}).`)}`;
+  const whatsappHref = `https://wa.me/${CONTACT.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent(
+    `Hello Relux Electric, I would like a quotation for the ${product.name} (${product.subtitle}).`,
+  )}`;
+
+  const ctaPrimary =
+    "py-3 px-5 rounded-xl bg-[#00b14f] hover:bg-[#0f7a3d] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-md shadow-[#00b14f]/20 cursor-pointer";
+  const ctaSecondary =
+    "py-3 px-5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 font-bold text-sm flex items-center justify-center gap-2 transition-colors";
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white selection:bg-[#4ade80] selection:text-black font-sans">
-      {/* ── TOP HERO PRODUCT GRID (Image Gallery + Details + Sticky Quote Card) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <Link href="/business/products" className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-[#4ade80] transition-colors mb-6">
-          <ArrowLeft className="w-4 h-4" />
-          <span>All products</span>
-        </Link>
+    <main className="min-h-screen bg-white text-gray-900 font-sans selection:bg-[#00b14f] selection:text-white">
+      {/* ── BREADCRUMB ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <nav aria-label="Breadcrumb" className="text-xs text-gray-500 flex items-center gap-1.5 flex-wrap">
+          <Link href="/" className="hover:text-[#00b14f]">Home</Link>
+          <span>/</span>
+          <Link href="/business/products" className="hover:text-[#00b14f]">Products</Link>
+          <span>/</span>
+          <span className="text-gray-900 font-semibold">{product.name}</span>
+        </nav>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* LEFT: Image Gallery (5 Cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="relative w-full h-[380px] sm:h-[450px] bg-white border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center p-6 group">
+      {/* ── HERO: gallery + summary ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          {/* Gallery */}
+          <div className="lg:col-span-5">
+            <div className="relative bg-[#f6f7f8] rounded-3xl h-[360px] sm:h-[460px] p-8 flex items-center justify-center border border-gray-100">
               <img
                 src={product.images[selectedImgIndex] || product.images[0]}
                 alt={product.imageAlt || product.name}
-                className="w-full h-full object-contain transition-all duration-300 group-hover:scale-105"
+                className="w-full h-full object-contain"
               />
               {product.isBestSeller && (
-                <div className="absolute top-4 left-4 z-10 bg-[#4ade80] text-black text-[10px] font-black tracking-widest px-3 py-1 rounded-full uppercase shadow-lg">
-                  BEST SELLER
-                </div>
+                <span className="absolute top-4 left-4 text-[10px] font-extrabold tracking-widest text-white bg-[#00b14f] px-3 py-1 rounded-full uppercase">
+                  Best seller
+                </span>
               )}
             </div>
-
             {product.images.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-1">
+              <div className="flex items-center gap-3 mt-3">
                 {product.images.map((img, idx) => (
                   <button
-                    key={idx}
+                    key={img}
                     onClick={() => setSelectedImgIndex(idx)}
                     aria-label={`Show image ${idx + 1}`}
-                    className={`relative w-20 h-20 rounded-2xl bg-white border transition-all overflow-hidden shrink-0 cursor-pointer ${
-                      selectedImgIndex === idx ? "border-[#4ade80] shadow-lg shadow-[#4ade80]/20 scale-95" : "border-white/10 opacity-60 hover:opacity-100 hover:border-white/30"
+                    className={`w-20 h-20 rounded-2xl bg-[#f6f7f8] border-2 p-2 overflow-hidden cursor-pointer transition-colors ${
+                      selectedImgIndex === idx ? "border-[#00b14f]" : "border-transparent hover:border-gray-300"
                     }`}
                   >
-                    <img src={img} alt={`${product.imageAlt || product.name} – image ${idx + 1}`} className="w-full h-full object-contain p-2" />
+                    <img src={img} alt={`${product.imageAlt || product.name} – image ${idx + 1}`} className="w-full h-full object-contain" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* CENTER: Main Info & Highlights (4 Cols) */}
-          <div className="lg:col-span-4 flex flex-col justify-between space-y-5">
-            <div>
-              <span className="text-[10px] font-black text-[#4ade80] uppercase tracking-widest bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 rounded-full inline-block mb-3">
-                {product.power} {ac ? "AC CHARGER" : "DC FAST CHARGER"}
-              </span>
+          {/* Summary */}
+          <div className="lg:col-span-7 flex flex-col">
+            <span className="self-start text-[11px] font-bold tracking-[0.2em] text-[#0f7a3d] uppercase bg-[#00b14f]/10 px-3 py-1 rounded-full">
+              {product.power} {ac ? "AC Charger" : "DC Fast Charger"}
+            </span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 mt-4 leading-none">{product.name}</h1>
+            <p className="text-base md:text-lg font-semibold text-[#0f7a3d] mt-2">{product.subtitle}</p>
+            <p className="text-gray-600 text-sm md:text-base leading-relaxed mt-4">{product.description}</p>
 
-              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight uppercase leading-none">{product.name}</h1>
-              <p className="text-sm font-bold text-[#4ade80] mt-1">{product.subtitle}</p>
-
-              <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed mt-4">{product.description}</p>
-
-              <div className="grid grid-cols-2 gap-2.5 mt-6">
-                {badges.map(({ icon: Icon, text }) => (
-                  <div key={text} className="bg-[#121212] border border-white/10 rounded-xl p-3 flex items-center gap-2.5">
-                    <Icon className="w-4 h-4 text-[#4ade80] shrink-0" />
-                    <span className="text-xs font-bold text-white">{text}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-2 mt-5">
+              {badges.map(({ icon: Icon, text }) => (
+                <span key={text} className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-[#f6f7f8] border border-gray-200 px-3 py-1.5 rounded-full">
+                  <Icon className="w-3.5 h-3.5 text-[#00b14f]" />
+                  {text}
+                </span>
+              ))}
             </div>
-          </div>
 
-          {/* RIGHT: Sticky Order / Enquiry Box (3 Cols) */}
-          <div className="lg:col-span-3">
-            <div className="bg-[#0c0c0c] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5 sticky top-24">
-              <div>
-                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider block">Price</span>
-                <div className="text-2xl font-black text-white tracking-tight mt-0.5">On request</div>
-                <p className="text-[11px] text-zinc-500 mt-1">Quotation within one working day, with installation scope.</p>
-              </div>
+            {/* Highlights */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              {product.highlights.map((h) => (
+                <div key={`${h.label}-${h.sub}`} className="bg-white border border-gray-200 rounded-2xl px-3 py-3 text-center">
+                  <div className="text-base font-extrabold text-gray-900">{h.label}</div>
+                  <div className="text-[11px] text-gray-500 font-medium mt-0.5">{h.sub}</div>
+                </div>
+              ))}
+            </div>
 
-              <div className="space-y-3">
-                <button
-                  onClick={() => setIsInquiryModalOpen(true)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#4ade80]/25 cursor-pointer"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                  <span>Order / Enquiry</span>
-                </button>
-
-                <a
-                  href={product.brochure}
-                  download
-                  className="w-full py-3 px-4 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
-                >
-                  <Download className="w-4 h-4 text-[#4ade80]" />
-                  <span>Download Brochure (PDF)</span>
-                </a>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <FaWhatsapp className="w-4 h-4 text-[#4ade80]" />
-                    <span>WhatsApp</span>
-                  </a>
-                  <a
-                    href={CONTACT.phoneHref}
-                    className="py-2.5 px-3 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Phone className="w-4 h-4 text-[#4ade80]" />
-                    <span>Call</span>
+            {/* CTAs */}
+            <div className="mt-6 bg-[#f2faf5] border border-[#00b14f]/20 rounded-2xl p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Price</div>
+                  <div className="text-xl font-extrabold text-gray-900">On request</div>
+                  <p className="text-xs text-gray-500 mt-0.5">Quotation within one working day, with installation scope.</p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+                  <button onClick={() => setIsInquiryModalOpen(true)} className={ctaPrimary}>
+                    <ShoppingCart className="w-4 h-4" />
+                    <span>Order / Enquiry</span>
+                  </button>
+                  <a href={product.brochure} download className={ctaSecondary}>
+                    <Download className="w-4 h-4 text-[#00b14f]" />
+                    <span>Download Brochure (PDF)</span>
                   </a>
                 </div>
               </div>
-
-              <ul className="space-y-2 text-xs text-zinc-300 border-t border-white/10 pt-4">
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4ade80]" />
-                  <span>Free consultation and site survey</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4ade80]" />
-                  <span>Installation and commissioning</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#4ade80]" />
-                  <span>Manufacturer warranty, AMC available</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SPEC HIGHLIGHTS CHIPS BAR ── */}
-      <section className="border-y border-white/10 bg-[#080808] py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-            {product.highlights.map((item) => (
-              <div key={`${item.label}-${item.sub}`} className="bg-[#0e0e0e] border border-white/10 rounded-2xl p-3 text-center flex flex-col justify-center">
-                <div className="text-sm font-black text-[#4ade80]">{item.label}</div>
-                <div className="text-[10px] text-zinc-400 font-semibold">{item.sub}</div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 pt-4 border-t border-[#00b14f]/15 text-sm">
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-gray-700 hover:text-[#0f7a3d]">
+                  <FaWhatsapp className="w-4 h-4 text-[#00b14f]" />
+                  WhatsApp
+                </a>
+                <a href={CONTACT.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-gray-700 hover:text-[#0f7a3d]">
+                  <Phone className="w-4 h-4 text-[#00b14f]" />
+                  {CONTACT.phone}
+                </a>
+                <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-1.5 font-semibold text-gray-700 hover:text-[#0f7a3d]">
+                  <Mail className="w-4 h-4 text-[#00b14f]" />
+                  {CONTACT.email}
+                </a>
               </div>
-            ))}
+            </div>
+
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-gray-600">
+              {["Free consultation and site survey", "Installation and commissioning", "Manufacturer warranty, AMC available"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-[#00b14f]" />
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ── DETAIL TABS SECTION (Description, Specifications, FAQ) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center gap-2 border-b border-white/10 pb-4 overflow-x-auto custom-scrollbar mb-8">
-          {(
-            [
-              ["description", "Description"],
-              ["specifications", "Specifications"],
-              ["faq", "FAQ"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                activeTab === key ? "bg-[#4ade80] text-black shadow-lg shadow-[#4ade80]/25" : "bg-[#121212] border border-white/10 text-zinc-300 hover:text-white"
-              }`}
-            >
+      {/* ── IN-PAGE NAV ── */}
+      <div className="sticky top-24 z-30 bg-white/95 backdrop-blur border-y border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto">
+          {[
+            ["#features", "Features"],
+            ["#specifications", "Specifications"],
+            ["#faq", "FAQ"],
+            ["#order", "Order"],
+          ].map(([href, label]) => (
+            <a key={href} href={href} className="px-4 py-3.5 text-sm font-semibold text-gray-600 hover:text-[#0f7a3d] border-b-2 border-transparent hover:border-[#00b14f] whitespace-nowrap transition-colors">
               {label}
-            </button>
+            </a>
           ))}
-          <a
-            href={product.brochure}
-            download
-            className="ml-auto shrink-0 px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-[#121212] border border-[#4ade80]/40 text-[#4ade80] hover:bg-[#4ade80]/10 transition-all flex items-center gap-2"
-          >
+          <a href={product.brochure} download className="ml-auto my-2 shrink-0 px-4 py-2 rounded-lg text-xs font-bold text-[#0f7a3d] bg-[#00b14f]/10 hover:bg-[#00b14f]/20 flex items-center gap-1.5 transition-colors">
             <FileText className="w-4 h-4" />
             <span>Brochure PDF</span>
           </a>
         </div>
+      </div>
 
-        {/* TAB 1: DESCRIPTION */}
-        {activeTab === "description" && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            <div className="bg-[#0c0c0c] border border-white/10 rounded-3xl p-6 md:p-8 space-y-4">
-              <h2 className="text-xl md:text-2xl font-black text-white tracking-tight">
-                {product.name}: {product.subtitle}
-              </h2>
-              <p className="text-zinc-300 text-xs md:text-sm leading-relaxed">{product.description}</p>
-
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm text-zinc-300 pt-2">
-                {product.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: SPECIFICATIONS, every section of the spec sheet */}
-        {activeTab === "specifications" && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {product.specSheetPending && (
-              <div className="bg-[#4ade80]/10 border border-[#4ade80]/30 rounded-2xl p-4 text-xs text-zinc-200">
-                Summary specification. The detailed specification sheet for the {product.name} is shared on request: use Order / Enquiry or download the brochure.
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {product.specs.map((section) => {
-                const Icon = SECTION_ICONS[section.title] ?? Layers;
-                return (
-                  <div key={section.title} className="bg-[#0c0c0c] border border-white/10 rounded-3xl p-6 space-y-4">
-                    <h3 className="text-sm font-black text-[#4ade80] uppercase tracking-wider flex items-center gap-2 border-b border-white/10 pb-3">
-                      <Icon className="w-4 h-4" />
-                      <span>{section.title}</span>
-                    </h3>
-                    <dl className="divide-y divide-white/5 text-xs">
-                      {section.rows.map((row) => (
-                        <div key={row.label} className="py-2 flex items-start justify-between gap-4">
-                          <dt className="text-zinc-400 shrink-0">{row.label}</dt>
-                          <dd className="font-bold text-white text-right">{row.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: FAQ */}
-        {activeTab === "faq" && (
-          <div className="max-w-4xl mx-auto space-y-4 animate-in fade-in duration-200">
-            {faqs.map((faq, idx) => (
-              <div key={faq.q} className="bg-[#0c0c0c] border border-white/10 rounded-2xl overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-5 text-left font-extrabold text-sm text-white flex items-center justify-between hover:bg-[#121212] transition-colors cursor-pointer"
-                >
-                  <span>{faq.q}</span>
-                  {openFaq === idx ? <ChevronUp className="w-4 h-4 text-[#4ade80]" /> : <ChevronDown className="w-4 h-4 text-zinc-400" />}
-                </button>
-                {openFaq === idx && <div className="p-5 pt-0 text-xs md:text-sm text-zinc-300 leading-relaxed border-t border-white/5">{faq.a}</div>}
-              </div>
-            ))}
-          </div>
-        )}
+      {/* ── FEATURES ── */}
+      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-40">
+        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">Key features</h2>
+        <p className="text-gray-600 mt-2">{product.subtitle}</p>
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          {product.features.map((f) => (
+            <li key={f} className="flex items-start gap-3 bg-[#f6f7f8] rounded-2xl p-4 text-sm text-gray-800">
+              <CheckCircle2 className="w-5 h-5 text-[#00b14f] shrink-0 mt-0.5" />
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ── ORDER / ENQUIRY STRIP ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div className="bg-[#0d0d0d] border border-[#4ade80]/30 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* ── SPECIFICATIONS ── */}
+      <section id="specifications" className="bg-[#f6f7f8] border-y border-gray-100 scroll-mt-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">Technical specification</h2>
+              <p className="text-gray-600 mt-2">As printed on the {product.name} specification sheet.</p>
+            </div>
+            <a href={product.brochure} download className={ctaSecondary}>
+              <Download className="w-4 h-4 text-[#00b14f]" />
+              <span>Spec sheet (PDF)</span>
+            </a>
+          </div>
+
+          {product.specSheetPending && (
+            <div className="mt-6 bg-white border border-[#00b14f]/30 rounded-2xl p-4 text-sm text-gray-700">
+              Summary specification. The detailed specification sheet for the {product.name} is shared on request: use Order / Enquiry or download the brochure.
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
+            {product.specs.map((section) => {
+              const Icon = SECTION_ICONS[section.title] ?? Layers;
+              return (
+                <div key={section.title} className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+                  <h3 className="flex items-center gap-2 px-5 py-3.5 bg-gray-900 text-white text-sm font-bold uppercase tracking-wider">
+                    <Icon className="w-4 h-4 text-[#00b14f]" />
+                    {section.title}
+                  </h3>
+                  <table className="w-full text-sm">
+                    <tbody>
+                      {section.rows.map((row, i) => (
+                        <tr key={row.label} className={i % 2 ? "bg-white" : "bg-[#fafafa]"}>
+                          <th scope="row" className="text-left font-semibold text-gray-600 px-5 py-2.5 w-[42%] align-top">
+                            {row.label}
+                          </th>
+                          <td className="text-gray-900 font-medium px-5 py-2.5 align-top">{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-40">
+        <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">Frequently asked questions</h2>
+        <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+          {faqs.map((faq, idx) => (
+            <div key={faq.q}>
+              <button
+                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                aria-expanded={openFaq === idx}
+                className="w-full py-4 text-left font-semibold text-gray-900 flex items-center justify-between gap-4 cursor-pointer hover:text-[#0f7a3d]"
+              >
+                <span>{faq.q}</span>
+                <ChevronDown className={`w-5 h-5 text-[#00b14f] shrink-0 transition-transform ${openFaq === idx ? "rotate-180" : ""}`} />
+              </button>
+              {openFaq === idx && <p className="pb-5 text-sm text-gray-600 leading-relaxed">{faq.a}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── ORDER ── */}
+      <section id="order" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 scroll-mt-40">
+        <div className="rounded-3xl bg-gray-900 text-white p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
-            <h3 className="text-lg md:text-xl font-black text-white">Order the {product.name} or ask for a quotation</h3>
-            <p className="text-xs text-zinc-400 mt-1">
-              Tell us the quantity and the site. We reply with price, delivery and installation scope. Or write to{" "}
-              <a href={`mailto:${CONTACT.email}`} className="text-[#4ade80] hover:underline">
-                {CONTACT.email}
-              </a>
-              .
-            </p>
+            <h2 className="text-xl md:text-2xl font-extrabold">Order the {product.name} or ask for a quotation</h2>
+            <p className="text-sm text-gray-300 mt-1">Tell us the quantity and the site. We reply with price, delivery and installation scope.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <button
-              onClick={() => setIsInquiryModalOpen(true)}
-              className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#4ade80]/20 cursor-pointer"
-            >
+            <button onClick={() => setIsInquiryModalOpen(true)} className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-[#00b14f] hover:bg-[#22c55e] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer">
               <Mail className="w-4 h-4" />
               <span>Order / Enquiry</span>
             </button>
-            <a
-              href={product.brochure}
-              download
-              className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
-            >
-              <Download className="w-4 h-4 text-[#4ade80]" />
+            <a href={product.brochure} download className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+              <Download className="w-4 h-4" />
               <span>Brochure</span>
             </a>
-            <a
-              href={CATALOGUE_PDF}
-              download
-              className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
-            >
-              <FileText className="w-4 h-4 text-[#4ade80]" />
+            <a href={CATALOGUE_PDF} download className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+              <FileText className="w-4 h-4" />
               <span>Full catalogue</span>
             </a>
           </div>
         </div>
       </section>
 
-      {/* ── RELATED PRODUCTS ── */}
+      {/* ── RELATED ── */}
       {related.length > 0 && (
-        <section className="border-t border-white/10 bg-[#080808] py-12 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-xl md:text-2xl font-black text-white tracking-tight mb-6">
-              Other {ac ? "AC" : "DC fast"} chargers
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section className="bg-[#f6f7f8] border-t border-gray-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-extrabold tracking-tight text-gray-900">Other {ac ? "AC" : "DC fast"} chargers</h2>
+              <Link href="/business/products" className="text-sm font-semibold text-[#0f7a3d] hover:underline inline-flex items-center gap-1">
+                All products <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
               {related.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/business/products/${p.id}`}
-                  className="bg-[#111111] border border-white/10 hover:border-[#4ade80]/50 rounded-2xl p-5 flex gap-4 items-center transition-all"
-                >
-                  <div className="w-20 h-24 shrink-0 bg-white rounded-xl p-2 flex items-center justify-center overflow-hidden">
+                <Link key={p.id} href={`/business/products/${p.id}`} className="bg-white border border-gray-200 hover:border-[#00b14f]/60 hover:shadow-lg rounded-2xl p-4 flex gap-4 items-center transition-all">
+                  <div className="w-24 h-28 shrink-0 bg-[#f6f7f8] rounded-xl p-2 flex items-center justify-center overflow-hidden">
                     <img src={p.images[0]} alt={p.imageAlt} className="w-full h-full object-contain" loading="lazy" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-black text-[#4ade80] uppercase tracking-wider">{p.power}</div>
-                    <div className="text-base font-black text-white leading-tight">{p.name}</div>
-                    <div className="text-xs text-zinc-400 line-clamp-2 mt-1">{p.subtitle}</div>
+                    <div className="text-[11px] font-bold text-[#0f7a3d] uppercase tracking-wider">{p.power}</div>
+                    <div className="text-lg font-extrabold text-gray-900 leading-tight">{p.name}</div>
+                    <div className="text-sm text-gray-600 line-clamp-2 mt-1">{p.subtitle}</div>
                   </div>
                 </Link>
               ))}
@@ -445,32 +408,20 @@ export default function ProductDetailClient() {
         </section>
       )}
 
-      {/* ── INSTALLATION PROCESS 6-STEP STEPPER ── */}
-      <section className="border-t border-white/10 bg-[#080808] py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-[#4ade80] text-xs font-black uppercase tracking-[0.3em]">Turnkey Deployment</span>
-            <h2 className="text-2xl md:text-4xl font-black text-white tracking-tight uppercase mt-1">
-              Installation <span className="text-[#4ade80]">Process</span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {[
-              { num: "01", title: "Consultation" },
-              { num: "02", title: "Site Survey" },
-              { num: "03", title: "Electrical Planning" },
-              { num: "04", title: "Installation" },
-              { num: "05", title: "Testing" },
-              { num: "06", title: "Go Live" },
-            ].map((step) => (
-              <div key={step.num} className="bg-[#0c0c0c] border border-white/10 rounded-2xl p-5 text-center space-y-2 hover:border-[#4ade80]/50 transition-all">
-                <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] font-black text-xs flex items-center justify-center mx-auto">{step.num}</div>
-                <h4 className="text-xs font-black text-white uppercase">{step.title}</h4>
-              </div>
-            ))}
-          </div>
+      {/* ── INSTALLATION PROCESS ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center">
+          <span className="text-[11px] font-bold tracking-[0.25em] text-[#0f7a3d] uppercase">Turnkey deployment</span>
+          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900 mt-2">Installation process</h2>
         </div>
+        <ol className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-8">
+          {["Consultation", "Site Survey", "Electrical Planning", "Installation", "Testing", "Go Live"].map((title, i) => (
+            <li key={title} className="bg-white border border-gray-200 rounded-2xl p-5 text-center">
+              <div className="w-10 h-10 rounded-full bg-[#00b14f]/10 text-[#0f7a3d] font-extrabold text-sm flex items-center justify-center mx-auto">{String(i + 1).padStart(2, "0")}</div>
+              <div className="text-sm font-bold text-gray-900 mt-3">{title}</div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ── PRODUCT ORDER / ENQUIRY MODAL ── */}

@@ -2,23 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-
-import {
-  Zap,
-  Shield,
-  Wifi,
-  Thermometer,
-  Award,
-  BatteryCharging,
-  Download,
-  Phone,
-  Mail,
-  ShoppingCart,
-  SlidersHorizontal,
-  FileText,
-} from "lucide-react";
+import { Zap, Download, Phone, Mail, ShoppingCart, FileText, ArrowRight, CheckCircle2, Wrench, Headset } from "lucide-react";
 import ProductInquiryModal from "@/components/ProductInquiryModal";
-import { products as catalogue, CATALOGUE_PDF, isAcProduct } from "./productData";
+import { products as catalogue, CATALOGUE_PDF, CONTACT, isAcProduct } from "./productData";
 
 /* ─────────────────────────────────────────
    PRODUCT DATA
@@ -50,7 +36,7 @@ const productsList: ProductItem[] = catalogue.map((d) => {
     tagline: d.subtitle,
     description: d.description,
     category: ac ? "ac" : "dc-fast",
-    specsHighlight: d.highlights.slice(0, 5).map((h) => `${h.label} ${h.sub}`),
+    specsHighlight: d.highlights.slice(0, 4).map((h) => `${h.label} ${h.sub}`),
     image: d.images[0] ?? "",
     alt: d.imageAlt,
     brochure: d.brochure,
@@ -61,7 +47,7 @@ const TABS = [
   { key: "all", label: "All Products" },
   { key: "dc-fast", label: "DC Fast Chargers" },
   { key: "ac", label: "AC Chargers" },
-];
+] as const;
 
 export default function ProductListingPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -74,6 +60,7 @@ export default function ProductListingPage() {
     if (activeCategory === "ac") return p.category === "ac";
     return true;
   });
+  const count = (key: string) => (key === "all" ? products.length : products.filter((p) => p.category === key).length);
 
   const productsSchema = {
     "@context": "https://schema.org",
@@ -103,251 +90,174 @@ export default function ProductListingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-white font-sans selection:bg-[#4ade80] selection:text-black">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productsSchema) }}
-      />
-      {/* ── HERO BANNER (WEBSITE DARK THEME) ── */}
-      <section className="relative w-full bg-black text-white py-14 overflow-hidden border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl">
-            <span className="text-[#4ade80] text-xs font-extrabold uppercase tracking-[0.25em] block mb-2">
-              Our Products
-            </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight mb-3">
-              DC Fast &amp; AC Chargers <span className="text-[#4ade80]">for Every Need</span>
-            </h1>
-            <p className="text-zinc-400 text-sm md:text-base leading-relaxed">
-              Make-in-India DC fast chargers from 30 kW to 240 kW and AC chargers from 3.3 kW to 22 kW. Every product page carries the full
-              specification, a brochure PDF to download and an Order / Enquiry form.
-            </p>
+    <main className="min-h-screen bg-white text-gray-900 font-sans selection:bg-[#00b14f] selection:text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productsSchema) }} />
+
+      {/* ── HERO ── */}
+      <section className="bg-gradient-to-b from-[#f2faf5] to-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-5 flex items-center gap-1.5">
+            <Link href="/" className="hover:text-[#00b14f]">Home</Link>
+            <span>/</span>
+            <Link href="/business" className="hover:text-[#00b14f]">Business</Link>
+            <span>/</span>
+            <span className="text-gray-900 font-semibold">Products</span>
+          </nav>
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="inline-block text-[11px] font-bold tracking-[0.25em] text-[#0f7a3d] uppercase bg-[#00b14f]/10 px-3 py-1 rounded-full">
+                Our Products
+              </span>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight mt-4">
+                EV Chargers <span className="text-[#00b14f]">Made in India</span>
+              </h1>
+              <p className="text-gray-600 text-sm md:text-base mt-4 leading-relaxed">
+                DC fast chargers from 30 kW to 240 kW and AC chargers from 3.3 kW to 22 kW. Every product page carries the full
+                specification, a brochure PDF to download and an Order / Enquiry form.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={CATALOGUE_PDF}
+                download
+                className="px-5 py-3 rounded-xl bg-[#00b14f] hover:bg-[#0f7a3d] text-white font-bold text-sm flex items-center gap-2 transition-colors shadow-md shadow-[#00b14f]/20"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Full Catalogue (PDF)</span>
+              </a>
+              <a
+                href={CONTACT.phoneHref}
+                className="px-5 py-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 font-bold text-sm flex items-center gap-2 transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#00b14f]" />
+                <span>{CONTACT.phone}</span>
+              </a>
+            </div>
           </div>
-          <a
-            href={CATALOGUE_PDF}
-            download
-            className="shrink-0 px-5 py-3 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center gap-2 transition-all shadow-lg shadow-[#4ade80]/20"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download Full Catalogue (PDF)</span>
-          </a>
         </div>
       </section>
 
-      {/* ── PRODUCT CONTENT CONTAINER (WEBSITE DARK THEME) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        
-        {/* Category Tabs & Compare Button Header */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b border-white/10 mb-8">
-          {/* Tabs */}
-          <div className="flex items-center gap-6 overflow-x-auto w-full sm:w-auto">
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveCategory(tab.key)}
-                className={`py-2 text-sm font-bold transition-all relative cursor-pointer whitespace-nowrap ${
-                  activeCategory === tab.key
-                    ? "text-[#4ade80]"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                {tab.label}
-                {activeCategory === tab.key && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#4ade80] rounded-full shadow-[0_0_8px_rgba(74,222,128,0.6)]" />
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Compare Models */}
-          <button className="flex items-center gap-2 border border-white/15 rounded-lg px-4 py-2 text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/5 transition-colors shadow-sm shrink-0">
-            <SlidersHorizontal className="w-4 h-4 text-[#4ade80]" />
-            <span>Compare Models</span>
-          </button>
-        </div>
-
-        {/* ── 3-COLUMN PRODUCT CARDS GRID (EXACT LAYOUT FROM IMAGE + WEBSITE GREEN COLOR) ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {filteredProducts.map((p) => (
-            <div
-              key={p.id}
-              className={`bg-[#111111] rounded-2xl p-5 border flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 relative ${
-                p.isBestSeller
-                  ? "border-[#4ade80]/60 shadow-lg shadow-[#4ade80]/15"
-                  : "border-white/10 hover:border-white/20 shadow-sm"
+      {/* ── FILTER BAR ── */}
+      <section className="sticky top-24 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveCategory(tab.key)}
+              className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                activeCategory === tab.key ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {/* Card Badges Header */}
-              <div className="flex items-center justify-between mb-4">
-                <span className="bg-[#4ade80] text-black text-[11px] font-black tracking-wider px-2.5 py-1 rounded uppercase shadow-sm">
+              {tab.label}
+              <span className={`ml-2 text-xs ${activeCategory === tab.key ? "text-gray-300" : "text-gray-500"}`}>{count(tab.key)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ── PRODUCT GRID ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProducts.map((p) => (
+            <article
+              key={p.id}
+              className="group bg-white rounded-2xl border border-gray-200 hover:border-[#00b14f]/60 hover:shadow-xl hover:shadow-[#00b14f]/5 transition-all duration-300 flex flex-col overflow-hidden"
+            >
+              <Link href={`/business/products/${p.id}`} className="relative block bg-[#f6f7f8] h-60 p-6">
+                {p.image && (
+                  <img
+                    src={p.image}
+                    alt={p.alt || p.model}
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                )}
+                <span className="absolute top-4 left-4 text-[11px] font-bold tracking-wider text-[#0f7a3d] bg-white border border-[#00b14f]/30 px-2.5 py-1 rounded-full">
                   {p.badge}
                 </span>
                 {p.isBestSeller && (
-                  <span className="bg-emerald-500 text-white text-[10px] font-black tracking-wider px-2.5 py-0.5 rounded uppercase shadow-sm">
-                    BEST SELLER
+                  <span className="absolute top-4 right-4 text-[10px] font-extrabold tracking-widest text-white bg-[#00b14f] px-2.5 py-1 rounded-full uppercase">
+                    Best seller
                   </span>
                 )}
-              </div>
+              </Link>
 
-              {/* Card Body: Image Left + Content Right */}
-              <div className="flex gap-4 items-start mb-6">
-                {/* Left: Product Image */}
-                <div className="relative w-36 sm:w-40 h-52 shrink-0 bg-white border border-white/10 rounded-xl p-2 flex items-center justify-center overflow-hidden">
-                  {p.image ? (
-                    <img
-                      src={p.image}
-                      alt={p.alt || p.model}
-                      className="w-full h-full object-contain p-1"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-zinc-600 gap-1 p-2">
-                      <Zap className="w-8 h-8 text-[#4ade80]/40" />
-                      <span className="text-[10px] font-bold text-center text-zinc-500">No Image Uploaded</span>
-                    </div>
-                  )}
+              <div className="p-5 flex flex-col flex-1">
+                <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">
+                  <Link href={`/business/products/${p.id}`} className="hover:text-[#0f7a3d]">{p.model}</Link>
+                </h2>
+                <p className="text-sm text-gray-600 mt-1">{p.tagline}</p>
+
+                <ul className="mt-4 space-y-1.5">
+                  {p.specsHighlight.map((s) => (
+                    <li key={s} className="flex items-center gap-2 text-sm text-gray-700">
+                      <CheckCircle2 className="w-4 h-4 text-[#00b14f] shrink-0" />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto pt-5 flex items-center gap-2">
+                  <Link
+                    href={`/business/products/${p.id}`}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-gray-900 hover:bg-black text-white font-bold text-sm whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <span>View Details</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <button
+                    onClick={() => setSelectedProduct(p)}
+                    className="py-2.5 px-3 rounded-xl bg-[#00b14f]/10 hover:bg-[#00b14f]/20 text-[#0f7a3d] font-bold text-sm whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    title="Order / Enquiry"
+                  >
+                    <ShoppingCart className="w-4 h-4" />
+                    <span>Order</span>
+                  </button>
+                  <a
+                    href={p.brochure}
+                    download
+                    className="p-2.5 rounded-xl border border-gray-200 hover:border-[#00b14f] text-gray-700 hover:text-[#0f7a3d] transition-colors"
+                    title={`Download the ${p.model} brochure (PDF)`}
+                    aria-label={`Download the ${p.model} brochure (PDF)`}
+                  >
+                    <FileText className="w-4 h-4" />
+                  </a>
                 </div>
-
-                {/* Right: Model Name, Tagline & Specs List */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xl font-black text-white tracking-tight leading-none mb-1">
-                    {p.model}
-                  </h3>
-                  <p className="text-xs font-semibold text-[#4ade80] mb-4 line-clamp-1">
-                    {p.tagline}
-                  </p>
-
-                  {/* Bullet Specs List */}
-                  <ul className="space-y-2 text-xs text-zinc-300">
-                    {p.specsHighlight.map((spec, sIdx) => (
-                      <li key={sIdx} className="flex items-start gap-2 leading-snug">
-                        <Zap className="w-3.5 h-3.5 text-[#4ade80] shrink-0 mt-0.5" />
-                        <span className="text-[11px] font-medium text-zinc-300">{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-              {/* Card Footer Buttons: View Details + Cart Order Inquiry */}
-              <div className="flex items-center gap-3 pt-2">
-                <Link
-                  href={`/business/products/${p.id}`}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold text-center transition-all shadow-sm ${
-                    p.isBestSeller
-                      ? "bg-[#4ade80] hover:bg-[#22c55e] text-black"
-                      : "bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-white/15 text-white"
-                  }`}
-                >
-                  View Details
-                </Link>
-
-                <button
-                  onClick={() => setSelectedProduct(p)}
-                  className="py-2.5 px-3 rounded-xl border border-[#4ade80]/40 text-[#4ade80] hover:bg-[#4ade80]/15 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer text-xs font-extrabold"
-                  title="Order / Enquiry"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                  <span>Order</span>
-                </button>
-
-                <a
-                  href={p.brochure}
-                  download
-                  className="p-2.5 rounded-xl border border-white/15 text-white hover:bg-white/5 transition-all flex items-center justify-center shrink-0"
-                  title={`Download the ${p.model} brochure (PDF)`}
-                  aria-label={`Download the ${p.model} brochure (PDF)`}
-                >
-                  <FileText className="w-4 h-4 text-[#4ade80]" />
-                </a>
+      {/* ── WHY RELUX ── */}
+      <section className="bg-[#f6f7f8] border-y border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { icon: Zap, title: "Made in India, proven on our own network", text: "The same chargers run Relux charging stations across the country." },
+            { icon: Wrench, title: "Turnkey installation", text: "Site survey, electrical planning, installation, testing and go-live by our team." },
+            { icon: Headset, title: "Service and AMC", text: "Manufacturer warranty, remote monitoring over OCPP 1.6 and annual maintenance contracts." },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="bg-white rounded-2xl border border-gray-200 p-6 flex gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#00b14f]/10 text-[#0f7a3d] flex items-center justify-center shrink-0">
+                <Icon className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-gray-900">{title}</h3>
+                <p className="text-sm text-gray-600 mt-1">{text}</p>
               </div>
             </div>
           ))}
         </div>
-
-        {/* ── KEY FEATURES HIGHLIGHT STRIP (WEBSITE DARK THEME) ── */}
-        <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 mb-12">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
-
-            <div className="flex flex-col items-center text-center p-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <BatteryCharging className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">&gt; 95% Efficiency</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">High performance with minimum energy loss</p>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 pt-4 sm:pt-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <Zap className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">Power Factor &ge; 0.99</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">Low THD &le; 5% for grid stability</p>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 pt-4 sm:pt-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <Shield className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">Advanced Safety</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">Over voltage, under voltage, short circuit &amp; more</p>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 pt-4 sm:pt-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <Wifi className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">OCPP 1.6 Ready</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">Seamless integration with any CMS</p>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 pt-4 sm:pt-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <Award className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">Make in India</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">Designed &amp; manufactured in Chennai, India</p>
-            </div>
-
-            <div className="flex flex-col items-center text-center p-2 pt-4 sm:pt-2">
-              <div className="w-10 h-10 rounded-full bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center mb-2">
-                <Thermometer className="w-5 h-5" />
-              </div>
-              <h4 className="text-xs font-bold text-white mb-0.5">Wide Operating Range</h4>
-              <p className="text-[11px] text-zinc-400 leading-tight">-10°C to +50°C, Up to 95% RH</p>
-            </div>
-
-          </div>
-        </div>
-
       </section>
 
-      {/* ── BOTTOM DARK CTA BANNER (WEBSITE GREEN ACCENT) ── */}
-      <section className="bg-[#0d0d0d] border-t border-white/10 py-10 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#4ade80]/15 text-[#4ade80] flex items-center justify-center shrink-0">
-              <Zap className="w-6 h-6 fill-[#4ade80]" />
-            </div>
-            <div>
-              <h3 className="text-base md:text-lg font-black text-white">
-                Need help choosing the right charger?
-              </h3>
-              <p className="text-xs text-zinc-400">
-                Our experts are here to help you build the perfect EV charging network.
-              </p>
-            </div>
+      {/* ── CTA ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="rounded-3xl bg-gray-900 text-white p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 className="text-xl md:text-2xl font-extrabold">Need help choosing the right charger?</h3>
+            <p className="text-sm text-gray-300 mt-1">Tell us the site and the vehicles. We recommend the model, quote the price and handle the installation.</p>
           </div>
-
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <a
-              href="tel:04449521212"
-              className="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#4ade80]" />
-              <span>Talk to Expert</span>
-            </a>
-
             <button
               onClick={() =>
                 setSelectedProduct({
@@ -363,19 +273,25 @@ export default function ProductListingPage() {
                   brochure: CATALOGUE_PDF,
                 })
               }
-              className="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-[#4ade80] hover:bg-[#22c55e] text-black font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#4ade80]/20 cursor-pointer"
+              className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-[#00b14f] hover:bg-[#22c55e] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Mail className="w-3.5 h-3.5" />
+              <Mail className="w-4 h-4" />
               <span>Request a Quote</span>
             </button>
-
+            <a
+              href={CONTACT.phoneHref}
+              className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              <span>Talk to an Expert</span>
+            </a>
             <a
               href={CATALOGUE_PDF}
               download
-              className="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all"
+              className="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#4ade80]" />
-              <span>Download Catalogue (PDF)</span>
+              <Download className="w-4 h-4" />
+              <span>Catalogue (PDF)</span>
             </a>
           </div>
         </div>

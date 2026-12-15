@@ -8,7 +8,7 @@ import HomeAbout from "./include/about";
 import HomeCTABanner from "./include/cta-banner";
 import HomePartners from "./include/partners";
 import HomeBusiness from "./include/business";
-import HomeUpdates, { type BlogPost } from "./include/updates";
+import HomeUpdates, { type BlogPost, type HomeBlogCard } from "./include/updates";
 import SimpleABC from "./include/simple-abc";
 import HomeAppFeature from "./include/app-feature";
 import HomeContactCTA from "./include/contact-cta";
@@ -136,8 +136,13 @@ export default async function Home() {
     fetchApiList<{ locations?: number; charge_points?: number; now_building?: number }>("/api/network-stats/"),
   ]);
   // The carousel shows 10 cards with a short snippet; sending full blog bodies made the home HTML ~400 KB
-  const homeBlogCards = blogs.slice(0, 10).map((p) => ({
-    ...p,
+  // Only the fields a card shows (no full content, subtopics or dates), to keep the home page HTML small.
+  const homeBlogCards: HomeBlogCard[] = blogs.slice(0, 10).map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    image: p.image,
+    alt_text: p.alt_text,
     excerpt: (p.excerpt || "").slice(0, 400),
     content: p.excerpt ? "" : (p.content || "").replace(/<[^>]+>/g, " ").slice(0, 400),
   }));

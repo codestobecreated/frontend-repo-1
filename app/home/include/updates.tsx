@@ -21,6 +21,10 @@ export interface BlogPost {
   slug: string;
 }
 
+// What one home blog card shows. The home page sends only these fields, so the full article text and subtopics
+// of every blog are not copied into the page.
+export type HomeBlogCard = Pick<BlogPost, "id" | "slug" | "title" | "image" | "alt_text" | "excerpt" | "content">;
+
 type PaginatedResponse<T> = {
   next?: string | null;
   results?: T[];
@@ -51,8 +55,8 @@ async function fetchRecentBlogItems(): Promise<BlogPost[]> {
 }
 
 // `initialPosts` comes from the build (app/home/page.tsx) so the carousel is in the static HTML.
-export default function HomeUpdates({ initialPosts }: { initialPosts?: BlogPost[] }) {
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => (initialPosts ?? []).slice(0, 10));
+export default function HomeUpdates({ initialPosts }: { initialPosts?: HomeBlogCard[] }) {
+  const [blogPosts, setBlogPosts] = useState<HomeBlogCard[]>(() => (initialPosts ?? []).slice(0, 10));
   const [loading, setLoading] = useState(!initialPosts);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -172,15 +176,15 @@ export default function HomeUpdates({ initialPosts }: { initialPosts?: BlogPost[
                     className="group flex flex-col bg-[#0a0a0a] rounded-3xl overflow-hidden border border-white/5 hover:border-[#00b14f]/30 transition-all duration-500 h-full cursor-pointer"
                   >
                     {/* Image Container */}
-                    <div className="relative aspect-16/10 overflow-hidden shrink-0">
+                    <div className="relative aspect-video overflow-hidden shrink-0 bg-black">
                       <img
                         src={post.image ? (post.image.startsWith('http') ? mediaThumb(post.image, 640) : (post.image.startsWith('/') ? post.image : `/${post.image}`)) : "/blog/blog_img.webp"}
                         alt={post.alt_text || post.title}
                         loading="lazy"
                         decoding="async"
                         width={640}
-                        height={400}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        height={360}
+                        className="w-full h-full object-contain"
                         onError={(e) => {
                           e.currentTarget.src = "/blog/blog_img.webp";
                         }}
@@ -192,12 +196,6 @@ export default function HomeUpdates({ initialPosts }: { initialPosts?: BlogPost[
                       <h3 className="text-lg md:text-xl font-bold text-white mb-3 leading-snug line-clamp-2">
                         {post.title}
                       </h3>
-
-                      {post.created_at && (
-                        <time dateTime={post.created_at} className="text-white/40 text-xs font-normal mb-2 block">
-                          {new Date(post.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase()}
-                        </time>
-                      )}
 
                       {(post.excerpt || post.content) && (
                         <p className="text-white/50 text-xs sm:text-sm leading-relaxed mb-6 line-clamp-2 font-normal">

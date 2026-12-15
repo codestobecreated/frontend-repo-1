@@ -52,12 +52,37 @@ const CAAS_FAQS = [
   },
 ];
 
+const PAGE_URL = `${SITE_URL}/business/caas`;
+const PAGE_NAME = "Charger as a Service (CaaS) - Lease an EV Charger | Relux Electric";
+const PAGE_DESCRIPTION =
+  "Explore Relux Electric's Charger as a Service (CaaS) model. Lease EV chargers without purchasing them upfront, retain charging revenue during the lease period and gain charger ownership after the lease tenure.";
+// Search phrases this page targets (also in the WebPage schema below)
+const CAAS_KEYWORDS = [
+  "Charger as a Service",
+  "CaaS EV Charging",
+  "EV Charger Leasing in India",
+  "EV Charging Station on Lease",
+  "EV Charger Lease Model",
+  "EV Charging Business Model",
+  "EV Charging Station Without Buying a Charger",
+  "EV Charging Revenue Retention",
+  "EV Charging Station Ownership Transfer",
+  "EV Charging Infrastructure Leasing",
+  "EV Charging Business Partnership",
+  "EV Charging Station for Landowners",
+  "EV Charging Solutions for Commercial Locations",
+  "EV Charging Solutions for Highway Locations",
+  "Relux Electric CaaS",
+  "Relux Electric Charger Leasing",
+];
+
 export const metadata: Metadata = {
   title: "Charger as a Service (CaaS) - Lease an EV Charger | Relux Electric",
   description:
     "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
   keywords: [
     ...topicsFor("/business/caas"),
+    ...CAAS_KEYWORDS,
     "Charger as a Service",
     "CaaS EV charger",
     "lease EV charger India",
@@ -78,27 +103,42 @@ export const metadata: Metadata = {
 };
 
 export default function CaasPage() {
+  // Organization (#organization) and WebSite (#website) are declared once, site-wide, in app/layout.tsx with the same
+  // @ids, so this page only references them. The FAQ schema is built from CAAS_FAQS, the same list the page shows.
   const caasSchema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": `${SITE_URL}/business/caas#webpage`,
-        "keywords": topicsFor("/business/caas").join(", "),
-        "url": `${SITE_URL}/business/caas`,
-        "name": "Charger as a Service (CaaS) | Relux Electric",
-        "description": "Lease and own your EV charger with RELUX. You build the location, we provide the charger, and you retain the charging revenue.",
+        "@id": `${PAGE_URL}#webpage`,
+        "url": PAGE_URL,
+        "name": PAGE_NAME,
+        "description": PAGE_DESCRIPTION,
+        "isPartOf": { "@id": `${SITE_URL}/#website` },
+        "about": { "@id": `${SITE_URL}/#organization` },
         "publisher": { "@id": `${SITE_URL}/#organization` },
+        "mainEntity": { "@id": `${PAGE_URL}#service` },
+        "keywords": Array.from(new Set([...CAAS_KEYWORDS, ...topicsFor("/business/caas")])),
       },
       {
         "@type": "Service",
-        "@id": `${SITE_URL}/business/caas#service`,
+        "@id": `${PAGE_URL}#service`,
         "name": "Charger as a Service (CaaS)",
+        "serviceType": "EV Charger Leasing and Charging Infrastructure Service",
+        "description":
+          "Relux Electric provides an EV Charger as a Service model that allows location owners to lease EV chargers instead of purchasing them upfront. Partners provide land, power and required civil infrastructure, while Relux provides the charger, canopy, installation, maintenance, software, backend systems and ongoing support. Partners retain charging revenue during the lease period and receive charger ownership after the lease tenure is completed.",
         "provider": { "@id": `${SITE_URL}/#organization` },
-        "areaServed": "IN",
-        "description": "Subscription & operational leasing model for high-uptime EV chargers with turnkey CMS software and maintenance.",
+        "areaServed": { "@type": "Country", "name": "India" },
+        "audience": {
+          "@type": "Audience",
+          "audienceType":
+            "Landowners, commercial property owners, highway property owners and businesses with suitable EV charging locations",
+        },
       },
-      faqJsonLd(`${SITE_URL}/business/caas#faq`, CAAS_FAQS),
+      {
+        ...faqJsonLd(`${PAGE_URL}#caas-faq`, CAAS_FAQS),
+        "isPartOf": { "@id": `${PAGE_URL}#webpage` },
+      },
     ],
   };
 

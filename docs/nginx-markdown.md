@@ -53,6 +53,22 @@ Leave everything else as it is, then save. CloudPanel tests the config (`nginx -
   `Accept` header decides. If a Cloudflare "Cache Everything" rule is ever added, exclude these pages from it or
   agents and browsers could be served each other's version.
 
+## Link header on the homepage
+
+So agents can discover these resources from the homepage response itself (RFC 8288), replace the existing
+`location = /` block with:
+
+```nginx
+    location = / {
+        add_header Link '<https://reluxelectric.com/index.md>; rel="alternate"; type="text/markdown", <https://reluxelectric.com/llms.txt>; rel="describedby"; type="text/plain"' always;
+        try_files /index.html =404;
+    }
+```
+
+An `add_header` inside a location drops headers inherited from the server/http level. That is safe here: the
+security headers (`x-frame-options`, `x-content-type-options`, `x-xss-protection`) are added by Cloudflare, not
+Nginx (they are also present on `/_next/` files, whose location has its own `add_header`).
+
 ## Check after saving
 
 Markdown for agents (expect `content-type: text/markdown; charset=utf-8`):
@@ -65,6 +81,12 @@ curl.exe -sI -A "Mozilla/5.0" -H "Accept: text/markdown" https://reluxelectric.c
 curl.exe -sI -A "Mozilla/5.0" -H "Accept: text/markdown" https://reluxelectric.com/activity-hub/blogs
 ```
 
+Homepage Link header (expect a `link:` line naming index.md and llms.txt):
+
+```powershell
+curl.exe -sI -A "Mozilla/5.0" https://reluxelectric.com/
+```
+
 HTML for browsers, unchanged (expect `content-type: text/html`):
 
 ```powershell
@@ -73,4 +95,5 @@ curl.exe -sI -A "Mozilla/5.0" -H "Accept: text/html" https://reluxelectric.com/a
 
 ## Undo
 
-Delete the block from the Vhost and save. The `.md` files do no harm on their own.
+Delete the Markdown block (and the `add_header Link` line) from the Vhost and save. The `.md` files do no harm on
+their own.

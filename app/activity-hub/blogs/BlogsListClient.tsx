@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -53,13 +53,13 @@ function getApiItems<T>(data: unknown): T[] {
   return [];
 }
 
-async function fetchAllApiItems<T>(path: string): Promise<T[]> {
+async function fetchAllApiItems<T>(path: string, signal?: AbortSignal): Promise<T[]> {
   const items: T[] = [];
   let url: string | null = new URL(path, BASE_URL).toString();
 
   while (url) {
     const currentUrl = url;
-    const response: Response = await fetch(currentUrl, { cache: "no-store" });
+    const response: Response = await fetch(currentUrl, { cache: "no-store", signal });
 
     if (!response.ok) {
       throw new Error(`Failed to fetch ${currentUrl}: ${response.status}`);
@@ -81,19 +81,30 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialPosts);
   const [loading, setLoading] = useState(initialPosts.length === 0);
 
+  const hasInitialPosts = useRef(initialPosts.length > 0);
+
   useEffect(() => {
+    // Cancelled when the page is left, so leaving mid-refresh is not reported as "Failed to fetch".
+    const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const blogs = await fetchAllApiItems<BlogPost>("/api/blogs/");
+        const blogs = await fetchAllApiItems<BlogPost>("/api/blogs/", controller.signal);
         setBlogPosts(blogs);
       } catch (error) {
-        console.error("Error fetching blogs data:", error);
+        if (controller.signal.aborted) return;
+        if (hasInitialPosts.current) {
+          // The page already shows the posts built into it; a failed refresh only means they may be slightly old.
+          console.warn("Blogs refresh failed; showing the posts from the page.", error);
+        } else {
+          console.error("Error fetching blogs data:", error);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchData();
+    return () => controller.abort();
   }, []);
 
   const formatDate = (dateString: string) => {

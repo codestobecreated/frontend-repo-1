@@ -5,12 +5,36 @@ import { SITE_URL } from "@/app/ui/baceurl";
 
 import { topicsFor } from "@/app/ui/pageIndex";
 
+const PAGE_URL = `${SITE_URL}/business/zero-investment`;
+const PAGE_NAME = "Zero Investment EV Charging Station Business | Relux Electric";
+const PAGE_DESCRIPTION =
+  "Partner with Relux Electric to set up a zero-investment EV charging station at your location. Generate additional income through a revenue-sharing model with installation, operations and technical support.";
+// Search phrases this page targets (also in the WebPage schema below)
+const ZERO_INVESTMENT_KEYWORDS = [
+  "Zero Investment EV Charging Station",
+  "Zero Investment EV Charging Business in India",
+  "EV Charging Station Without Investment",
+  "EV Charging Business Without Investment",
+  "Zero Investment EV Charging Franchise",
+  "EV Charging Station Revenue Sharing Model",
+  "EV Charging Location Partner",
+  "EV Charger Hosting Business",
+  "EV Charging Station Business Opportunity",
+  "EV Charging Partnership in India",
+  "EV Charging Station for Landowners",
+  "EV Charging Station for Commercial Properties",
+  "EV Charging Station for Highway Locations",
+  "Relux Electric Zero Investment Model",
+  "Relux Electric Business Partnership",
+];
+
 export const metadata: Metadata = {
   title: "Zero Investment EV Charging Station Business | Relux",
   description:
     "Host a Relux DC fast charger on your land, hotel or mall with zero investment. Relux funds, installs and maintains it; you earn a revenue share.",
   keywords: [
     ...topicsFor("/business/zero-investment"),
+    ...ZERO_INVESTMENT_KEYWORDS,
     "zero investment EV charging",
     "EV franchise zero cost",
     "partner with Relux Electric",
@@ -30,25 +54,42 @@ export const metadata: Metadata = {
 };
 
 export default function ZeroInvestmentPage() {
+  // Organization (#organization) and WebSite (#website) are declared once, site-wide, in app/layout.tsx with the same
+  // @ids, so this page only references them instead of repeating them.
   const zeroSchema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": `${SITE_URL}/business/zero-investment#webpage`,
-        "keywords": topicsFor("/business/zero-investment").join(", "),
-        "url": `${SITE_URL}/business/zero-investment`,
-        "name": "Zero Investment EV Charging Station Business | Relux",
-        "description": "Host a Relux DC fast charger on your land, hotel or mall with zero investment. Relux funds, installs and maintains it; you earn a revenue share.",
+        "@id": `${PAGE_URL}#webpage`,
+        "url": PAGE_URL,
+        "name": PAGE_NAME,
+        "description": PAGE_DESCRIPTION,
+        "isPartOf": { "@id": `${SITE_URL}/#website` },
+        "about": { "@id": `${SITE_URL}/#organization` },
         "publisher": { "@id": `${SITE_URL}/#organization` },
+        "mainEntity": { "@id": `${PAGE_URL}#service` },
+        "keywords": Array.from(new Set([...ZERO_INVESTMENT_KEYWORDS, ...topicsFor("/business/zero-investment")])),
       },
       {
         "@type": "Service",
-        "@id": `${SITE_URL}/business/zero-investment#service`,
-        "name": "Zero Investment Host Partner Program",
+        "@id": `${PAGE_URL}#service`,
+        "name": "Zero Investment EV Charging Station Model",
+        "serviceType": "Zero Investment EV Charging Station Partnership",
+        "description":
+          "Relux Electric offers a zero-investment EV charging station partnership for location owners. Partners can use their available space to generate additional income through a revenue-sharing model, while Relux manages installation, operations and technical support.",
         "provider": { "@id": `${SITE_URL}/#organization` },
-        "areaServed": "IN",
-        "description": "Host EV fast chargers on your land or commercial property with 0% capital expenditure and earn monthly revenue share.",
+        "areaServed": { "@type": "Country", "name": "India" },
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "Landowners, highway property owners, hotels and commercial property owners",
+        },
+        "offers": {
+          "@type": "Offer",
+          "name": "Zero Investment EV Charging Station Partnership",
+          "description":
+            "EV charging station location partnership with no upfront investment cost, based on the applicable revenue-sharing terms.",
+        },
       },
     ],
   };

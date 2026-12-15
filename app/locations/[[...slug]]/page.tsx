@@ -156,6 +156,25 @@ function withoutPlaceholderRatings(station: Station): Station {
   return rest;
 }
 
+// Station fields the map/list (include/locationmap.tsx) reads. Everything else the API sends (FAQ, about text,
+// SEO title/keywords/description, ...) is only needed for this page's schema and meta, so it is not copied into
+// the HTML as map props (~286 KB). The map also re-fetches /api/locations/ in the browser after loading.
+// avg_rating / total_reviews are left out on purpose: they are API placeholders (see withoutPlaceholderRatings).
+const MAP_STATION_FIELDS = [
+  "id", "name", "address", "city", "country", "latitude", "longitude", "status", "facilities", "image",
+  "charger_connector", "charger_power", "charger_count", "google_map_url", "google_business_url",
+  "google_place_id", "reviews", "created_at",
+] as const;
+
+function forMap(station: Station) {
+  const out: Record<string, unknown> = {};
+  for (const key of MAP_STATION_FIELDS) {
+    const value = (station as unknown as Record<string, unknown>)[key];
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 // Ratings are emitted only from real on-site reviews; the API's default avg_rating/total_reviews are placeholders.
@@ -299,7 +318,7 @@ export default async function LocationsPage({ params }: Props) {
       style={{ fontFamily: '"Poppins", "Poppins Fallback", var(--font-poppins), sans-serif' }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(hubSchema) }} />
-      <LocationMap stationCount={stations.length || undefined} initialStations={stations.map(withoutPlaceholderRatings) as any} />
+      <LocationMap stationCount={stations.length || undefined} initialStations={stations.map(forMap) as any} />
     </main>
   );
 }

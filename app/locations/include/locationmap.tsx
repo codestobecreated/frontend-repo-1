@@ -60,6 +60,49 @@ interface Station {
   reviews?: Review[];
 }
 
+// The station list repeats the same three icons on every row (125+ rows). Each drawing is defined once in a hidden
+// <svg> and every row points to it with <use>, keeping the same <svg> wrapper react-icons renders (size, classes,
+// currentColor), so the rows look exactly as before but the page HTML is ~100 KB smaller.
+// Drawings copied from react-icons: IoMdBatteryCharging (Ionicons, MIT), FaMapMarkerAlt and FaChevronRight
+// (Font Awesome Free, CC BY 4.0).
+const LIST_ICONS = {
+  battery: { viewBox: "0 0 512 512", d: "M338.2 76.8h-37.4V32h-89.6v44.8h-37.4c-16.4 0-29.8 13.4-29.8 29.8V450c0 16.6 13.4 30 29.8 30H338c16.6 0 30-13.4 30-29.8V106.6c0-16.4-13.4-29.8-29.8-29.8zM233.6 435.2V312h-44.8l89.6-168v123.2h44.8l-89.6 168z" },
+  marker: { viewBox: "0 0 384 512", d: "M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z" },
+  chevron: { viewBox: "0 0 320 512", d: "M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z" },
+} as const;
+type ListIconName = keyof typeof LIST_ICONS;
+
+function ListIconSprite() {
+  return (
+    <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
+      <defs>
+        {(Object.keys(LIST_ICONS) as ListIconName[]).map((name) => (
+          <symbol key={name} id={`rx-list-${name}`} viewBox={LIST_ICONS[name].viewBox}>
+            <path d={LIST_ICONS[name].d} />
+          </symbol>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
+function ListIcon({ name, size, className }: { name: ListIconName; size: number; className?: string }) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="currentColor"
+      strokeWidth="0"
+      viewBox={LIST_ICONS[name].viewBox}
+      className={className}
+      height={size}
+      width={size}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <use href={`#rx-list-${name}`} />
+    </svg>
+  );
+}
+
 const generateSlug = (name: string, city: string) => {
   const combined = `${name}-${city}`;
   return combined
@@ -674,6 +717,7 @@ const LocationMapPro = ({ stationCount, initialStations }: { stationCount?: numb
             {filteredStations.length} Station
             {filteredStations.length !== 1 ? "s" : ""} Found
           </p>
+          <ListIconSprite />
           <AnimatePresence>
             {filteredStations.map((station, i) => (
               <motion.div
@@ -710,7 +754,8 @@ const LocationMapPro = ({ stationCount, initialStations }: { stationCount?: numb
                       : "bg-orange-500/10"
                   }`}
                 >
-                  <IoMdBatteryCharging
+                  <ListIcon
+                    name="battery"
                     className={
                       station.status === "active"
                         ? "text-[#00b14f]"
@@ -741,7 +786,7 @@ const LocationMapPro = ({ stationCount, initialStations }: { stationCount?: numb
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="flex items-center gap-1 text-[10px] text-white/40 lg:text-black/40 dark:lg:text-white/40">
-                      <FaMapMarkerAlt size={8} /> {station.city}
+                      <ListIcon name="marker" size={8} /> {station.city}
                     </span>
                     <span
                       className={`text-[8px] font-black px-1.5 py-0.5 rounded ${
@@ -759,7 +804,8 @@ const LocationMapPro = ({ stationCount, initialStations }: { stationCount?: numb
                 </div>
 
                 {/* Arrow */}
-                <FaChevronRight
+                <ListIcon
+                  name="chevron"
                   size={10}
                   className={`shrink-0 transition-all ${
                     selectedStation?.id === station.id

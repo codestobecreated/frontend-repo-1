@@ -112,7 +112,7 @@ function FeaturedCard({ post }: { post: BlogCard }) {
   );
 }
 
-function BlogCardView({ post, hidden }: { post: BlogCard; hidden?: boolean }) {
+export function BlogCardView({ post, hidden }: { post: BlogCard; hidden?: boolean }) {
   return (
     <Link
       href={`/activity-hub/blogs/${post.slug}`}

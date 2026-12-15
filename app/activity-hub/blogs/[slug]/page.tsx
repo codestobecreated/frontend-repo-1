@@ -1,6 +1,7 @@
 import BlogDetailClient, { type BlogDetail } from "./BlogDetailClient";
 import { BASE_URL, SITE_URL } from "@/app/ui/baceurl";
-import { OG_IMAGE_URL, ORG_ID, absoluteMediaUrl, breadcrumbJsonLd, jsonLdHtml, slugify, fitDescription, fitTitle } from "@/app/ui/seo";
+import { OG_IMAGE_URL, ORG_ID, absoluteMediaUrl, breadcrumbJsonLd, fetchApiList, jsonLdHtml, slugify, fitDescription, fitTitle } from "@/app/ui/seo";
+import { toBlogCard, type BlogApiPost, type BlogCard } from "../blogCards";
 import type { Metadata } from "next";
 
 // The same post is exported under its slug, title-slug and numeric id; all of them canonicalise to the real slug.
@@ -147,10 +148,42 @@ export async function generateMetadata({
   };
 }
 
+// "Keep reading": the 3 posts whose titles share the most topic words with this one (newest first on a tie).
+// The list is fetched once per build, not once per article.
+let blogListCache: Promise<BlogApiPost[]> | null = null;
+const TITLE_STOP_WORDS = new Set(
+  "a an and are best can do does for from guide how in india is it its of on or the to what why with you your ev charging station stations".split(" ")
+);
+
+function titleWords(title: string): Set<string> {
+  return new Set(
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .filter((w) => w.length > 2 && !TITLE_STOP_WORDS.has(w))
+  );
+}
+
+async function relatedPosts(post: BlogDetail): Promise<BlogCard[]> {
+  if (!blogListCache || process.env.NODE_ENV !== "production") blogListCache = fetchApiList<BlogApiPost>("/api/blogs/");
+  const list = await blogListCache;
+  const words = titleWords(post.title);
+  const ownTitle = post.title.trim().toLowerCase();
+  return list
+    // Some posts are copies under the same title; never suggest one of those as "keep reading".
+    .filter((b) => b?.title && b.id !== post.id && b.title.trim().toLowerCase() !== ownTitle)
+    .map((b, index) => ({ b, index, score: [...titleWords(b.title)].filter((w) => words.has(w)).length }))
+    .sort((x, y) => y.score - x.score || x.index - y.index)
+    .slice(0, 3)
+    .map(({ b }) => toBlogCard(b));
+}
+
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await fetchBlogDetail(slug);
   const canonical = canonicalFor(post, slug);
+  const related = post?.title ? await relatedPosts(post) : [];
 
   const schema = post?.title
     ? {
@@ -187,7 +220,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   return (
     <>
       {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />}
-      <BlogDetailClient params={params} initialPost={post?.title ? post : null} />
+      <BlogDetailClient params={params} initialPost={post?.title ? post : null} related={related} />
     </>
   );
 }

@@ -254,14 +254,16 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
 
       <section className="mx-auto max-w-7xl px-6 py-14 md:py-20">
         {!search && featured && (
-          <div className="mb-14 md:mb-16">
+          <div className="mb-10 md:mb-12">
             <FeaturedCard post={featured} />
           </div>
         )}
 
-        <div className="mb-8 flex items-baseline justify-between border-b border-white/5 pb-5">
-          <h2 className="text-xl font-bold text-white md:text-2xl">{search ? "Search results" : "Latest articles"}</h2>
-        </div>
+        {search && (
+          <div className="mb-8 border-b border-white/5 pb-5">
+            <h2 className="text-xl font-bold text-white md:text-2xl">Search results</h2>
+          </div>
+        )}
 
         {gridPosts.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">

@@ -1,6 +1,14 @@
-import type { MetadataRoute } from "next";
-
 export const dynamic = "force-static";
+
+// robots.txt is written by hand here (not with Next's MetadataRoute.Robots helper) because that helper cannot
+// output the Content-Signal line. Groups, bots, Allow/Disallow and Sitemap are the same as before.
+
+// Content Signals (https://contentsignals.org): how crawlers may use the site's content once they have it.
+//   search   - search index and classic results (links and short excerpts)
+//   ai-input - real-time AI answers / grounding (ChatGPT search, Perplexity, Google AI answers)
+//   ai-train - training or fine-tuning AI models
+// Change the values here; the line is written into every group below.
+const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
 
 // Private/back-office areas: hidden from every crawler.
 const DISALLOWED = ["/api/", "/admin/", "/admin-panel/", "/admin-panel", "/agent-panel", "/founder-panel"];
@@ -55,17 +63,34 @@ const OTHER_AI = [
   "Cohere-AI",
 ];
 
-export default function robots(): MetadataRoute.Robots {
-  const allowAll = { allow: "/", disallow: DISALLOWED };
+const GROUPS: string[][] = [["*"], GOOGLE, OPENAI, PERPLEXITY, OTHER_AI];
 
-  return {
-    rules: [
-      { userAgent: "*", ...allowAll },
-      { userAgent: GOOGLE, ...allowAll },
-      { userAgent: OPENAI, ...allowAll },
-      { userAgent: PERPLEXITY, ...allowAll },
-      { userAgent: OTHER_AI, ...allowAll },
-    ],
-    sitemap: "https://reluxelectric.com/sitemap.xml",
-  };
+function robotsTxt(): string {
+  const header = [
+    "# Relux Electric - reluxelectric.com",
+    "#",
+    "# Content signals (https://contentsignals.org) state how content collected from this site may be used:",
+    "#   search   = building a search index and showing search results (links and short excerpts)",
+    "#   ai-input = feeding content into AI models for real-time answers (retrieval, grounding)",
+    "#   ai-train = training or fine-tuning AI models",
+    "# yes = allowed, no = not allowed. Each group below carries the same signal.",
+    "",
+  ];
+  // Each crawler follows only the most specific group that names it, so every group repeats the full rule set.
+  const groups = GROUPS.map((agents) =>
+    [
+      ...agents.map((ua) => `User-Agent: ${ua}`),
+      `Content-Signal: ${CONTENT_SIGNAL}`,
+      "Allow: /",
+      ...DISALLOWED.map((path) => `Disallow: ${path}`),
+      "",
+    ].join("\n"),
+  );
+  return [...header, ...groups, "Sitemap: https://reluxelectric.com/sitemap.xml", ""].join("\n");
+}
+
+export function GET() {
+  return new Response(robotsTxt(), {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }

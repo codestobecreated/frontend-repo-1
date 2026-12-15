@@ -238,6 +238,7 @@ export default function RootLayout({
                   "contactPoint": {
                     "@type": "ContactPoint",
                     "telephone": "+91-9884866993",
+                    "email": "enquiry@reluxelectric.com",
                     "contactType": "customer service",
                     "areaServed": "IN",
                     "availableLanguage": ["English", "Tamil", "Hindi"]

@@ -2,8 +2,27 @@ import type { Metadata } from "next";
 import ContactHero from "./include/hero";
 import ContactForm from "./include/form";
 import { SITE_URL } from "@/app/ui/baceurl";
-import { OG_IMAGE_URL, ORG_ID, breadcrumbJsonLd, jsonLdHtml } from "@/app/ui/seo";
+import { OG_IMAGE_URL, ORG_ID, WEBSITE_ID, breadcrumbJsonLd, faqJsonLd, jsonLdHtml } from "@/app/ui/seo";
+import { CONTACT_FAQS } from "./include/faqs";
 import { topicsFor } from "@/app/ui/pageIndex";
+
+const PAGE_URL = `${SITE_URL}/contact`;
+// Search phrases this page targets (also in the ContactPage schema below)
+const CONTACT_KEYWORDS = [
+  "Contact Relux Electric",
+  "Relux Electric Contact Number",
+  "Relux Electric Chennai Contact",
+  "EV Charging Company Contact in India",
+  "EV Charging Company in Chennai",
+  "EV Charging Infrastructure Support",
+  "EV Charger Installation Support",
+  "EV Charging Station Franchise Enquiry",
+  "EV Charging Business Enquiry",
+  "EV Charging Technical Support",
+  "EV Charging Network Provider in India",
+  "EV Charging Solutions in Tamil Nadu",
+  "EV Charging Business Partnership",
+];
 
 export const metadata: Metadata = {
   title: "Contact Relux Electric | Partner & Franchise Support",
@@ -11,6 +30,7 @@ export const metadata: Metadata = {
     "Get in touch with Relux Electric. Contact us for franchise opportunities, customer support, or charging station installation inquiries across India.",
   keywords: [
     ...topicsFor("/contact"),
+    ...CONTACT_KEYWORDS,
     "contact Relux Electric",
     "EV charging support",
     "install EV charger India",
@@ -33,15 +53,20 @@ export default function ContactPage() {
   const contactSchema = {
     "@context": "https://schema.org",
     "@graph": [
+      // Organization (#organization) and WebSite (#website) are declared once, site-wide, in app/layout.tsx (with the
+      // address and contactPoint), so this page only references them.
       {
         "@type": "ContactPage",
-        "@id": `${SITE_URL}/contact#webpage`,
-        "keywords": topicsFor("/contact").join(", "),
-        "url": `${SITE_URL}/contact`,
-        "name": "Contact Relux Electric | Partner & Franchise Support",
-        "description": "Get in touch with Relux Electric. Contact us for franchise opportunities, customer support, or charging station installation inquiries across India.",
-        "publisher": { "@id": `${SITE_URL}/#organization` },
-        "mainEntity": { "@id": `${SITE_URL}/#organization` },
+        "@id": `${PAGE_URL}#webpage`,
+        "url": PAGE_URL,
+        "name": "Contact Relux Electric | EV Charging Solutions in India",
+        "description":
+          "Contact Relux Electric for EV charging infrastructure, charger installation, franchise opportunities, technical support and business partnerships across India.",
+        "isPartOf": { "@id": WEBSITE_ID },
+        "about": { "@id": ORG_ID },
+        "publisher": { "@id": ORG_ID },
+        "mainEntity": { "@id": ORG_ID },
+        "keywords": Array.from(new Set([...CONTACT_KEYWORDS, ...topicsFor("/contact")])),
       },
       {
         "@type": "LocalBusiness",
@@ -62,6 +87,20 @@ export default function ContactPage() {
         },
         "hasMap": "https://www.google.com/maps/search/?api=1&query=Relux+Electric+PRV+Towers+Ramapuram+Guindy+Chennai",
         "areaServed": "IN",
+        // Office hours as shown on the page (Mon-Sat, 9:00 AM - 6:00 PM). Opening hours belong on the place, not the page.
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "opens": "09:00",
+          "closes": "18:00",
+        },
+      },
+      {
+        ...faqJsonLd(
+          `${PAGE_URL}#contact-faq`,
+          CONTACT_FAQS.map((f) => ({ q: f.question, a: f.answer })),
+        ),
+        "isPartOf": { "@id": `${PAGE_URL}#webpage` },
       },
       breadcrumbJsonLd([
         { name: "Home", url: SITE_URL },

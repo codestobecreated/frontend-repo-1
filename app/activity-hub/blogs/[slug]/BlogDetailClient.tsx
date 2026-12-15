@@ -332,7 +332,7 @@ export default function BlogDetailClient({
             <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-white/65 md:text-lg">{post.excerpt}</p>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold text-white/70">
+          <div data-md-skip className="mt-8 flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold text-white/70">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5">
               <FiClock className="h-3.5 w-3.5 text-[#00b14f]" /> {minutes} min read
             </span>
@@ -372,7 +372,7 @@ export default function BlogDetailClient({
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-14">
         <article ref={articleRef} className="min-w-0">
           {subtopics.length > 0 && (
-            <details className="group mb-10 rounded-2xl border border-slate-200 bg-white lg:hidden">
+            <details data-md-skip className="group mb-10 rounded-2xl border border-slate-200 bg-white lg:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">
                 <span className="inline-flex items-center gap-2">
                   <FiList className="h-4 w-4 text-[#00b14f]" /> On this page
@@ -401,7 +401,7 @@ export default function BlogDetailClient({
                 className={divided ? "mt-12 border-t border-slate-200 pt-12" : ""}
               >
                 <div className="flex items-start gap-4">
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00b14f] text-sm font-bold tabular-nums text-white shadow-[0_10px_24px_-10px_rgba(0,177,79,0.8)]">
+                  <span aria-hidden="true" className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00b14f] text-sm font-bold tabular-nums text-white shadow-[0_10px_24px_-10px_rgba(0,177,79,0.8)]">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <h2 className="text-[1.45rem] font-bold leading-snug tracking-tight text-slate-900 md:text-[1.75rem]">

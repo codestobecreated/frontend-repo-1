@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build",
-    "postbuild": "node scripts/fix-segment-files.mjs out && node scripts/fix-og-images.mjs out && node scripts/check-image-sizes.mjs out",
+    "postbuild": "node scripts/fix-segment-files.mjs out && node scripts/fix-og-images.mjs out && node scripts/build-markdown.mjs out && node scripts/check-image-sizes.mjs out",
     "start": "next start",
     "indexnow": "node scripts/indexnow.mjs",
     "brochures": "node scripts/build-brochures.mjs",

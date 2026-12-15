@@ -51,7 +51,6 @@ const TN_CITIES = [
   { href: "/ev-charging-stations/chennai", label: "Chennai", text: "Nine GCC public sites, IT corridors and OMR, ECR and GST Road traffic." },
   { href: "/ev-charging-stations/coimbatore", label: "Coimbatore", text: "Industrial hub on the Chennai–Coimbatore and Salem–Kochi corridors." },
   { href: "/ev-charging-stations/madurai", label: "Madurai", text: "NH44 junction for Trichy, Tirunelveli and Rameswaram traffic." },
-  { href: "/ev-charging-stations/trichy", label: "Trichy", text: "Central Tamil Nadu stop on the Chennai–Madurai highway." },
   { href: "/ev-charging-stations/salem", label: "Salem", text: "NH44 corridor between Bengaluru and Madurai." },
 ];
 

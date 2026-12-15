@@ -30,17 +30,6 @@ export interface EventDetail {
   images?: EventImage[];
 }
 
-const defaultHighlightImages = [
-  "https://images.unsplash.com/photo-1540575861501-7cf05a4b125a?q=80&w=2070&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1516245834210-c4c142787335?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=2072&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=2070&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1505373633562-b13b72393047?q=80&w=1000&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1591115711421-311693f175b2?q=80&w=2070&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?q=80&w=1000&auto=format&fit=crop"
-];
-
 // `initialEvent` comes from the build (page.tsx), so the gallery and its H1 are in the static HTML.
 export default function EventGalleryClient({
   params,
@@ -109,10 +98,17 @@ export default function EventGalleryClient({
   }
 
   const featuredImg = event.image ? (event.image.startsWith('http') ? event.image : `${BASE_URL}${event.image.startsWith('/') ? '' : '/'}${event.image}`) : "";
-  const galleryImages = event.images && event.images.length > 0
-    ? [featuredImg, ...event.images.map(imgObj => imgObj.image.startsWith('http') ? imgObj.image : `${BASE_URL}${imgObj.image.startsWith('/') ? '' : '/'}${imgObj.image}`)]
-    : [featuredImg, ...defaultHighlightImages];
-  const galleryAlts = [event.alt_text, ...(event.images ?? []).map((imgObj) => imgObj.alt_text)];
+  // Only the event's own photos: no stock images standing in for a gallery the event does not have.
+  // Each photo keeps its own alt text, even when the event has no cover image.
+  const galleryItems = [
+    { src: featuredImg, alt: event.alt_text },
+    ...(event.images ?? []).map((imgObj) => ({
+      src: imgObj.image.startsWith("http") ? imgObj.image : `${BASE_URL}${imgObj.image.startsWith("/") ? "" : "/"}${imgObj.image}`,
+      alt: imgObj.alt_text,
+    })),
+  ].filter((item) => item.src);
+  const galleryImages = galleryItems.map((item) => item.src);
+  const galleryAlts = galleryItems.map((item) => item.alt);
 
   return (
     <main className="min-h-screen bg-[#080808] text-white">

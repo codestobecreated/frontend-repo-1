@@ -83,16 +83,7 @@ export default function BusinessIndexPage() {
   const collectionSchema = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        "name": "Relux Electric",
-        "legalName": "RELUX ELECTRIC PRIVATE LIMITED",
-        "url": SITE_URL,
-        "logo": `${SITE_URL}/assets/relux-electric-logo.png`,
-        "telephone": "+91-9884866993",
-        "email": "enquiry@reluxelectric.com",
-      },
+      // The Organization node itself is site-wide (app/layout.tsx); this page only refers to it by @id.
       {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}/business#webpage`,

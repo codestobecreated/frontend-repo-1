@@ -1,37 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import {
-  FiClock,
-  FiUser,
-  FiArrowRight,
-  FiSearch,
-  FiGrid,
-  FiList,
-  FiMail,
-  FiDownload,
-  FiCalendar,
-  FiChevronDown,
-  FiChevronLeft,
-  FiChevronRight
-} from "react-icons/fi";
+import { FiArrowRight, FiSearch, FiX } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { BASE_URL } from "@/app/ui/baceurl";
+import { mediaThumb } from "@/app/ui/mediaThumb";
+import { toBlogCard, type BlogApiPost, type BlogCard } from "./blogCards";
 
-export interface BlogPost {
-  alt_text?: string;
-  id: number;
-  title: string;
-  excerpt: string;
-  content: string;
+// Full API shape of a blog post (the page and the refresh only keep what a card shows, see blogCards.ts).
+export interface BlogPost extends BlogApiPost {
   created_at: string;
   author: string;
-  image: string;
   read_time: string;
   tag: string;
-  slug: string;
 }
 
 type PaginatedResponse<T> = {
@@ -39,6 +21,9 @@ type PaginatedResponse<T> = {
   next?: string | null;
   results?: T[];
 };
+
+const PAGE_SIZE = 12;
+const FALLBACK_IMAGE = "/blog/blog_img.webp";
 
 function getApiItems<T>(data: unknown): T[] {
   if (Array.isArray(data)) {
@@ -76,11 +61,95 @@ async function fetchAllApiItems<T>(path: string, signal?: AbortSignal): Promise<
   return items;
 }
 
-export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: BlogPost[] }) {
-  // Posts fetched at build time render straight into the static HTML; the effect below refreshes them.
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialPosts);
-  const [loading, setLoading] = useState(initialPosts.length === 0);
+// Lower-case, punctuation and dashes turned into single spaces, for search matching.
+function normalize(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
 
+function imageUrl(image: string, width: 640 | 960): string {
+  if (!image) return FALLBACK_IMAGE;
+  const absolute = image.startsWith("http") ? image : `${BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+  return mediaThumb(absolute, width) || absolute;
+}
+
+function showFallbackImage(e: React.SyntheticEvent<HTMLImageElement>) {
+  if (!e.currentTarget.src.endsWith(FALLBACK_IMAGE)) e.currentTarget.src = FALLBACK_IMAGE;
+}
+
+function FeaturedCard({ post }: { post: BlogCard }) {
+  return (
+    <Link
+      href={`/activity-hub/blogs/${post.slug}`}
+      className="group grid overflow-hidden rounded-3xl border border-white/[0.07] bg-[#0d0d0d] transition-colors duration-300 hover:border-[#00b14f]/40 lg:grid-cols-[1.15fr_1fr]"
+    >
+      <div className="relative aspect-video bg-black">
+        <img
+          src={imageUrl(post.image, 960)}
+          alt={post.alt_text}
+          width={960}
+          height={540}
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-contain"
+          onError={showFallbackImage}
+        />
+      </div>
+      <div className="flex flex-col justify-center p-6 md:p-8 lg:p-10">
+        <span className="w-fit rounded-full bg-[#00b14f]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#00b14f]">
+          Featured article
+        </span>
+        <h2 className="mt-4 text-2xl font-bold leading-tight text-white transition-colors group-hover:text-[#00b14f] md:text-3xl">
+          {post.title}
+        </h2>
+        {post.summary && (
+          <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-white/60 md:text-base">{post.summary}</p>
+        )}
+        <span className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[#00b14f] px-5 py-2.5 text-sm font-bold text-white transition-[gap] duration-300 group-hover:gap-3">
+          Read article <FiArrowRight className="h-4 w-4" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function BlogCardView({ post, hidden }: { post: BlogCard; hidden?: boolean }) {
+  return (
+    <Link
+      href={`/activity-hub/blogs/${post.slug}`}
+      // Cards past "Show more" stay in the HTML (hidden), so every article link is still there for crawlers.
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0d0d0d] transition-all duration-300 hover:-translate-y-1 hover:border-[#00b14f]/40 hover:shadow-[0_18px_40px_-22px_rgba(0,177,79,0.45)] ${hidden ? "hidden" : ""}`}
+    >
+      <div className="relative aspect-video shrink-0 bg-black">
+        <img
+          src={imageUrl(post.image, 640)}
+          alt={post.alt_text}
+          width={640}
+          height={360}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain"
+          onError={showFallbackImage}
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <h3 className="line-clamp-3 text-[17px] font-bold leading-snug text-white transition-colors group-hover:text-[#00b14f] md:text-lg">
+          {post.title}
+        </h3>
+        {post.summary && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-white/55">{post.summary}</p>}
+        <span className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-bold uppercase tracking-wider text-[#00b14f]">
+          Read article <FiArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: BlogCard[] }) {
+  // Posts fetched at build time render straight into the static HTML; the effect below refreshes them.
+  const [blogPosts, setBlogPosts] = useState<BlogCard[]>(initialPosts);
+  const [loading, setLoading] = useState(initialPosts.length === 0);
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(PAGE_SIZE);
   const hasInitialPosts = useRef(initialPosts.length > 0);
 
   useEffect(() => {
@@ -89,7 +158,7 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
     const fetchData = async () => {
       try {
         const blogs = await fetchAllApiItems<BlogPost>("/api/blogs/", controller.signal);
-        setBlogPosts(blogs);
+        setBlogPosts(blogs.map(toBlogCard));
       } catch (error) {
         if (controller.signal.aborted) return;
         if (hasInitialPosts.current) {
@@ -107,14 +176,21 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
     return () => controller.abort();
   }, []);
 
-  const formatDate = (dateString: string) => {
-    try {
-      const d = new Date(dateString);
-      return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
-    } catch (e) {
-      return dateString;
-    }
-  };
+  const search = normalize(query);
+  const matches = useMemo(() => {
+    if (!search) return blogPosts;
+    // Every typed word must appear in the title or summary, in any order ("zero investment" also finds
+    // "zero-investment" and "investment ... zero").
+    const words = search.split(" ");
+    return blogPosts.filter((p) => {
+      const text = normalize(`${p.title} ${p.summary}`);
+      return words.every((w) => text.includes(w));
+    });
+  }, [blogPosts, search]);
+  const [featured, ...rest] = blogPosts;
+  const gridPosts = search ? matches : rest;
+  const shownCount = search ? gridPosts.length : Math.min(visible, gridPosts.length);
+  const remaining = gridPosts.length - shownCount;
 
   if (loading) {
     return (
@@ -129,106 +205,94 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
 
   return (
     <main className="min-h-screen bg-[#080808] text-white font-[family-name:var(--font-poppins)]">
-
-      {/* Header Section - Relux Elite Style */}
-      <section className="relative pt-20 pb-10 bg-gradient-to-b from-[#00b14f10] to-[#080808] border-b border-white/5 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_center,#00b14f15,transparent_70%)]" />
-        <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
+      {/* Header */}
+      <section className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-[#00b14f10] to-[#080808] pb-12 pt-24 md:pt-28">
+        <div className="absolute left-1/2 top-0 h-full w-full -translate-x-1/2 bg-[radial-gradient(circle_at_center,#00b14f15,transparent_70%)]" />
+        <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl md:text-5xl font-black text-white leading-[0.95] tracking-tighter uppercase mb-4"
+            className="text-3xl font-black uppercase leading-[0.95] tracking-tighter text-white md:text-5xl"
           >
-            RELUX ELECTRIC <br />
-            <span className="text-[#00b14f]">INSIGHTS.</span>
+            Relux Electric <span className="text-[#00b14f]">Insights</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-white/40 text-[5px] md:text-xs font-black uppercase tracking-[0.3em] max-w-3xl mx-auto leading-relaxed"
+            className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/60 md:text-base"
           >
-            Expert opinions, technological breakthroughs, and the latest news from the world of sustainable mobility.
+            Guides on EV charging franchises, zero-investment hosting, charging technology and the growth of electric
+            mobility across India.
           </motion.p>
+
+          <div className="relative mx-auto mt-8 max-w-xl">
+            <FiSearch className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search articles…"
+              aria-label="Search articles"
+              className="w-full rounded-full border border-white/10 bg-white/[0.04] py-3.5 pl-12 pr-12 text-sm text-white placeholder:text-white/35 outline-none transition-colors focus:border-[#00b14f]/60 focus:bg-white/[0.06] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/50 transition-colors hover:text-white"
+              >
+                <FiX className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <p className="mt-4 text-xs text-white/35">
+            {search ? `${matches.length} of ${blogPosts.length} articles` : `${blogPosts.length} articles`}
+          </p>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <section className="py-16 md:py-20 max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between mb-12 pb-6 border-b border-white/5">
-          <div className="flex items-baseline gap-4">
-            <h2 className="text-2xl font-black text-white uppercase tracking-tighter">Latest Stories</h2>
-            <span className="text-[10px] text-white/20 font-black uppercase tracking-widest">{blogPosts.length} Posts Available</span>
+      <section className="mx-auto max-w-7xl px-6 py-14 md:py-20">
+        {!search && featured && (
+          <div className="mb-14 md:mb-16">
+            <FeaturedCard post={featured} />
           </div>
+        )}
+
+        <div className="mb-8 flex items-baseline justify-between border-b border-white/5 pb-5">
+          <h2 className="text-xl font-bold text-white md:text-2xl">{search ? "Search results" : "Latest articles"}</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16 items-stretch">
-          {blogPosts.map((post, i) => {
-            const blogSlug = post.slug && post.slug.trim()
-              ? post.slug.trim()
-              : (post.title
-                  ? post.title
-                      .toLowerCase()
-                      .trim()
-                      .replace(/[^\w\s-]/g, "")
-                      .replace(/[\s_-]+/g, "-")
-                      .replace(/^-+|-+$/g, "")
-                  : String(post.id));
+        {gridPosts.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {gridPosts.map((post, i) => (
+              <BlogCardView key={post.id ?? i} post={post} hidden={i >= shownCount} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-white/[0.07] bg-[#0d0d0d] px-6 py-16 text-center">
+            <p className="text-white/70">No articles match &ldquo;{query.trim()}&rdquo;.</p>
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="mt-5 rounded-full border border-[#00b14f]/50 px-5 py-2 text-sm font-bold text-[#00b14f] transition-colors hover:bg-[#00b14f]/10"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
 
-            return (
-              <Link key={i} href={`/activity-hub/blogs/${blogSlug}`} className="group block relative h-full">
-                <div className="h-full flex flex-col justify-between bg-gradient-to-br from-white/[0.03] to-transparent rounded-sm p-5 border border-white/5 group-hover:border-[#00b14f]/30 transition-all duration-500 hover:shadow-[0_20px_50px_rgba(0,177,79,0.05)] relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#00b14f] to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                <div className="flex-1 flex flex-col">
-                  <div className="relative aspect-video rounded-sm overflow-hidden mb-6 border border-white/5 bg-zinc-900 shrink-0">
-                    <img
-                      src={post.image ? (post.image.startsWith('http') ? post.image : `${BASE_URL}${post.image.startsWith('/') ? '' : '/'}${post.image}`) : "/blog/blog_img.webp"}
-                      alt={post.alt_text || post.title}
-                      className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110 opacity-60 group-hover:opacity-100"
-                      onError={(e) => {
-                        e.currentTarget.src = "/blog/blog_img.webp";
-                      }}
-                    />
-                    {post.tag && (
-                      <div className="absolute top-4 left-4 bg-[#00b14f] text-white text-[8px] font-black px-3 py-1.5 rounded-sm uppercase tracking-widest shadow-lg">
-                        {post.tag}
-                      </div>
-                    )}
-                    <div className="absolute bottom-4 left-4 w-7 h-7 bg-[#080808] rounded-full flex items-center justify-center text-white text-[11px] font-black border border-white/10 group-hover:bg-[#00b14f] group-hover:border-[#00b14f] transition-all">R</div>
-                  </div>
-
-                  {post.author && (
-                    <div className="flex flex-wrap items-center gap-4 mb-4 text-[10px] font-black text-white/30 uppercase tracking-widest shrink-0">
-                      <div className="flex items-center gap-1.5">
-                        <FiUser className="w-3.5 h-3.5 text-[#00b14f]" />
-                        <span className="truncate max-w-[150px]">By {post.author}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <h3 className="text-lg md:text-xl font-black text-white group-hover:text-[#00b14f] transition-colors mb-3 uppercase tracking-tighter leading-snug break-words">
-                    {post.title}
-                  </h3>
-                  <p className="text-white/40 text-xs leading-relaxed mb-6 line-clamp-2 break-words">
-                    {post.excerpt}
-                  </p>
-                </div>
-
-                <div className="mt-auto pt-2 flex items-center gap-2 text-[#00b14f] text-[9px] font-black uppercase tracking-[0.3em] group-hover:gap-4 transition-all border-t border-white/5">
-                  Explore Article <FiArrowRight className="w-4 h-4" />
-                </div>
-              </div>
-            </Link>
-            );
-          })}
-        </div>
-
-        {/* Pagination */}
-        <div className="mt-20 flex items-center gap-3">
-          <FiChevronLeft className="w-5 h-5 text-white/10 cursor-pointer hover:text-[#00b14f] transition-colors" />
-          <button className="w-9 h-9 rounded-sm bg-[#00b14f] text-white font-black text-sm shadow-xl shadow-[#00b14f]/20">1</button>
-          <FiChevronRight className="w-5 h-5 text-white/10 cursor-pointer hover:text-[#00b14f] transition-colors" />
-        </div>
+        {remaining > 0 && (
+          <div className="mt-12 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+              className="rounded-full border border-[#00b14f]/50 px-7 py-3 text-sm font-bold text-[#00b14f] transition-colors hover:bg-[#00b14f] hover:text-white"
+            >
+              Show more articles ({remaining} more)
+            </button>
+          </div>
+        )}
       </section>
     </main>
   );

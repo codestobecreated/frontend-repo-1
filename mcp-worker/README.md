@@ -1,41 +1,57 @@
-# Relux Electric MCP server (Cloudflare Worker)
+# ரிலக்ஸ் எலக்ட்ரிக் MCP சர்வர் (கிளவுட்ஃப்ளேர் வொர்க்கர்)
 
-`https://reluxelectric.com/mcp`-ல் ஓடும் ஒரு **read-only** MCP server. AI agents (Claude, ChatGPT போன்றவை) website-ன் public pages-ஐ search பண்ணவும் படிக்கவும் இது உதவுகிறது.
+இது `https://reluxelectric.com/mcp` முகவரியில் இயங்கும் **படிக்க மட்டுமான** MCP சர்வர். செயற்கை நுண்ணறிவு உதவியாளர்கள் (Claude, ChatGPT போன்றவை) நம் இணையதளத்தின் பொதுப் பக்கங்களைத் தேடவும் படிக்கவும் இது உதவுகிறது.
 
-- Backend, API, VPS, database எதையும் தொடாது. Password, API key, secret எதுவும் இல்லை.
-- படிப்பது இவற்றை மட்டும்: frontend build உருவாக்கும் `https://reluxelectric.com/site-pages.json` (291 public pages-ன் பட்டியல்), அந்தப் பட்டியலில் உள்ள `.md` pages, மற்றும் `llms.txt`.
-- Server card-ஐயும் இதுவே serve செய்கிறது: `https://reluxelectric.com/.well-known/mcp/server-card.json` (MCP Server Cards, SEP-2127). அதனால் server live ஆகும் அதே நேரத்தில்தான் card-ம் live ஆகும்.
+- பின்புல அமைப்பு (backend), API, சர்வர் கணினி (VPS), தரவுத்தளம் எதையும் இது தொடாது. கடவுச்சொல், ரகசியக் குறியீடு எதுவும் இதில் இல்லை.
+- இது படிப்பவை இவை மட்டுமே:
+  - இணையதள உருவாக்கத்தின்போது (build) தயாராகும் `https://reluxelectric.com/site-pages.json`. இதில் 291 பொதுப் பக்கங்களின் பட்டியல் உள்ளது.
+  - அந்தப் பட்டியலில் உள்ள `.md` பக்கங்கள்.
+  - `llms.txt`.
+- சர்வர் விவர அட்டையையும் (server card) இதுவே வழங்குகிறது: `https://reluxelectric.com/.well-known/mcp/server-card.json`. அதனால் சர்வர் நேரலைக்கு வரும் அதே நேரத்தில்தான் அட்டையும் நேரலைக்கு வரும்.
 
-| File | என்ன |
+| கோப்பு | விளக்கம் |
 |---|---|
-| `worker.mjs` | முழு server, ஒரே file. Packages எதுவும் தேவையில்லை. |
-| `test.mjs` | Local test: 57 checks (tools, பழைய/புதிய protocol, security). |
-| `server-card.json` | Card-ன் reference copy. Test இதை `worker.mjs`-உடன் ஒப்பிட்டுப் பார்க்கும். |
-| `wrangler.toml` | Command line-ல் deploy பண்ண (விருப்பம் இருந்தால் மட்டும்). |
-| `../scripts/build-mcp-index.mjs` | `npm run build`-ன் போது `out/site-pages.json` உருவாக்கும். |
+| `worker.mjs` | முழு சர்வரும் இந்த ஒரே கோப்பில் உள்ளது. கூடுதல் தொகுப்புகள் (packages) தேவையில்லை. |
+| `test.mjs` | கணினியிலேயே ஓட்டும் சோதனை: 57 சோதனைகள் (கருவிகள், பழைய/புதிய நெறிமுறை, பாதுகாப்பு). |
+| `server-card.json` | அட்டையின் மாதிரி நகல். `worker.mjs`-இல் உள்ள அட்டையுடன் இது ஒத்துப்போகிறதா என்று சோதனை சரிபார்க்கும். |
+| `wrangler.toml` | கட்டளை வரி மூலம் வெளியிட விரும்பினால் மட்டும் பயன்படும். |
+| `../scripts/build-mcp-index.mjs` | `npm run build` ஓடும்போது `out/site-pages.json`-ஐ உருவாக்கும். |
 
-Tools (எல்லாமே read-only): `search_site`, `get_page`, `list_pages`, `list_charging_stations`, `list_blog_posts`, `get_company_info`. Resources: ஒவ்வொரு page-ம் (`text/markdown`) மற்றும் `llms.txt`.
+**கருவிகள்** (அனைத்தும் படிக்க மட்டும்):
+- `search_site`: இணையதளத்தில் தேடுதல்.
+- `get_page`: ஒரு பக்கத்தை முழுமையாகப் படித்தல்.
+- `list_pages`: பக்கங்களின் பட்டியல்.
+- `list_charging_stations`: சார்ஜிங் நிலையங்களின் பட்டியல்.
+- `list_blog_posts`: வலைப்பதிவுக் கட்டுரைகளின் பட்டியல்.
+- `get_company_info`: நிறுவனம் மற்றும் தொடர்பு விவரங்கள்.
 
-## Local test
+**வளங்கள்** (resources): ஒவ்வொரு பக்கமும் `llms.txt`-உம்.
+
+## கணினியில் சோதனை
 
 ```powershell
 npm run build
+```
+
+```powershell
 node mcp-worker/test.mjs out
 ```
 
-## Live setup: இதே வரிசையில் செய்யவும்
+## நேரலை அமைப்பு: இதே வரிசையில் செய்யவும்
 
-### 1. Frontend push (`site-pages.json` live ஆக வேண்டும்)
-Worker இந்த file-ஐ படிக்கிறது, அதனால் முதலில் இது live ஆக இருக்க வேண்டும். Push முடிந்து deploy ஆன பிறகு இதைச் சரிபார்க்கவும்: `https://reluxelectric.com/site-pages.json` திறந்தால் JSON வர வேண்டும்.
+### 1. இணையதளத்தை வெளியிடுதல் (push)
+சர்வர் `site-pages.json` கோப்பைப் படிக்கிறது, அதனால் அந்தக் கோப்பு முதலில் நேரலையில் இருக்க வேண்டும். வெளியீடு முடிந்ததும் `https://reluxelectric.com/site-pages.json` என்ற முகவரியைத் திறந்து பாருங்கள். JSON தரவு தெரிந்தால் சரி.
 
-### 2. Worker உருவாக்குவது (Cloudflare dashboard)
-1. https://dash.cloudflare.com → login → இடது பக்கம் **Workers & Pages** (அல்லது **Compute (Workers)**).
-2. **Create** → **Create Worker** (அல்லது "Start with Hello World!").
-3. பெயர்: `relux-mcp` → **Deploy**.
-4. **Edit code**. Editor-ல் உள்ள sample code-ஐ முழுவதும் நீக்கிவிட்டு, `mcp-worker/worker.mjs`-ன் முழு உள்ளடக்கத்தையும் paste பண்ணவும் → **Deploy**.
+### 2. வொர்க்கரை உருவாக்குதல் (கிளவுட்ஃப்ளேர் கட்டுப்பாட்டுப் பலகை)
+கிளவுட்ஃப்ளேர் திரையில் பொத்தான்கள் ஆங்கிலத்தில் இருப்பதால், அவற்றின் பெயர்கள் கீழே அப்படியே கொடுக்கப்பட்டுள்ளன.
 
-### 3. Routes சேர்ப்பது (Worker எந்த URL-களில் ஓட வேண்டும்)
-Worker → **Settings** → **Domains & Routes** → **Add** → **Route**. Zone: `reluxelectric.com`. கீழே உள்ள 3 routes-ஐ ஒவ்வொன்றாகச் சேர்க்கவும்:
+1. https://dash.cloudflare.com தளத்தில் உள்நுழையவும். இடது பக்கத்தில் **Workers & Pages** (அல்லது **Compute (Workers)**) என்பதைத் தேர்ந்தெடுக்கவும்.
+2. **Create** → **Create Worker** (அல்லது **Start with Hello World!**).
+3. பெயராக `relux-mcp` என்று கொடுத்து **Deploy** அழுத்தவும்.
+4. **Edit code** அழுத்தவும். திருத்தியில் உள்ள மாதிரிக் குறியீட்டை முழுவதும் நீக்கவும். பிறகு `mcp-worker/worker.mjs` கோப்பின் முழு உள்ளடக்கத்தையும் ஒட்டி **Deploy** அழுத்தவும்.
+
+### 3. வழித்தடங்களைச் சேர்த்தல் (வொர்க்கர் எந்த முகவரிகளில் இயங்க வேண்டும்)
+வொர்க்கர் → **Settings** → **Domains & Routes** → **Add** → **Route** என்று செல்லவும். **Zone**-இல் `reluxelectric.com` என்பதைத் தேர்ந்தெடுக்கவும். கீழே உள்ள மூன்று வழித்தடங்களையும் ஒவ்வொன்றாகச் சேர்க்கவும்:
 
 ```
 reluxelectric.com/mcp
@@ -43,36 +59,44 @@ reluxelectric.com/mcp/*
 reluxelectric.com/.well-known/mcp/*
 ```
 
-இதே page-ல் **workers.dev** மற்றும் **Preview URLs** இரண்டையும் **Disable** பண்ணவும். இதனால் server `reluxelectric.com` வழியாக மட்டுமே கிடைக்கும்.
+அதே பக்கத்தில் **workers.dev**, **Preview URLs** இரண்டையும் **Disable** செய்யவும். இதனால் சர்வர் `reluxelectric.com` வழியாக மட்டுமே கிடைக்கும்.
 
-வேறு எந்த path-ம் இந்த Worker-க்கு வராது. Website-ன் மற்ற pages (`/`, `/about`, `/locations/...`) முன்பு போலவே VPS-லிருந்தே வரும்.
+இந்த மூன்றைத் தவிர வேறு எந்த முகவரியும் வொர்க்கருக்கு வராது. இணையதளத்தின் மற்றப் பக்கங்கள் (`/`, `/about`, `/locations/...`) முன்பு போலவே நம் சர்வர் கணினியிலிருந்தே வரும்.
 
-### 4. Rate limit (attack பாதுகாப்பு)
-Cloudflare → `reluxelectric.com` → **Security** → **WAF** → **Rate limiting rules** → **Create rule**:
-- Rule name: `MCP rate limit`
-- If incoming requests match: **URI Path** · **starts with** · `/mcp`
-- With the same characteristics: **IP**
-- When rate exceeds: **20** requests per **10 seconds** (free plan-ல் 10 seconds மட்டுமே காட்டும்; அது போதும்)
-- Then take action: **Block**, duration **10 seconds** → **Deploy**
+### 4. கோரிக்கை வரம்பு (தாக்குதல்களில் இருந்து பாதுகாப்பு)
+கிளவுட்ஃப்ளேர் → `reluxelectric.com` → **Security** → **WAF** → **Rate limiting rules** → **Create rule**. கீழே உள்ளபடி நிரப்பவும்:
 
-### 5. Live சரிபார்ப்பு
-- `https://reluxelectric.com/.well-known/mcp/server-card.json` → 200, card JSON.
-- `https://reluxelectric.com/mcp` browser-ல் திறந்தால் → `405 Method not allowed. Use POST.` இது சரியானதுதான்: MCP POST requests-ஐ மட்டுமே ஏற்கும்.
-- Claude Desktop / Claude Code-ல் remote MCP server-ஆக `https://reluxelectric.com/mcp` சேர்த்து, "Chennai-ல் Relux stations எவை?" என்று கேட்டுப் பார்க்கலாம்.
+| புலம் | மதிப்பு |
+|---|---|
+| விதியின் பெயர் (**Rule name**) | `MCP rate limit` |
+| பொருந்த வேண்டிய நிபந்தனை (**If incoming requests match**) | **URI Path** · **starts with** · `/mcp` |
+| எதன் அடிப்படையில் கணக்கிடுவது (**With the same characteristics**) | **IP** |
+| வரம்பு (**When rate exceeds**) | 10 வினாடிகளில் **20** கோரிக்கைகள் |
+| செயல் (**Then take action**) | **Block**, கால அளவு **10 seconds** |
 
-## Code மாற்றினால்
-`worker.mjs`-ஐ மாற்றிய பின் `node mcp-worker/test.mjs out` ஓட்டவும். பிறகு dashboard-ல் **Edit code** → paste → **Deploy**. Card மாறியிருந்தால் `server-card.json`-ஐயும் update பண்ணவும் (test அதைக் கண்டுபிடித்துச் சொல்லும்).
+இலவசத் திட்டத்தில் 10 வினாடி என்ற தேர்வு மட்டுமே காட்டப்படும்; அதுவே போதுமானது. நிரப்பி முடித்ததும் **Deploy** அழுத்தவும்.
 
-புது blogs அல்லது stations-க்கு எதுவும் செய்ய வேண்டியதில்லை. Frontend deploy ஆன பிறகு 10 நிமிடத்துக்குள் Worker புதிய `site-pages.json`-ஐ தானாக எடுத்துக்கொள்ளும்.
+### 5. நேரலைச் சரிபார்ப்பு
+- `https://reluxelectric.com/.well-known/mcp/server-card.json` திறந்தால் அட்டையின் JSON தெரிய வேண்டும் (நிலைக் குறியீடு 200).
+- `https://reluxelectric.com/mcp` உலாவியில் திறந்தால் `405 Method not allowed. Use POST.` என்று வரும். இதுவே சரியான பதில்: MCP சர்வர் POST கோரிக்கைகளை மட்டுமே ஏற்கும்.
+- Claude Desktop அல்லது Claude Code-இல் `https://reluxelectric.com/mcp` முகவரியைத் தொலை MCP சர்வராகச் சேர்க்கலாம். பிறகு "சென்னையில் உள்ள ரிலக்ஸ் சார்ஜிங் நிலையங்கள் எவை?" என்று கேட்டுப் பார்க்கலாம்.
+
+## குறியீட்டை மாற்றினால்
+1. `worker.mjs`-இல் மாற்றம் செய்த பின் சோதனையை ஓட்டவும்: `node mcp-worker/test.mjs out`.
+2. கட்டுப்பாட்டுப் பலகையில் **Edit code** → புதிய குறியீட்டை ஒட்டவும் → **Deploy**.
+3. அட்டையில் மாற்றம் செய்திருந்தால் `server-card.json`-ஐயும் புதுப்பிக்கவும். மறந்துவிட்டால் சோதனையே அதைச் சுட்டிக்காட்டும்.
+
+புதிய வலைப்பதிவுகள் அல்லது சார்ஜிங் நிலையங்கள் சேர்ந்தால் எதுவும் செய்ய வேண்டியதில்லை. இணையதளம் வெளியான 10 நிமிடங்களுக்குள் வொர்க்கர் புதிய `site-pages.json`-ஐத் தானாகவே எடுத்துக்கொள்ளும்.
 
 ## நிறுத்த வேண்டுமென்றால்
-Worker → Settings → Domains & Routes → 3 routes-ஐயும் நீக்கவும் (அல்லது Worker-ஐயே delete பண்ணவும்). Website எந்த விதத்திலும் பாதிக்கப்படாது.
+வொர்க்கர் → **Settings** → **Domains & Routes** என்று சென்று மூன்று வழித்தடங்களையும் நீக்கவும் (அல்லது வொர்க்கரையே நீக்கவும்). இணையதளம் எந்த விதத்திலும் பாதிக்கப்படாது.
 
-## Security சுருக்கம்
-- POST மட்டும். Body 64 KB-க்கு மேல் இருந்தால் refuse. Batch requests இல்லை.
+## பாதுகாப்புச் சுருக்கம்
+- POST கோரிக்கைகள் மட்டுமே ஏற்கப்படும்.
+- 64 KB-க்கு மேல் உள்ள கோரிக்கைகள் மறுக்கப்படும். பல கோரிக்கைகளை ஒரே தொகுப்பாக (batch) அனுப்ப முடியாது.
 - `Content-Type: application/json` கட்டாயம்.
-- வேறு website-லிருந்து (browser Origin) வரும் requests → 403.
-- `get_page` / `resources/read` index-ல் உள்ள paths-ஐ மட்டுமே படிக்கும். `../`, admin panels, வேறு domains எல்லாம் refuse.
-- எல்லா tool arguments-ம் சரிபார்க்கப்படுகின்றன (நீளம், வகை, தெரியாத fields).
-- Errors-ல் internal விவரங்கள் வெளியே காட்டப்படுவதில்லை.
-- Responses `noindex`, `no-store`, `nosniff` headers-உடன் வரும்.
+- வேறு இணையதளங்களிலிருந்து உலாவி வழியாக வரும் கோரிக்கைகள் மறுக்கப்படும் (403).
+- `get_page`, `resources/read` இரண்டும் பட்டியலில் உள்ள பக்கங்களை மட்டுமே படிக்கும். `../` போன்ற பாதைகள், நிர்வாகப் பக்கங்கள், வேறு தளங்கள் அனைத்தும் மறுக்கப்படும்.
+- கருவிகளுக்கு அனுப்பப்படும் ஒவ்வொரு மதிப்பும் (நீளம், வகை, தெரியாத புலங்கள்) சரிபார்க்கப்படும்.
+- பிழைச் செய்திகளில் உள்விவரங்கள் எதுவும் வெளிப்படாது.
+- ஒவ்வொரு பதிலும் தேடுபொறிகள் சேர்க்காதபடி (`noindex`), சேமிக்கப்படாதபடி (`no-store`) பாதுகாப்புத் தலைப்புகளுடன் அனுப்பப்படும்.

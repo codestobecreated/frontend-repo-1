@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.reluxelectric/website",
+  "version": "1.0.0",
+  "title": "Relux Electric",
+  "description": "Read-only search of Relux Electric's public pages: EV charging stations, franchise info and blogs.",
+  "websiteUrl": "https://reluxelectric.com",
+  "icons": [
+    {
+      "src": "https://reluxelectric.com/favicon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://reluxelectric.com/mcp",
+      "supportedProtocolVersions": [
+        "2026-07-28",
+        "2025-11-25",
+        "2025-06-18",
+        "2025-03-26"
+      ]
+    }
+  ]
+}

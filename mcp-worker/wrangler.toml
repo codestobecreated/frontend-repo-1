@@ -1,0 +1,16 @@
+# Cloudflare Worker for the read-only MCP server (optional: the dashboard copy/paste route in README.md needs none of this).
+# Deploy with: npx wrangler deploy --config mcp-worker/wrangler.toml
+name = "relux-mcp"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  { pattern = "reluxelectric.com/mcp", zone_name = "reluxelectric.com" },
+  { pattern = "reluxelectric.com/mcp/*", zone_name = "reluxelectric.com" },
+  { pattern = "reluxelectric.com/.well-known/mcp/*", zone_name = "reluxelectric.com" },
+]
+
+# No secrets. Optional settings:
+# [vars]
+# ALLOWED_ORIGINS = "http://localhost:6274"   # e.g. to try the server from MCP Inspector in a browser

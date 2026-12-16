@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload } from "react-icons/fi";
+import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload, FiCrosshair } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
@@ -29,12 +29,15 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
     landSize: "",
     landUnit: "SQ.FT",
     electricity: "YES",
-    message: ""
+    message: "",
+    liveLocation: ""
   });
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
   // Remember the element that opened the modal and return focus to it on close
@@ -90,6 +93,34 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
 
   const currentCities = formData.state && formData.state !== "SELECT STATE" ? citiesByState[formData.state] || [] : [];
 
+  // Optional: fills "Live Location" with a Google Maps link to where the visitor is now (the browser asks first).
+  // The visitor can also type a place or paste a link, or leave it empty.
+  const handleUseMyLocation = () => {
+    setLocationError("");
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationError("Location is not available in this browser. You can type it instead.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        setFormData((prev) => ({ ...prev, liveLocation: `https://www.google.com/maps?q=${lat},${lng}` }));
+        setLocating(false);
+      },
+      (err) => {
+        setLocationError(
+          err.code === err.PERMISSION_DENIED
+            ? "Location permission was not given. You can type the location instead."
+            : "Could not get your location. You can type it instead."
+        );
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0]);
@@ -116,6 +147,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
     data.append("land_unit", formData.landUnit);
     data.append("electricity_connection", formData.electricity);
     data.append("message", formData.message);
+    if (formData.liveLocation.trim()) data.append("location_offered", formData.liveLocation.trim());
     if (file) {
       data.append("land_photo", file);
     }
@@ -139,9 +171,11 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
           landSize: "",
           landUnit: "SQ.FT",
           electricity: "YES",
-          message: ""
+          message: "",
+          liveLocation: ""
         });
         setFile(null);
+        setLocationError("");
         router.push(`${pathname}?status=success`, { scroll: false });
         setTimeout(() => {
           router.push(pathname, { scroll: false });
@@ -159,13 +193,14 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
     }
   };
 
-  // Same look as the franchise enquiry modal (franchise/include/EnquiryModal.tsx): label above each field,
-  // light placeholders, plain contact rows on the left. Fields, validation and the API call are unchanged.
+  // Look of the franchise enquiry modal (franchise/include/EnquiryModal.tsx); every text, field and option is
+  // the zero-investment form's own, unchanged. Each field's text stays as its placeholder and its accessible name.
   const fieldClass =
-    "w-full bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-white text-[10px] font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/10 tracking-widest";
+    "w-full bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-white text-[10px] font-bold focus:outline-none focus:border-[#00b14f] transition-all placeholder:text-white/40 tracking-widest";
+  // Typed text is upper-case like the original form, except email and the location link.
+  const upperFieldClass = `${fieldClass} uppercase`;
   const selectClass =
-    "w-full bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-white text-[10px] font-bold tracking-widest focus:outline-none focus:border-[#00b14f] appearance-none cursor-pointer";
-  const labelClass = "block text-[9px] text-white/30 font-black tracking-widest pl-1";
+    "w-full bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-white text-[10px] font-bold uppercase tracking-widest focus:outline-none focus:border-[#00b14f] appearance-none cursor-pointer";
 
   return (
     <AnimatePresence>
@@ -199,50 +234,56 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
             <FiX className="w-4 h-4 md:w-5 md:h-5" />
           </button>
 
-          {/* Left Panel: Info - Hidden on Mobile */}
+          {/* Left Panel: Information Section - Hidden on Mobile */}
           <div className="hidden md:flex md:w-[35%] p-8 md:p-12 bg-linear-to-br from-[#0a1a10] to-[#050505] flex-col justify-center relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-full bg-[#00b14f]/5 blur-[80px] rounded-full pointer-events-none" />
 
             <div className="relative z-10">
-              <h2 id="zero-modal-title" className="text-3xl md:text-4xl font-black text-[#00b14f] tracking-tighter uppercase mb-6 leading-none">
-                Location Partner <br />
-                <span className="text-white">Enquiry</span>
+              <div className="flex items-center gap-3 mb-6">
+                <span className="w-8 h-[2px] bg-[#00b14f]" />
+                <span className="text-[#00b14f] text-[10px] font-black uppercase tracking-[0.3em]">Inquiry</span>
+              </div>
+              <h2 id="zero-modal-title" className="text-3xl md:text-4xl font-black text-white tracking-tighter uppercase mb-6 leading-none">
+                LOCATION <br />
+                <span className="text-[#00b14f]">PARTNER.</span>
               </h2>
               <p className="text-white/70 text-[16px] leading-relaxed mb-10 max-w-xs">
-                The EV industry is expanding at an unprecedented rate. Secure your position as a{" "}
-                <span className="text-[#00b14f] font-black">location partner</span>{" "}
-                with Relux Electric&apos;s zero-investment model.
+                The EV industry is expanding at an unprecedented rate. Secure your position as a location partner.
               </p>
 
               <div className="space-y-6">
                 {[
-                  { icon: FiPhone, val: "+91 98848 66993", href: "tel:+919884866993" },
-                  { icon: FiMail, val: "enquiry@reluxelectric.com" },
-                  { icon: FiMapPin, val: "Chennai, India" },
+                  { icon: FiPhone, label: "CALL US", val: "+91 98848 66993", href: "tel:+919884866993" },
+                  { icon: FiMail, label: "EMAIL", val: "enquiry@reluxelectric.com" },
+                  { icon: FiMapPin, label: "VISIT", val: "CHENNAI, INDIA" }
                 ].map((item) => (
-                  <div key={item.val} className="flex items-center gap-4 group">
-                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#00b14f] group-hover:bg-[#00b14f] group-hover:text-white transition-all border border-white/5">
+                  <div key={item.label} className="flex items-center gap-4 group">
+                    <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#00b14f] group-hover:bg-[#00b14f] group-hover:text-white transition-all border border-white/5 shrink-0">
                       <item.icon className="w-4 h-4" />
                     </div>
-                    <span className="text-white/70 text-[11px] md:text-xs font-bold tracking-tight">
-                      {item.href ? <a href={item.href}>{item.val}</a> : item.val}
-                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-white/30 text-[9px] font-black uppercase tracking-widest">{item.label}</h3>
+                      <p className="text-white/70 text-[11px] md:text-xs font-bold tracking-tight truncate">
+                        {"href" in item && item.href ? <a href={item.href}>{item.val}</a> : item.val}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Right Panel: Form Area */}
-          <div className="w-full md:w-[65%] p-6 md:p-12 bg-black/50 overflow-y-auto">
+          {/* Right Panel: Form Section */}
+          {/* Still scrolls on short screens, but no visible scrollbar */}
+          <div className="w-full md:w-[65%] p-6 md:px-12 md:py-10 bg-black/50 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {/* Mobile Header */}
-            <div className="md:hidden mb-8 pr-8">
+            <div className="md:hidden pr-8 mb-8">
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-6 h-px bg-[#00b14f]" />
-                <span className="text-[#00b14f] text-[8px] font-black uppercase tracking-[0.3em]">Enquiry</span>
+                <span className="text-[#00b14f] text-[8px] font-black uppercase tracking-[0.3em]">Partner Inquiry</span>
               </div>
               <p className="text-2xl font-black text-white leading-tight uppercase tracking-tighter">
-                Location <span className="text-[#00b14f]">Partner</span>
+                LOCATION <span className="text-[#00b14f]">PARTNER</span>
               </p>
             </div>
 
@@ -256,7 +297,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"></path></svg>
                 </div>
                 <h3 className="text-xl font-black text-white uppercase tracking-wider">Inquiry Received!</h3>
-                <p className="text-white/50 text-xs max-w-xs leading-relaxed">
+                <p className="text-white/40 text-[10px] max-w-xs leading-relaxed">
                   Thank you for partnering with Relux Electric. Our investment committee will review your site layout and get in touch within 24 hours.
                 </p>
               </motion.div>
@@ -270,78 +311,82 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                 } as any)}
               >
                 {error && (
-                  <div role="alert" className="p-4 rounded-xl text-center text-xs font-black tracking-widest bg-[#ea3323]/20 text-[#ea3323] border border-[#ea3323]/30">
+                  <div role="alert" className="p-4 rounded-xl text-center text-[10px] font-black uppercase tracking-widest bg-[#ea3323]/20 text-[#ea3323] border border-[#ea3323]/30">
                     {error}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-fullName" className={labelClass}>Name</label>
-                    <input id="zero-fullName" type="text" name="fullName" value={formData.fullName} onChange={handleInputChange} required placeholder="Enter your name" className={fieldClass} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-email" className={labelClass}>Email</label>
-                    <input id="zero-email" type="email" name="email" value={formData.email} onChange={handleInputChange} required placeholder="Enter your email" className={fieldClass} />
-                  </div>
+                  <input type="text" name="fullName" value={formData.fullName} onChange={handleInputChange} placeholder="FULL NAME *" aria-label="Full name" required className={upperFieldClass} />
+                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} placeholder="EMAIL ADDRESS *" aria-label="Email address" required className={fieldClass} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-phone" className={labelClass}>Phone</label>
-                    <input id="zero-phone" type="tel" name="phone" value={formData.phone} onChange={handleInputChange} required placeholder="Enter phone number" className={fieldClass} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-address" className={labelClass}>Property Address</label>
-                    <input id="zero-address" type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="Enter property address" className={fieldClass} />
-                  </div>
+                  <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="PHONE NUMBER *" aria-label="Phone number" required className={upperFieldClass} />
+                  <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="PROPERTY ADDRESS" aria-label="Property address" className={upperFieldClass} />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-state" className={labelClass}>Select State</label>
-                    <select id="zero-state" name="state" value={formData.state} onChange={handleInputChange} className={selectClass}>
-                      <option className="bg-black text-white" value="SELECT STATE">Choose State</option>
-                      {states.map((s) => (
-                        <option key={s} className="bg-black text-white" value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-city" className={labelClass}>Select City</label>
-                    <select
-                      id="zero-city"
-                      name="city"
-                      value={formData.city}
+                {/* Optional live location: "Use my location" fills a map link; it can also be typed or left empty. */}
+                <div className="space-y-1.5">
+                  <div className="flex gap-2">
+                    <input
+                      id="zero-liveLocation"
+                      type="text"
+                      name="liveLocation"
+                      value={formData.liveLocation}
                       onChange={handleInputChange}
-                      disabled={formData.state === "SELECT STATE"}
-                      className={`${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+                      placeholder="LIVE LOCATION (OPTIONAL)"
+                      aria-label="Live location (optional)"
+                      className={`${fieldClass} min-w-0 flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleUseMyLocation}
+                      disabled={locating}
+                      className="shrink-0 inline-flex items-center gap-2 rounded-xl border border-[#00b14f]/40 bg-[#00b14f]/10 px-4 text-[10px] font-bold uppercase tracking-widest text-[#00b14f] transition-colors hover:bg-[#00b14f] hover:text-white disabled:opacity-60 cursor-pointer"
                     >
-                      <option className="bg-black text-white" value="SELECT CITY">Choose City</option>
-                      {currentCities.map((c) => (
-                        <option key={c} className="bg-black text-white" value={c}>{c}</option>
-                      ))}
-                    </select>
+                      <FiCrosshair className={`w-4 h-4 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
+                      <span>{locating ? "Locating..." : "Use my location"}</span>
+                    </button>
                   </div>
+                  {locationError && (
+                    <p role="status" className="pl-1 text-[10px] font-bold text-[#ea3323]">{locationError}</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-landSize" className={labelClass}>Land Size</label>
-                    <input id="zero-landSize" type="number" name="landSize" value={formData.landSize} onChange={handleInputChange} placeholder="Enter land size" className={fieldClass} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="zero-landUnit" className={labelClass}>Unit</label>
-                    <select id="zero-landUnit" name="landUnit" value={formData.landUnit} onChange={handleInputChange} className={selectClass}>
-                      <option className="bg-black text-white" value="SQ.FT">Sq.ft</option>
-                      <option className="bg-black text-white" value="ACRES">Acres</option>
-                    </select>
-                  </div>
+                  <select name="state" value={formData.state} onChange={handleInputChange} aria-label="State" className={selectClass}>
+                    <option className="bg-black text-white" value="SELECT STATE">SELECT STATE</option>
+                    {states.map((s) => (
+                      <option key={s} className="bg-black text-white" value={s}>{s.toUpperCase()}</option>
+                    ))}
+                  </select>
+                  <select
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    disabled={formData.state === "SELECT STATE"}
+                    aria-label="City"
+                    className={`${selectClass} disabled:opacity-50 disabled:cursor-not-allowed`}
+                  >
+                    <option className="bg-black text-white" value="SELECT CITY">SELECT CITY</option>
+                    {currentCities.map((c) => (
+                      <option key={c} className="bg-black text-white" value={c}>{c.toUpperCase()}</option>
+                    ))}
+                  </select>
                 </div>
 
-                <fieldset className="space-y-1.5">
-                  <legend className={`${labelClass} mb-1.5`}>Electricity Connection</legend>
-                  <div className="flex items-center gap-8 bg-white/5 border border-white/10 rounded-xl px-5 py-3.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input type="number" name="landSize" value={formData.landSize} onChange={handleInputChange} placeholder="LAND SIZE" aria-label="Land size" className={upperFieldClass} />
+                  <select name="landUnit" value={formData.landUnit} onChange={handleInputChange} aria-label="Land size unit" className={selectClass}>
+                    <option className="bg-black text-white" value="SQ.FT">SQ.FT</option>
+                    <option className="bg-black text-white" value="ACRES">ACRES</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-5 py-3.5">
+                  <span className="text-[10px] text-white/60 uppercase font-black tracking-widest">Electricity Connection</span>
+                  <div className="flex items-center gap-6">
                     {["YES", "NO"].map((opt) => (
                       <label key={opt} className="flex items-center gap-2 cursor-pointer group">
                         <input
@@ -352,58 +397,52 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                           onChange={handleInputChange}
                           className="accent-[#00b14f] w-4 h-4 cursor-pointer"
                         />
-                        <span className="text-white text-[10px] font-bold tracking-widest group-hover:text-[#00b14f] transition-colors">
+                        <span className="text-white text-[10px] font-bold uppercase tracking-widest group-hover:text-[#00b14f] transition-colors">
                           {opt === "YES" ? "Yes" : "No"}
                         </span>
                       </label>
                     ))}
                   </div>
-                </fieldset>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="zero-message" className={labelClass}>Message</label>
-                  <textarea id="zero-message" name="message" value={formData.message} onChange={handleInputChange} rows={2} placeholder="Your message..." className={`${fieldClass} resize-none`}></textarea>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="zero-landPhoto" className={labelClass}>Land Photo (Optional)</label>
-                  <div className="relative group">
-                    <input
-                      id="zero-landPhoto"
-                      type="file"
-                      onChange={handleFileChange}
-                      accept="image/*"
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    />
-                    <div className="w-full bg-white/5 border border-dashed border-white/10 rounded-xl px-5 py-3.5 flex items-center gap-3 group-hover:border-[#00b14f] transition-all">
-                      <FiUpload className="text-[#00b14f] w-4 h-4 shrink-0" />
-                      <span className={`text-[10px] font-bold tracking-widest truncate ${file ? "text-white" : "text-white/30"}`}>
-                        {file ? file.name : "Upload a photo of the land"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <textarea name="message" value={formData.message} onChange={handleInputChange} placeholder="ADDITIONAL MESSAGE (OPTIONAL)" aria-label="Additional message (optional)" rows={2} className={`${upperFieldClass} resize-none`}></textarea>
 
-                {/* Mobile Contact Info (Compact) */}
-                <div className="md:hidden flex flex-wrap gap-4 py-4 border-t border-white/5 mt-4">
-                  <div className="flex items-center gap-2">
-                    <FiPhone className="text-[#00b14f] w-3 h-3" />
-                    <a href="tel:+919884866993" className="text-white/40 text-[8px] font-bold">+91 98848 66993</a>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <FiMail className="text-[#00b14f] w-3 h-3" />
-                    <span className="text-white/40 text-[8px] font-bold">enquiry@reluxelectric.com</span>
+                <div className="relative group">
+                  <input
+                    type="file"
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    aria-label="Upload land photo (optional)"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                  />
+                  <div className="w-full bg-white/5 border border-dashed border-white/10 rounded-xl px-5 py-3.5 flex items-center justify-center gap-3 group-hover:border-[#00b14f] transition-all cursor-pointer">
+                    <FiUpload className="text-[#00b14f] w-4 h-4 shrink-0" />
+                    <span className="text-white/70 font-bold text-[10px] uppercase tracking-widest truncate">
+                      {file ? file.name : "Upload Land Photo (Optional)"}
+                    </span>
                   </div>
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#00b14f] hover:bg-white hover:text-black text-white font-black py-5 rounded-xl transition-all duration-300 shadow-xl shadow-[#00b14f]/20 flex items-center justify-center gap-3 text-[11px] tracking-[0.2em] mt-4 disabled:opacity-50 cursor-pointer"
+                  className="w-full bg-[#00b14f] hover:bg-white hover:text-black text-white font-black py-5 rounded-xl transition-all duration-300 shadow-xl shadow-[#00b14f]/20 flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.2em] mt-4 disabled:opacity-50 cursor-pointer"
                 >
-                  <span>{loading ? "Submitting..." : "Submit"}</span>
+                  <span>{loading ? "SUBMITTING..." : "Submit Inquiry"}</span>
                   <FiSend className="w-4 h-4" />
                 </button>
+
+                {/* Mobile Contact Info */}
+                <div className="md:hidden grid grid-cols-2 gap-4 py-4 border-t border-white/5 mt-6">
+                  <div className="flex items-center gap-2">
+                    <FiPhone className="text-[#00b14f] w-3.5 h-3.5" />
+                    <span className="text-white/40 text-[10px] font-bold">+91 98848 66993</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <FiMail className="text-[#00b14f] w-3.5 h-3.5" />
+                    <span className="text-white/40 text-[10px] font-bold">enquiry@reluxelectric.com</span>
+                  </div>
+                </div>
               </form>
             )}
           </div>

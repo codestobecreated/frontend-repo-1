@@ -290,7 +290,8 @@ export default function BlogsListClient({ initialPosts = [] }: { initialPosts?: 
           <div className="mt-12 flex justify-center">
             <button
               type="button"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+              // One click shows every remaining article.
+              onClick={() => setVisible(gridPosts.length)}
               className="rounded-full border border-[#00b14f]/50 px-7 py-3 text-sm font-bold text-[#00b14f] transition-colors hover:bg-[#00b14f] hover:text-white"
             >
               Show more articles ({remaining} more)

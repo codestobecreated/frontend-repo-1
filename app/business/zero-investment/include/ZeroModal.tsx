@@ -342,16 +342,16 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                       onChange={handleInputChange}
                       placeholder="LIVE LOCATION (OPTIONAL)"
                       aria-label="Live location (optional)"
-                      className={`${fieldClass} pl-12 pr-32 truncate`}
+                      className={`${fieldClass} pl-12 pr-14 sm:pr-32 truncate`}
                     />
                     <button
                       type="button"
                       onClick={handleUseMyLocation}
                       disabled={locating}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-lg bg-[#00b14f] px-3.5 py-2 text-[9px] font-black uppercase tracking-widest text-white shadow-lg shadow-[#00b14f]/20 transition-colors hover:bg-white hover:text-black disabled:opacity-70 cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-lg bg-[#00b14f] px-2.5 sm:px-3.5 py-2 text-[9px] font-black uppercase tracking-widest text-white shadow-lg shadow-[#00b14f]/20 transition-colors hover:bg-white hover:text-black disabled:opacity-70 cursor-pointer"
                     >
                       <FiCrosshair className={`h-3.5 w-3.5 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
-                      <span>{locating ? "Locating..." : formData.liveLocation ? "Update" : "Detect"}</span>
+                      <span className="sr-only sm:not-sr-only">{locating ? "Locating..." : formData.liveLocation ? "Update" : "Detect"}</span>
                     </button>
                   </div>
                   {locationError ? (

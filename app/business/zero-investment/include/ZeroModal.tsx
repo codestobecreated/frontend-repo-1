@@ -98,7 +98,7 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
   const handleUseMyLocation = () => {
     setLocationError("");
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setLocationError("Location is not available in this browser. You can type it instead.");
+      setLocationError("Location is not available in this browser. You can submit without it.");
       return;
     }
     setLocating(true);
@@ -112,8 +112,8 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
       (err) => {
         setLocationError(
           err.code === err.PERMISSION_DENIED
-            ? "Location permission was not given. You can type the location instead."
-            : "Could not get your location. You can type it instead."
+            ? "Location permission was not given. You can still submit without it."
+            : "Could not get your location. Please try again, or submit without it."
         );
         setLocating(false);
       },
@@ -326,42 +326,34 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                   <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="PROPERTY ADDRESS" aria-label="Property address" className={upperFieldClass} />
                 </div>
 
-                {/* Optional live location: one field with a map pin, and a "Detect" button inside it that fills a
-                    Google Maps link from the browser. It can also be typed / pasted, or left empty. */}
+                {/* Optional live location, as one button (same look as the photo upload): a tap fills a Google Maps
+                    link from the browser, which asks for permission first. Left untouched, nothing is sent. */}
                 <div className="space-y-1.5">
-                  <div className="relative">
-                    <FiMapPin
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors ${formData.liveLocation ? "text-[#00b14f]" : "text-white/30"}`}
-                    />
-                    <input
-                      id="zero-liveLocation"
-                      type="text"
-                      name="liveLocation"
-                      value={formData.liveLocation}
-                      onChange={handleInputChange}
-                      placeholder="LIVE LOCATION (OPTIONAL)"
-                      aria-label="Live location (optional)"
-                      className={`${fieldClass} pl-12 pr-14 sm:pr-32 truncate`}
-                    />
-                    <button
-                      type="button"
-                      onClick={handleUseMyLocation}
-                      disabled={locating}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-lg bg-[#00b14f] px-2.5 sm:px-3.5 py-2 text-[9px] font-black uppercase tracking-widest text-white shadow-lg shadow-[#00b14f]/20 transition-colors hover:bg-white hover:text-black disabled:opacity-70 cursor-pointer"
-                    >
-                      <FiCrosshair className={`h-3.5 w-3.5 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
-                      <span className="sr-only sm:not-sr-only">{locating ? "Locating..." : formData.liveLocation ? "Update" : "Detect"}</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleUseMyLocation}
+                    disabled={locating}
+                    aria-describedby={formData.liveLocation ? "zero-location-status" : undefined}
+                    className={`w-full rounded-xl border px-5 py-3.5 flex items-center justify-center gap-3 transition-all disabled:opacity-70 cursor-pointer ${
+                      formData.liveLocation
+                        ? "bg-[#00b14f]/10 border-[#00b14f]/50 hover:border-[#00b14f]"
+                        : "bg-white/5 border-dashed border-white/10 hover:border-[#00b14f]"
+                    }`}
+                  >
+                    {formData.liveLocation && !locating ? (
+                      <FiCheck className="text-[#00b14f] w-4 h-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <FiCrosshair className={`text-[#00b14f] w-4 h-4 shrink-0 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
+                    )}
+                    <span className={`font-bold text-[10px] uppercase tracking-widest ${formData.liveLocation ? "text-[#00b14f]" : "text-white/70"}`}>
+                      {locating ? "Locating..." : formData.liveLocation ? "Live Location Added" : "Live Location (Optional)"}
+                    </span>
+                  </button>
                   {locationError ? (
                     <p role="status" className="pl-1 text-[10px] font-bold text-[#ea3323]">{locationError}</p>
                   ) : (
-                    formData.liveLocation.startsWith("https://www.google.com/maps") && (
-                      <p className="flex items-center gap-3 pl-1 text-[10px] font-bold tracking-wider">
-                        <span className="inline-flex items-center gap-1 text-[#00b14f]">
-                          <FiCheck className="h-3 w-3" aria-hidden="true" /> Location added
-                        </span>
+                    formData.liveLocation && (
+                      <p id="zero-location-status" className="flex items-center justify-center gap-4 text-[10px] font-bold tracking-wider">
                         <a href={formData.liveLocation} target="_blank" rel="noopener noreferrer" className="text-white/50 underline-offset-2 hover:text-white hover:underline">
                           View on map
                         </a>

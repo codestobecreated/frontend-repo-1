@@ -76,13 +76,15 @@ function showFallbackImage(e: React.SyntheticEvent<HTMLImageElement>) {
   if (!e.currentTarget.src.endsWith(FALLBACK_IMAGE)) e.currentTarget.src = FALLBACK_IMAGE;
 }
 
+// Every card image is shown at one size, 16:9 (the latest article's image is 1344x756). The image is absolutely
+// positioned so a taller photo cannot stretch its box, and object-cover fills the box.
 function FeaturedCard({ post }: { post: BlogCard }) {
   return (
     <Link
       href={`/activity-hub/blogs/${post.slug}`}
       className="group grid overflow-hidden rounded-3xl border border-white/[0.07] bg-[#0d0d0d] transition-colors duration-300 hover:border-[#00b14f]/40 lg:grid-cols-[1.15fr_1fr]"
     >
-      <div className="relative aspect-video bg-black">
+      <div className="relative aspect-video overflow-hidden bg-black">
         <img
           src={imageUrl(post.image, 960)}
           alt={post.alt_text}
@@ -90,7 +92,7 @@ function FeaturedCard({ post }: { post: BlogCard }) {
           height={540}
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
           onError={showFallbackImage}
         />
       </div>
@@ -119,7 +121,7 @@ export function BlogCardView({ post, hidden }: { post: BlogCard; hidden?: boolea
       // Cards past "Show more" stay in the HTML (hidden), so every article link is still there for crawlers.
       className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0d0d0d] transition-all duration-300 hover:-translate-y-1 hover:border-[#00b14f]/40 hover:shadow-[0_18px_40px_-22px_rgba(0,177,79,0.45)] ${hidden ? "hidden" : ""}`}
     >
-      <div className="relative aspect-video shrink-0 bg-black">
+      <div className="relative aspect-video shrink-0 overflow-hidden bg-black">
         <img
           src={imageUrl(post.image, 640)}
           alt={post.alt_text}
@@ -127,7 +129,7 @@ export function BlogCardView({ post, hidden }: { post: BlogCard; hidden?: boolea
           height={360}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
           onError={showFallbackImage}
         />
       </div>

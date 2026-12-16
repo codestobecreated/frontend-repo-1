@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload, FiCrosshair } from "react-icons/fi";
+import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload, FiCrosshair, FiCheck } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
@@ -326,9 +326,14 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                   <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="PROPERTY ADDRESS" aria-label="Property address" className={upperFieldClass} />
                 </div>
 
-                {/* Optional live location: "Use my location" fills a map link; it can also be typed or left empty. */}
+                {/* Optional live location: one field with a map pin, and a "Detect" button inside it that fills a
+                    Google Maps link from the browser. It can also be typed / pasted, or left empty. */}
                 <div className="space-y-1.5">
-                  <div className="flex gap-2">
+                  <div className="relative">
+                    <FiMapPin
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors ${formData.liveLocation ? "text-[#00b14f]" : "text-white/30"}`}
+                    />
                     <input
                       id="zero-liveLocation"
                       type="text"
@@ -337,20 +342,38 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                       onChange={handleInputChange}
                       placeholder="LIVE LOCATION (OPTIONAL)"
                       aria-label="Live location (optional)"
-                      className={`${fieldClass} min-w-0 flex-1`}
+                      className={`${fieldClass} pl-12 pr-32 truncate`}
                     />
                     <button
                       type="button"
                       onClick={handleUseMyLocation}
                       disabled={locating}
-                      className="shrink-0 inline-flex items-center gap-2 rounded-xl border border-[#00b14f]/40 bg-[#00b14f]/10 px-4 text-[10px] font-bold uppercase tracking-widest text-[#00b14f] transition-colors hover:bg-[#00b14f] hover:text-white disabled:opacity-60 cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-lg bg-[#00b14f] px-3.5 py-2 text-[9px] font-black uppercase tracking-widest text-white shadow-lg shadow-[#00b14f]/20 transition-colors hover:bg-white hover:text-black disabled:opacity-70 cursor-pointer"
                     >
-                      <FiCrosshair className={`w-4 h-4 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
-                      <span>{locating ? "Locating..." : "Use my location"}</span>
+                      <FiCrosshair className={`h-3.5 w-3.5 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
+                      <span>{locating ? "Locating..." : formData.liveLocation ? "Update" : "Detect"}</span>
                     </button>
                   </div>
-                  {locationError && (
+                  {locationError ? (
                     <p role="status" className="pl-1 text-[10px] font-bold text-[#ea3323]">{locationError}</p>
+                  ) : (
+                    formData.liveLocation.startsWith("https://www.google.com/maps") && (
+                      <p className="flex items-center gap-3 pl-1 text-[10px] font-bold tracking-wider">
+                        <span className="inline-flex items-center gap-1 text-[#00b14f]">
+                          <FiCheck className="h-3 w-3" aria-hidden="true" /> Location added
+                        </span>
+                        <a href={formData.liveLocation} target="_blank" rel="noopener noreferrer" className="text-white/50 underline-offset-2 hover:text-white hover:underline">
+                          View on map
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, liveLocation: "" }))}
+                          className="text-white/50 underline-offset-2 hover:text-[#ea3323] hover:underline cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </p>
+                    )
                   )}
                 </div>
 

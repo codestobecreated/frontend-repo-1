@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload, FiCrosshair, FiCheck } from "react-icons/fi";
+import { FiX, FiPhone, FiMail, FiMapPin, FiSend, FiUpload } from "react-icons/fi";
 import { BASE_URL } from "@/app/ui/baceurl";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { STATES as states, CITIES as citiesByState } from "@/app/ui/states-cities";
@@ -29,15 +29,12 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
     landSize: "",
     landUnit: "SQ.FT",
     electricity: "YES",
-    message: "",
-    liveLocation: ""
+    message: ""
   });
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState("");
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
   // Remember the element that opened the modal and return focus to it on close
@@ -93,34 +90,6 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
 
   const currentCities = formData.state && formData.state !== "SELECT STATE" ? citiesByState[formData.state] || [] : [];
 
-  // Optional: fills "Live Location" with a Google Maps link to where the visitor is now (the browser asks first).
-  // The visitor can also type a place or paste a link, or leave it empty.
-  const handleUseMyLocation = () => {
-    setLocationError("");
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setLocationError("Location is not available in this browser. You can submit without it.");
-      return;
-    }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        setFormData((prev) => ({ ...prev, liveLocation: `https://www.google.com/maps?q=${lat},${lng}` }));
-        setLocating(false);
-      },
-      (err) => {
-        setLocationError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission was not given. You can still submit without it."
-            : "Could not get your location. Please try again, or submit without it."
-        );
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-    );
-  };
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0]);
@@ -147,7 +116,6 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
     data.append("land_unit", formData.landUnit);
     data.append("electricity_connection", formData.electricity);
     data.append("message", formData.message);
-    if (formData.liveLocation.trim()) data.append("location_offered", formData.liveLocation.trim());
     if (file) {
       data.append("land_photo", file);
     }
@@ -171,11 +139,9 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
           landSize: "",
           landUnit: "SQ.FT",
           electricity: "YES",
-          message: "",
-          liveLocation: ""
+          message: ""
         });
         setFile(null);
-        setLocationError("");
         router.push(`${pathname}?status=success`, { scroll: false });
         setTimeout(() => {
           router.push(pathname, { scroll: false });
@@ -324,49 +290,6 @@ const ZeroModal = ({ isOpen, onClose }: ZeroModalProps) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="PHONE NUMBER *" aria-label="Phone number" required className={upperFieldClass} />
                   <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="PROPERTY ADDRESS" aria-label="Property address" className={upperFieldClass} />
-                </div>
-
-                {/* Optional live location, as one button (same look as the photo upload): a tap fills a Google Maps
-                    link from the browser, which asks for permission first. Left untouched, nothing is sent. */}
-                <div className="space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={handleUseMyLocation}
-                    disabled={locating}
-                    aria-describedby={formData.liveLocation ? "zero-location-status" : undefined}
-                    className={`w-full rounded-xl border px-5 py-3.5 flex items-center justify-center gap-3 transition-all disabled:opacity-70 cursor-pointer ${
-                      formData.liveLocation
-                        ? "bg-[#00b14f]/10 border-[#00b14f]/50 hover:border-[#00b14f]"
-                        : "bg-white/5 border-dashed border-white/10 hover:border-[#00b14f]"
-                    }`}
-                  >
-                    {formData.liveLocation && !locating ? (
-                      <FiCheck className="text-[#00b14f] w-4 h-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <FiCrosshair className={`text-[#00b14f] w-4 h-4 shrink-0 ${locating ? "animate-spin" : ""}`} aria-hidden="true" />
-                    )}
-                    <span className={`font-bold text-[10px] uppercase tracking-widest ${formData.liveLocation ? "text-[#00b14f]" : "text-white/70"}`}>
-                      {locating ? "Locating..." : formData.liveLocation ? "Live Location Added" : "Live Location (Optional)"}
-                    </span>
-                  </button>
-                  {locationError ? (
-                    <p role="status" className="pl-1 text-[10px] font-bold text-[#ea3323]">{locationError}</p>
-                  ) : (
-                    formData.liveLocation && (
-                      <p id="zero-location-status" className="flex items-center justify-center gap-4 text-[10px] font-bold tracking-wider">
-                        <a href={formData.liveLocation} target="_blank" rel="noopener noreferrer" className="text-white/50 underline-offset-2 hover:text-white hover:underline">
-                          View on map
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, liveLocation: "" }))}
-                          className="text-white/50 underline-offset-2 hover:text-[#ea3323] hover:underline cursor-pointer"
-                        >
-                          Clear
-                        </button>
-                      </p>
-                    )
-                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
